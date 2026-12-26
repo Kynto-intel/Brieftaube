@@ -229,9 +229,10 @@ Brieftaube handles your mailbox and customer data, so look at the code before yo
 
 ## Contributing
 
-Issues and pull requests are welcome, also with the help of AI. [CONTRIBUTING.md](CONTRIBUTING.md) says how to hand in a
-change and how to run the tests, [AGENTS.md](AGENTS.md) is the page for your coding agent. Please never post real
-customer mails, order data, passwords or tokens, not even in screenshots or logs.
+Issues and pull requests are welcome, also with the help of AI. You do not have to
+write code to help: [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) says how, and also how to run the tests.
+[AGENTS.md](AGENTS.md) is the page for your coding agent. Please never post real customer mails, order data, passwords
+or tokens, not even in screenshots or logs.
 
 ## Roadmap
 

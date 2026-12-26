@@ -2,7 +2,7 @@
 
 Brieftaube is a [Hermes Agent](https://github.com/NousResearch/hermes-agent) plugin. It reads a shop's mailbox, looks
 up the Shopify order and prepares a reply that a human sends with a click. Read this page before you change anything.
-How to hand in a change is in [CONTRIBUTING.md](CONTRIBUTING.md), what the plugin does in [README.md](README.md).
+How to hand in a change is in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md), what the plugin does in [README.md](README.md).
 
 ## What must never happen
 
@@ -54,6 +54,6 @@ If a task seems to need one of these, stop and ask the person you work for.
 
 ## Checks
 
-The commands are in [CONTRIBUTING.md](CONTRIBUTING.md#checks). Report honestly what you ran and what you could not test,
+The commands are in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md#checks). Report honestly what you ran and what you could not test,
 for example a real mailbox, a real shop or the desktop page. Do not run the plugin against a real mailbox or shop unless
 the person you work for asks for it.
