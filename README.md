@@ -17,6 +17,8 @@ only) and hands the agent a ready case. The agent only writes the reply text. No
 
 *Brieftaube* is German for carrier pigeon.
 
+Built with AI, and open about it: see [Built with AI](#built-with-ai).
+
 ## What it does
 
 - **Any IMAP mailbox.** Presets for IONOS, Gmail, GMX, WEB.DE, STRATO, iCloud and Yahoo, or your own server
@@ -218,6 +220,23 @@ PYTHONPATH=/path/to/hermes-agent /path/to/hermes-python -m pytest tests
 hermes plugins validate . --require-sdk
 python scripts/sync_locales.py  # after editing locales/*.json (the desktop loads only desktop/plugin.js)
 ```
+
+## Built with AI
+
+Yes, all of it: the code, the tests and this documentation were written by AI coding agents such as Claude Code. A human
+decides what gets built, tries it in the app with their own shop and decides what is released.
+
+What that means for you:
+
+- **Tests:** more than 300 automated tests with synthetic data cover the plugin. The AI wrote those too, so they can
+  share its mistakes.
+- **Not done:** there has been no independent code review and no security audit.
+- **Limits in the code, not in a prompt:** a mail is only sent after your click, Shopify is only read, and an order that
+  does not match the sender is withheld from the model.
+- **Replies are AI text as well.** Read every draft before you send it.
+
+Brieftaube handles your mailbox and customer data, so look at the code before you trust it, and please
+[report](https://github.com/Kynto-intel/Brieftaube/issues) what you find.
 
 ## Contributing
 
