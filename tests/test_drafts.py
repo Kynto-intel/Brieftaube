@@ -187,3 +187,48 @@ def test_parallel_create_only_one_wins(store):
     threads = [threading.Thread(target=run) for _ in range(8)]
     [t.start() for t in threads]; [t.join() for t in threads]
     assert results.count("ok") == 1 and _statuses(store) == ["draft"]
+
+
+def test_reading_while_writing_never_fails(store):
+    """Windows refuses to replace or open a file that another thread uses at that moment."""
+    d = store.create(to="a@example.org", subject="s", body="b")
+    problems, done = [], threading.Event()
+
+    def read():
+        while not done.is_set():
+            try:
+                store.get(d["id"])
+                if len(store.list()) != 1:
+                    problems.append("missing in the list")
+            except Exception as exc:
+                problems.append(repr(exc))
+            time.sleep(0.001)
+
+    threads = [threading.Thread(target=read) for _ in range(3)]
+    [t.start() for t in threads]
+    try:
+        for i in range(150):
+            store.update(d["id"], body=f"Text {i}")
+    except Exception as exc:
+        problems.append(f"write: {exc!r}")
+    finally:
+        done.set()
+        [t.join() for t in threads]
+    assert not problems, problems[:3]
+    assert store.get(d["id"])["body"] == "Text 149"
+
+
+def test_busy_file_is_tried_again_but_not_forever(monkeypatch):
+    calls = []
+
+    def busy_twice():
+        calls.append(1)
+        if len(calls) < 3:
+            raise PermissionError("in use")
+        return "ok"
+    assert drafts.patient(busy_twice) == "ok" and len(calls) == 3
+
+    def always_busy():
+        raise PermissionError("in use")
+    with pytest.raises(PermissionError):
+        drafts.patient(always_busy, wait=0.05)

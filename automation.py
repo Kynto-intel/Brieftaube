@@ -9,10 +9,7 @@ the last run. The page and the run both write it, so every change happens under 
 
 from __future__ import annotations
 
-import json
-import os
 import time
-import uuid
 from pathlib import Path
 
 from . import drafts, mailcore, prepare, runtime, writer
@@ -47,7 +44,7 @@ def _dir() -> Path:
 
 def read_state() -> dict:
     try:
-        state = json.loads((_dir() / "state.json").read_text(encoding="utf-8"))
+        state = drafts.read_json(_dir() / "state.json")
         return state if isinstance(state, dict) else {}
     except FileNotFoundError:
         return {}
@@ -59,9 +56,7 @@ def update_state(change) -> dict:
     with drafts.file_lock(_dir() / ".state.lock"):
         state = read_state()
         change(state)
-        tmp = _dir() / f".state.{uuid.uuid4().hex}.tmp"
-        tmp.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
-        os.replace(tmp, _dir() / "state.json")
+        drafts.write_json(_dir() / "state.json", state)
         return state
 
 

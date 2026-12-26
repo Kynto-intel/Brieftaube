@@ -23,6 +23,8 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import drafts
+
 GENERAL_MAX = 3000
 RULE_MAX = 2000
 SIGNATURE_MAX = 2000
@@ -312,7 +314,7 @@ def logo_data_url(data: bytes) -> str:
 
 def _load_logo(data_dir: Path) -> bytes | None:
     try:
-        data = _logo_path(data_dir).read_bytes()
+        data = drafts.patient(_logo_path(data_dir).read_bytes)
         image_info(data)
         return data
     except (OSError, ReplySettingsError):
@@ -338,7 +340,7 @@ def save_signature(payload: dict, data_dir: Path, save_setting) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(f".{uuid.uuid4().hex}.tmp")
         tmp.write_bytes(logo)
-        os.replace(tmp, path)
+        drafts.patient(lambda: os.replace(tmp, path))
     elif "logo" in payload:
         path.unlink(missing_ok=True)
     save_setting("signature", {"enabled": enabled, "text": text, "logo_width": int(raw_width),

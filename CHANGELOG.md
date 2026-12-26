@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- On Windows, saving a draft could fail with "access denied" while the page was reading it. A new version from "Write
+  again" could be lost that way. The plugin now tries again for a moment.
+
 ## 3.1.0
 
 ### Added

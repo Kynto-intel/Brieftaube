@@ -42,6 +42,33 @@ class DraftExists(DraftError):
         self.draft = draft
 
 
+def patient(action, wait: float = 2):
+    """Run a file operation, again for a moment if the file is in use: Windows refuses to replace a file that
+    another thread or program is reading, and to open one that is being replaced."""
+    deadline = time.monotonic() + wait
+    while True:
+        try:
+            return action()
+        except PermissionError:
+            if time.monotonic() > deadline:
+                raise
+            time.sleep(0.01)
+
+
+def read_json(path: Path):
+    return json.loads(patient(lambda: path.read_text(encoding="utf-8")))
+
+
+def write_json(path: Path, data: dict) -> None:
+    """Replace the whole file at once, so nobody ever reads half of it."""
+    tmp = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        patient(lambda: os.replace(tmp, path))
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 @contextmanager
 def file_lock(path: Path, stale: float = 120, wait: float = 10):
     """Exclusive lock between processes. Yields a function that keeps a long-held lock alive. A lock
@@ -129,14 +156,12 @@ class Store:
     @staticmethod
     def _write(path: Path, data: dict) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
-        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-        os.replace(tmp, path)
+        write_json(path, data)
 
     @staticmethod
     def _read(path: Path) -> dict | None:
         try:
-            return json.loads(path.read_text(encoding="utf-8"))
+            return read_json(path)
         except FileNotFoundError:
             return None
         except (OSError, ValueError) as exc:
@@ -196,7 +221,7 @@ class Store:
         out = []
         for path in list(self.drafts_dir.glob("*.json")):
             try:
-                draft = json.loads(path.read_text(encoding="utf-8"))
+                draft = read_json(path)
             except (OSError, ValueError):
                 continue
             if isinstance(draft, dict) and draft.get("status") in STATUSES:
@@ -401,7 +426,7 @@ class Store:
         out: dict[tuple[str, str], str] = {}
         for path in list(self.drafts_dir.glob("*.json")):
             try:
-                draft = json.loads(path.read_text(encoding="utf-8"))
+                draft = read_json(path)
             except (OSError, ValueError):
                 continue
             source = draft.get("source") or {}
@@ -420,7 +445,7 @@ class Store:
         with _LOCK:
             for path in list(self.drafts_dir.glob("*.json")):
                 try:
-                    draft = json.loads(path.read_text(encoding="utf-8"))
+                    draft = read_json(path)
                 except (OSError, ValueError):
                     continue
                 if draft.get("status") in ("sent", "discarded") and draft.get("updated_ts", 0) < limit:
