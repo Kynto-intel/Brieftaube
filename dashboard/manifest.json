@@ -1,0 +1,11 @@
+{
+  "name": "brieftaube",
+  "label": "Brieftaube",
+  "description": "Customer mail assistant for shops: any IMAP/SMTP mailbox, Shopify order lookup, reply drafts",
+  "version": "3.0.0",
+  "icon": "Mail",
+  "tab": {
+    "hidden": true
+  },
+  "api": "plugin_api.py"
+}

@@ -1,0 +1,1892 @@
+import { createElement as h, useCallback, useEffect, useRef, useState } from 'react'
+import { host, ROUTES_AREA, SIDEBAR_NAV_AREA, TRANSCRIPT_DIRECTIVE_AREA, usePluginI18n } from '@hermes/plugin-sdk'
+
+const PLUGIN_ID = 'brieftaube'
+const DEV_DASHBOARD_URL = 'https://dev.shopify.com/dashboard'
+
+// Generated from locales/*.json by scripts/sync_locales.py. Do not edit by hand.
+const LOCALES = /* LOCALES:BEGIN */{
+  "de": {
+    "auto": {
+      "default_model": "Wie in Hermes eingestellt",
+      "enabled": "Neue Mails automatisch vorbereiten",
+      "intro": "Brieftaube schaut selbst ins Postfach und schreibt für neue Kundenmails einen Entwurf. Gesendet wird nie automatisch, das machst immer du.",
+      "minutes": "Nachsehen alle",
+      "minutes_option": "{count} Minuten",
+      "model": "Modell",
+      "model_intro": "Das Modell bekommt nur die Mail, die gefundene Bestellung und deine passenden Regeln. Deshalb reicht auch ein kleineres. Die Mail geht dabei an den Anbieter, den du hier wählst.",
+      "model_title": "Modell für die Antworten",
+      "models_failed": "Die Modellliste konnte nicht geladen werden: {error}",
+      "models_loading": "Modelle werden geladen…",
+      "old_job": "Wenn du noch einen älteren Hermes-Auftrag für Mailentwürfe hast, schalte ihn aus. Sonst arbeiten beide.",
+      "provider": "Anbieter",
+      "saved_off": "Gespeichert. Die Automatik ist aus.",
+      "saved_on": "Gespeichert. Die Automatik ist an.",
+      "start_hint": "Es zählen nur Mails, die nach dem Einschalten ankommen. Ältere Mails bleiben unberührt.",
+      "title": "Automatik"
+    },
+    "card": {
+      "answered_failed": "Originalmail nicht als beantwortet markiert: {error}",
+      "answered_ok": "Originalmail als beantwortet markiert.",
+      "body": "Nachricht",
+      "cancel": "Abbrechen",
+      "concern": "Anliegen",
+      "confirm_send": "Bestätigen & senden",
+      "custom_rules": "Eigene Regeln",
+      "discard": "Verwerfen",
+      "discarded_notice": "Entwurf verworfen.",
+      "edit": "Bearbeiten",
+      "invalid": "Bitte Empfänger-Adresse und Betreff prüfen.",
+      "klarna": "Frage zu Klarna",
+      "last_error": "Letzter Versuch fehlgeschlagen: {error}",
+      "late_transit": "Bestellung {number} ist seit {days} Tagen unterwegs. Bitte nachsehen.",
+      "late_unshipped": "Bestellung {number} wurde vor {days} Tagen aufgegeben und ist noch nicht vollständig versendet. Bitte nachsehen.",
+      "legacy": "Ältere Entwurfskarte: nur lesbar. Lass dir einen neuen Entwurf erstellen, um ihn zu senden.",
+      "load_failed": "Der Mailentwurf konnte nicht geladen werden.",
+      "loading": "Entwurf wird geladen…",
+      "lookup": "Suchweg",
+      "lookup_email": "per E-Mail-Adresse",
+      "lookup_none": "nichts gefunden",
+      "lookup_order_number": "per Bestellnummer",
+      "lookup_unavailable": "Shopify nicht eingerichtet",
+      "mismatch_warning": "Achtung: Bestellung {numbers} gehört zu einer anderen E-Mail-Adresse als der Absender. Es wurden keine Bestelldaten verwendet. Du entscheidest.",
+      "needs_check": "In der Antwort fehlt noch eine Angabe. Suche die Stelle „[bitte prüfen“, trage sie über Bearbeiten ein und speichere. Erst dann kannst du senden.",
+      "none": "keine",
+      "not_found": "In Shopify nicht gefunden: {numbers}",
+      "order": "Bestellung",
+      "owner_warning": "Test mit deiner eigenen Adresse: Bestellung {numbers} gehört zu einem anderen Kunden. Die Prüfung wurde übersprungen, die Antwort kann echte Bestelldaten enthalten.",
+      "review": "Vor dem Senden prüfen",
+      "save_edits": "Änderungen speichern",
+      "saved_notice": "Änderungen gespeichert. Prüfe den Entwurf vor dem Senden.",
+      "sending": "Wird gesendet…",
+      "sent_copy_failed": "Nicht in Gesendet abgelegt: {error}",
+      "sent_copy_ok": "Kopie in {folder} abgelegt.",
+      "sent_copy_provider": "Der Anbieter legt die Kopie selbst in Gesendet ab.",
+      "sent_notice": "Mail an {to} gesendet.",
+      "signature": "Diese Signatur wird beim Senden angehängt:",
+      "signature_changed": "Nicht gesendet: Die Signatur wurde inzwischen geändert. Prüf die neue Fassung und sende noch einmal.",
+      "signature_logo": "Dazu das Logo.",
+      "signature_sent": "Gesendet mit dieser Signatur:",
+      "status_discarded": "Verworfen",
+      "status_sending": "Wird gesendet…",
+      "status_sent": "Gesendet",
+      "stuck_sending": "Der Versand wurde gestartet, aber nicht bestätigt. Prüfe zuerst den Ordner Gesendet.",
+      "subject": "Betreff",
+      "title": "E-Mail-Entwurf",
+      "to": "An",
+      "unsupported": "Bitte prüfen, das steht weder in der Mail noch in der Bestellung oder deinen Angaben: {list}",
+      "unverified_warning": "Achtung: Bestellung {numbers} konnte dem Absender nicht zugeordnet werden. Es wurden keine Bestelldaten verwendet. Du entscheidest."
+    },
+    "categories": {
+      "cancel_change": "Stornieren / Ändern",
+      "damaged_wrong": "Beschädigt / falsch geliefert",
+      "not_customer": "Newsletter / System",
+      "order_status": "Wo ist meine Bestellung",
+      "other": "Sonstiges",
+      "payment": "Zahlung",
+      "product_question": "Frage zum Produkt",
+      "return_exchange": "Umtausch / Rückgabe",
+      "size_fit": "Größe"
+    },
+    "drafts": {
+      "auto": "automatisch",
+      "check": "Angabe fehlt",
+      "discarded": "Verworfen",
+      "empty_discarded": "Nichts verworfen.",
+      "empty_log": "Noch keine Einträge.",
+      "empty_open": "Keine offenen Entwürfe.",
+      "empty_sent": "Noch nichts gesendet.",
+      "job_missing": "Die Automatik ist eingeschaltet, aber der Zeitplan dafür fehlt. Speichere sie in der Einrichtung noch einmal.",
+      "last": "Letzter Lauf: {time}",
+      "last_counts": "{drafted} neue Entwürfe, {skipped} übersprungen, {failed} fehlgeschlagen",
+      "last_error": "Der letzte Lauf hatte einen Fehler: {error}",
+      "log": "Verlauf",
+      "never": "Noch kein Lauf.",
+      "next": "Nächster Lauf: {time}",
+      "off": "Die Automatik ist aus. Du kannst sie in der Einrichtung einschalten.",
+      "on": "Schaut alle {minutes} Minuten nach neuen Mails.",
+      "open": "Offen",
+      "open_setup": "Zur Einrichtung",
+      "original": "Mail des Kunden",
+      "original_missing": "Die Mail konnte nicht geladen werden: {error}",
+      "outcome_drafted": "Entwurf geschrieben",
+      "outcome_exists": "Hatte schon einen Entwurf",
+      "outcome_failed": "Fehlgeschlagen",
+      "outcome_skipped": "Übersprungen",
+      "reason_newsletter_or_system": "Newsletter oder automatische Mail",
+      "reason_own_address": "von deiner eigenen Shop-Adresse",
+      "requested": "angefragt",
+      "run": "Jetzt nachsehen",
+      "run_started": "Ist angefragt. Es kann ein bis drei Minuten dauern, bis hier etwas erscheint.",
+      "running": "Läuft gerade.",
+      "select": "Entwurf auswählen, um ihn zu prüfen.",
+      "sent": "Gesendet",
+      "toast_many": "{count} neue Antwortentwürfe warten auf dich.",
+      "toast_one": "Ein neuer Antwortentwurf wartet auf dich.",
+      "toast_title": "Brieftaube",
+      "toast_view": "Ansehen",
+      "waiting": "{count} Mails kommen beim nächsten Lauf dran.",
+      "write_anyway": "Trotzdem Entwurf schreiben"
+    },
+    "mailbox": {
+      "attachments": "Anhänge: {list}",
+      "back_to_message": "Zur Nachricht",
+      "compose": "Schreiben",
+      "discard": "Entwurf verwerfen",
+      "draft_kept": "Entwurf gespeichert.",
+      "empty_folder": "In diesem Ordner sind keine Mails.",
+      "empty_unread": "Keine ungelesenen Mails.",
+      "folders": "Ordner",
+      "loading_folders": "Ordner werden geladen…",
+      "loading_mail": "Mail wird geladen…",
+      "loading_mails": "Mails werden geladen…",
+      "mails": "Mails",
+      "message": "Nachricht",
+      "move_failed": "Verschieben fehlgeschlagen.",
+      "moved_to_trash": "Mail wurde in den Papierkorb verschoben.",
+      "new_count": "{count} neu",
+      "new_message": "Neue Nachricht",
+      "newer": "Neuere",
+      "no_mails": "0 Mails",
+      "no_subject": "(kein Betreff)",
+      "not_set_up": "Das Postfach ist noch nicht eingerichtet. Öffne den Reiter Einrichtung.",
+      "older": "Ältere",
+      "original": "Ursprüngliche Nachricht",
+      "range": "{from} bis {to} von {total}",
+      "refresh": "Aktualisieren",
+      "reply": "Antworten",
+      "reply_title": "Antworten",
+      "resume": "Entwurf fortsetzen",
+      "resume_reply": "Antwort fortsetzen",
+      "select_mail": "Mail auswählen, um sie zu lesen.",
+      "send": "Senden",
+      "send_failed": "Versand fehlgeschlagen.",
+      "sent": "Mail an {to} gesendet.",
+      "subject": "Betreff",
+      "suggest": "Antwort vorschlagen",
+      "suggest_exists": "Für diese Mail gibt es schon einen Entwurf. Du findest ihn im Reiter Entwürfe.",
+      "suggest_started": "Ist angefragt. Der Entwurf erscheint in etwa ein bis drei Minuten im Reiter Entwürfe.",
+      "summary": "{total} Mails in {folder}",
+      "to": "Empfänger",
+      "trash_label": "Mail von {sender} in den Papierkorb verschieben",
+      "trash_title": "In den Papierkorb verschieben",
+      "unknown": "Unbekannt",
+      "unread": "{count} ungelesen",
+      "unread_only": "Ungelesen"
+    },
+    "nav": {
+      "label": "Brieftaube"
+    },
+    "page": {
+      "title": "Brieftaube"
+    },
+    "replies": {
+      "custom_add": "Regel hinzufügen",
+      "custom_delete": "Regel löschen",
+      "custom_enabled": "Regel ist an",
+      "custom_intro": "Für alles, was oben fehlt. Die Regel gilt, wenn eines deiner Stichwörter im Betreff oder Text der Mail steht. Sie kommt zur Regel des Themas dazu.",
+      "custom_keywords": "Stichwörter, mit Komma getrennt",
+      "custom_keywords_hint": "Es zählt der Wortanfang: „Geschenk“ findet auch „Geschenkbox“.",
+      "custom_name": "Name",
+      "custom_none": "Du hast noch keine eigenen Regeln.",
+      "custom_text": "Was soll die KI dann schreiben oder beachten?",
+      "custom_title": "Eigene Regeln",
+      "custom_unsaved": "Noch nicht gespeichert.",
+      "days_hint": "Gezählt werden Kalendertage. Leer heißt: keine Prüfung. Ist eine Bestellung zu spät, bekommst du zusätzlich einen Hinweis auf der Karte.",
+      "empty_hint": "Leere Felder bedeuten: keine Regel. Zum Löschen das Feld leeren und speichern.",
+      "general_intro": "Wie die KI grundsätzlich schreiben soll. Das gilt für jede Antwort, die sie zu einer Kundenmail vorbereitet.",
+      "general_label": "Deine Regeln, zum Beispiel Anrede, Ton, Länge und was sie nie schreiben soll",
+      "general_title": "Allgemeine Schreibregeln",
+      "load_failed": "Die Regeln konnten nicht geladen werden: {error}",
+      "more_topics": "Weitere Themen",
+      "order_intro": "Hier zählt der Stand der Bestellung in Shopify. Die KI bekommt nur das Feld, das dazu passt.",
+      "rule_cancel_change": "Stornieren / Ändern",
+      "rule_damaged_wrong": "Beschädigt / falsch geliefert",
+      "rule_order_status_late": "Dauert zu lange",
+      "rule_order_status_shipped": "Versendet",
+      "rule_order_status_unpaid": "Noch nicht bezahlt",
+      "rule_order_status_unshipped": "Bezahlt, noch nicht versendet",
+      "rule_other": "Sonstiges",
+      "rule_payment": "Zahlung",
+      "rule_product_question": "Frage zum Produkt",
+      "rule_return_exchange": "Umtausch / Rückgabe",
+      "rule_size_fit": "Größe",
+      "saved": "Gespeichert. Gilt ab der nächsten Antwort.",
+      "ship_days": "Zu lange, wenn nach so vielen Tagen noch nicht versendet",
+      "topics_intro": "Brieftaube erkennt das Thema einer Mail und gibt der KI nur die passenden Regeln. Schreib hinein, was in deinem Shop wirklich gilt, denn die KI darf es Kunden so mitteilen.",
+      "topics_title": "Regeln pro Thema",
+      "transit_days": "Zu lange, wenn so viele Tage nach dem Versand noch unterwegs"
+    },
+    "roles": {
+      "all": "Alle Mails",
+      "archive": "Archiv",
+      "drafts": "Entwürfe",
+      "inbox": "Posteingang",
+      "junk": "Spam",
+      "sent": "Gesendet",
+      "trash": "Papierkorb"
+    },
+    "setup": {
+      "address": "E-Mail-Adresse",
+      "app_password_hint": "{provider} braucht ein App-Passwort statt deines normalen Passworts (in den Sicherheitseinstellungen deines Kontos anlegen).",
+      "client_id": "Client ID",
+      "client_secret": "Client secret",
+      "domain": "Shop-Domain (dein-shop.myshopify.com)",
+      "extra_facts": "Weitere Angaben, die die KI nennen darf",
+      "facts_intro": "Die KI nennt nur diese Angaben und rät nie. Ein Eintrag pro Zeile.",
+      "facts_saved": "Gespeichert. Die KI nutzt es ab der nächsten Antwort.",
+      "facts_title": "Zahlungsarten und Shop-Angaben",
+      "imap_enable_hint": "Schalte zuerst IMAP in den Postfach-Einstellungen von {provider} ein.",
+      "imap_failed": "IMAP: {error}",
+      "imap_host": "IMAP-Server",
+      "imap_ok": "IMAP-Anmeldung funktioniert.",
+      "imap_port": "IMAP-Port",
+      "loading": "Einstellungen werden geladen…",
+      "mail_intro": "Wähle deinen Anbieter und melde dich mit deiner Mailadresse an. Passwörter werden in der Profil-.env gespeichert und nie wieder angezeigt.",
+      "mail_title": "Mailkonto",
+      "not_offered": "Zahlungsarten, die du nicht anbietest (z. B. Klarna)",
+      "outlook_note": "Outlook und Microsoft 365 brauchen eine OAuth-Anmeldung und werden noch nicht unterstützt.",
+      "owner_intro": "Normalerweise nutzt Brieftaube eine Bestellung nur, wenn sie zur Adresse des Absenders gehört. Für Mails von den Adressen hier fällt diese Prüfung weg, damit du mit jeder Bestellnummer testen kannst. Leer heißt: Ausnahme aus.",
+      "owner_label": "Deine eigenen Adressen (eine pro Zeile)",
+      "owner_saved_off": "Gespeichert. Die Ausnahme ist aus.",
+      "owner_saved_on": "Gespeichert. Die Ausnahme ist an.",
+      "owner_title": "Test mit deiner eigenen Adresse",
+      "owner_warning": "Ein Absender lässt sich fälschen. Leere das Feld wieder, wenn du mit dem Testen fertig bist.",
+      "password": "Passwort",
+      "password_saved": "Gespeichert. Leer lassen, um es zu behalten.",
+      "payment_methods": "Zahlungsarten, die du anbietest",
+      "provider": "Anbieter",
+      "restart_note": "Die Agent-Tools lesen die neuen Werte beim nächsten Aufruf. Falls noch alte Werte genutzt werden, Hermes neu starten.",
+      "save": "Speichern",
+      "saved": "Gespeichert.",
+      "saving": "Wird gespeichert…",
+      "secret_saved": "Gespeichert. Leer lassen, um es zu behalten.",
+      "shop_intro": "Mit Shopify sucht Brieftaube die Bestellung heraus, um die es in der Mail geht (nur lesend). Ohne Shopify ist Brieftaube ein reines Postfach.",
+      "shop_ok": "Verbunden mit {shop}. Token noch {minutes} Minuten gültig.",
+      "shop_open_dashboard": "Dev Dashboard öffnen",
+      "shop_scope": "Erteilte Rechte: {scope}",
+      "shop_step1": "Öffne das Shopify Dev Dashboard (dieselbe Organisation wie dein Shop) und lege eine App an.",
+      "shop_step2": "Gib ihr das Recht read_orders (read_all_orders nur, wenn du Bestellungen älter als 60 Tage brauchst).",
+      "shop_step3": "Unter Settings > Access requests > Protected customer data die Kundendaten und das Feld Email freischalten (nötig, um Bestellungen dem Absender zuzuordnen).",
+      "shop_step4": "Eine Version veröffentlichen und die App im Shop installieren.",
+      "shop_step5": "Client ID und Client secret aus den App-Einstellungen unten eintragen, testen und speichern.",
+      "shop_steps_title": "So legst du die App an",
+      "shop_test": "Shopify testen",
+      "shop_title": "Shopify (optional)",
+      "smtp_failed": "SMTP: {error}",
+      "smtp_host": "SMTP-Server",
+      "smtp_ok": "SMTP-Anmeldung funktioniert.",
+      "smtp_port": "SMTP-Port",
+      "smtp_security": "SMTP-Verschlüsselung",
+      "ssl": "SSL/TLS",
+      "starttls": "STARTTLS",
+      "suggest": "Vorschlag aus Shopify",
+      "suggest_add": "+ {name} ({orders} Bestellungen)",
+      "suggest_intro": "Zahlungsarten aus deinen letzten {count} Bestellungen. Shopify liefert keine Liste der eingeschalteten Zahlungsarten. Prüf sie also und ergänze, was fehlt.",
+      "suggest_needs_shop": "Richte zuerst Shopify ein und speichere es, dann gibt es einen Vorschlag.",
+      "suggest_none": "In den letzten Bestellungen wurden keine Zahlungsarten gefunden.",
+      "test": "Verbindung testen",
+      "testing": "Wird getestet…"
+    },
+    "signature": {
+      "enabled": "Signatur an jede Mail aus Brieftaube anhängen",
+      "intro": "Das Plugin hängt die Signatur beim Senden an, nicht die KI. Schreib auch die Grußformel hinein, zum Beispiel „Viele Grüße“, denn die KI lässt sie dann weg.",
+      "logo_choose": "Logo auswählen",
+      "logo_fetch": "Laden",
+      "logo_fetched": "Geladen. Speichere noch, damit es gilt.",
+      "logo_hint": "PNG oder JPG, höchstens 500 KB. Manche Mailprogramme zeigen Bilder erst nach einem Klick, der Text ist immer da.",
+      "logo_loading": "Lädt…",
+      "logo_read": "Die Datei konnte nicht gelesen werden.",
+      "logo_reload": "Neu laden",
+      "logo_remove": "Logo entfernen",
+      "logo_replace": "Logo ersetzen",
+      "logo_size": "Die Datei ist größer als 500 KB.",
+      "logo_type": "Nur PNG oder JPG ist möglich.",
+      "logo_url": "Logo von einer Adresse laden (Bild oder Shopseite)",
+      "logo_url_hint": "Das Bild wird auf deinem Rechner gespeichert. Ändert sich das Logo im Shop, klicke auf Neu laden.",
+      "preview": "Vorschau",
+      "preview_intro": "So endet deine Mail. Die Vorschau zeigt auch, was noch nicht gespeichert ist.",
+      "preview_mail": "Hier steht deine Antwort.",
+      "preview_off": "Die Signatur ist aus. So würde sie aussehen.",
+      "saved_off": "Gespeichert. Die Signatur ist aus.",
+      "saved_on": "Gespeichert. Die Signatur wird ab jetzt angehängt.",
+      "text": "Text der Signatur",
+      "text_needed": "Bitte schreib einen Text, solange die Signatur an ist. Viele Mailprogramme blenden Bilder aus.",
+      "title": "Signatur",
+      "width": "Breite des Logos in Pixeln (40 bis 600)",
+      "width_range": "Die Breite muss zwischen 40 und 600 liegen."
+    },
+    "tabs": {
+      "drafts": "Entwürfe",
+      "mailbox": "Postfach",
+      "setup": "Einrichtung",
+      "signature": "Signatur",
+      "topics": "Themen",
+      "writing": "Schreibregeln"
+    }
+  },
+  "en": {
+    "auto": {
+      "default_model": "As set in Hermes",
+      "enabled": "Prepare new mails automatically",
+      "intro": "Brieftaube checks the mailbox itself and writes a draft for new customer mails. Nothing is ever sent automatically, that is always up to you.",
+      "minutes": "Check every",
+      "minutes_option": "{count} minutes",
+      "model": "Model",
+      "model_intro": "The model only gets the mail, the order that was found and your matching rules, so a smaller one is enough. The mail is sent to the provider you choose here.",
+      "model_title": "Model for the replies",
+      "models_failed": "The model list could not be loaded: {error}",
+      "models_loading": "Loading models…",
+      "old_job": "If you still have an older Hermes job for mail drafts, switch it off. Otherwise both will work.",
+      "provider": "Provider",
+      "saved_off": "Saved. The automation is off.",
+      "saved_on": "Saved. The automation is on.",
+      "start_hint": "Only mails that arrive after switching on count. Older mails stay untouched.",
+      "title": "Automation"
+    },
+    "card": {
+      "answered_failed": "Original mail not marked as answered: {error}",
+      "answered_ok": "Original mail marked as answered.",
+      "body": "Message",
+      "cancel": "Cancel",
+      "concern": "Concern",
+      "confirm_send": "Confirm & send",
+      "custom_rules": "Own rules",
+      "discard": "Discard",
+      "discarded_notice": "Draft discarded.",
+      "edit": "Edit",
+      "invalid": "Please check recipient and subject.",
+      "klarna": "Klarna question",
+      "last_error": "Last attempt failed: {error}",
+      "late_transit": "Order {number} has been in transit for {days} days. Please check.",
+      "late_unshipped": "Order {number} was placed {days} days ago and is not fully shipped yet. Please check.",
+      "legacy": "Older draft card: read only. Ask for a new draft to send it.",
+      "load_failed": "The mail draft could not be loaded.",
+      "loading": "Loading draft…",
+      "lookup": "Lookup",
+      "lookup_email": "by e-mail address",
+      "lookup_none": "nothing found",
+      "lookup_order_number": "by order number",
+      "lookup_unavailable": "Shopify not set up",
+      "mismatch_warning": "Warning: order {numbers} belongs to a different e-mail address than the sender. No order data was used. You decide.",
+      "needs_check": "A detail is still missing in this reply. Find “[bitte prüfen” or “[please check”, fill it in with Edit and save. You can send after that.",
+      "none": "none",
+      "not_found": "Not found in Shopify: {numbers}",
+      "order": "Order",
+      "owner_warning": "Test with your own address: order {numbers} belongs to another customer. The check was skipped and the reply may contain real order data.",
+      "review": "Check before sending",
+      "save_edits": "Save changes",
+      "saved_notice": "Changes saved. Check the draft before sending.",
+      "sending": "Sending…",
+      "sent_copy_failed": "Not stored in Sent: {error}",
+      "sent_copy_ok": "Copy stored in {folder}.",
+      "sent_copy_provider": "The provider stores the copy in Sent itself.",
+      "sent_notice": "Mail to {to} sent.",
+      "signature": "This signature is appended on sending:",
+      "signature_changed": "Not sent: the signature was changed in the meantime. Check the new version and send again.",
+      "signature_logo": "Plus the logo.",
+      "signature_sent": "Sent with this signature:",
+      "status_discarded": "Discarded",
+      "status_sending": "Sending…",
+      "status_sent": "Sent",
+      "stuck_sending": "Sending started but was not confirmed. Check the Sent folder before doing anything else.",
+      "subject": "Subject",
+      "title": "Mail draft",
+      "to": "To",
+      "unsupported": "Please check, this is not in the mail, the order or your details: {list}",
+      "unverified_warning": "Warning: order {numbers} could not be matched to the sender. No order data was used. You decide."
+    },
+    "categories": {
+      "cancel_change": "Cancel / change",
+      "damaged_wrong": "Damaged / wrong item",
+      "not_customer": "Newsletter / system",
+      "order_status": "Where is my order",
+      "other": "Other",
+      "payment": "Payment",
+      "product_question": "Product question",
+      "return_exchange": "Return / exchange",
+      "size_fit": "Size"
+    },
+    "drafts": {
+      "auto": "automatic",
+      "check": "detail missing",
+      "discarded": "Discarded",
+      "empty_discarded": "Nothing discarded.",
+      "empty_log": "No entries yet.",
+      "empty_open": "No open drafts.",
+      "empty_sent": "Nothing sent yet.",
+      "job_missing": "The automation is on, but its schedule is missing. Save it again in the setup.",
+      "last": "Last run: {time}",
+      "last_counts": "{drafted} new drafts, {skipped} skipped, {failed} failed",
+      "last_error": "The last run had an error: {error}",
+      "log": "History",
+      "never": "No run yet.",
+      "next": "Next run: {time}",
+      "off": "The automation is off. You can switch it on in the setup.",
+      "on": "Checks for new mails every {minutes} minutes.",
+      "open": "Open",
+      "open_setup": "Open setup",
+      "original": "Customer mail",
+      "original_missing": "The mail could not be loaded: {error}",
+      "outcome_drafted": "Draft written",
+      "outcome_exists": "Already had a draft",
+      "outcome_failed": "Failed",
+      "outcome_skipped": "Skipped",
+      "reason_newsletter_or_system": "newsletter or automatic mail",
+      "reason_own_address": "from your own shop address",
+      "requested": "requested",
+      "run": "Check now",
+      "run_started": "Requested. It can take one to three minutes until something appears here.",
+      "running": "Running now.",
+      "select": "Select a draft to review it.",
+      "sent": "Sent",
+      "toast_many": "{count} new reply drafts are waiting for you.",
+      "toast_one": "A new reply draft is waiting for you.",
+      "toast_title": "Brieftaube",
+      "toast_view": "View",
+      "waiting": "{count} mails follow in the next run.",
+      "write_anyway": "Write a draft anyway"
+    },
+    "mailbox": {
+      "attachments": "Attachments: {list}",
+      "back_to_message": "Back to message",
+      "compose": "Write",
+      "discard": "Discard draft",
+      "draft_kept": "Draft kept.",
+      "empty_folder": "This folder is empty.",
+      "empty_unread": "No unread mails.",
+      "folders": "Folders",
+      "loading_folders": "Loading folders…",
+      "loading_mail": "Loading mail…",
+      "loading_mails": "Loading mails…",
+      "mails": "Mails",
+      "message": "Message",
+      "move_failed": "Moving failed.",
+      "moved_to_trash": "Mail was moved to the trash.",
+      "new_count": "{count} new",
+      "new_message": "New message",
+      "newer": "Newer",
+      "no_mails": "0 mails",
+      "no_subject": "(no subject)",
+      "not_set_up": "The mailbox is not set up yet. Open the Setup tab.",
+      "older": "Older",
+      "original": "Original message",
+      "range": "{from}–{to} of {total}",
+      "refresh": "Refresh",
+      "reply": "Reply",
+      "reply_title": "Reply",
+      "resume": "Continue draft",
+      "resume_reply": "Continue reply",
+      "select_mail": "Select a mail to read it.",
+      "send": "Send",
+      "send_failed": "Sending failed.",
+      "sent": "Mail to {to} sent.",
+      "subject": "Subject",
+      "suggest": "Suggest a reply",
+      "suggest_exists": "There already is a draft for this mail. You find it in the Drafts tab.",
+      "suggest_started": "Requested. The draft appears in the Drafts tab in about one to three minutes.",
+      "summary": "{total} mails in {folder}",
+      "to": "Recipient",
+      "trash_label": "Move the mail from {sender} to the trash",
+      "trash_title": "Move to trash",
+      "unknown": "Unknown",
+      "unread": "{count} unread",
+      "unread_only": "Unread"
+    },
+    "nav": {
+      "label": "Brieftaube"
+    },
+    "page": {
+      "title": "Brieftaube"
+    },
+    "replies": {
+      "custom_add": "Add rule",
+      "custom_delete": "Delete rule",
+      "custom_enabled": "Rule is on",
+      "custom_intro": "For everything missing above. The rule applies when one of your keywords is in the subject or text of the mail. It is added to the rule of the topic.",
+      "custom_keywords": "Keywords, separated by commas",
+      "custom_keywords_hint": "The start of a word counts: “gift” also finds “gifts”.",
+      "custom_name": "Name",
+      "custom_none": "You have no own rules yet.",
+      "custom_text": "What should the AI write or consider then?",
+      "custom_title": "Own rules",
+      "custom_unsaved": "Not saved yet.",
+      "days_hint": "Calendar days are counted. Empty means: no check. If an order is late, you also get a note on the card.",
+      "empty_hint": "Empty fields mean: no rule. To delete a rule, clear the field and save.",
+      "general_intro": "How the AI should write in general. Applies to every reply it prepares for a customer mail.",
+      "general_label": "Your rules, for example form of address, tone, length and what it must never write",
+      "general_title": "General writing rules",
+      "load_failed": "The rules could not be loaded: {error}",
+      "more_topics": "More topics",
+      "order_intro": "What counts here is the state of the order in Shopify. The AI only gets the field that matches.",
+      "rule_cancel_change": "Cancel / change",
+      "rule_damaged_wrong": "Damaged / wrong item",
+      "rule_order_status_late": "Taking too long",
+      "rule_order_status_shipped": "Shipped",
+      "rule_order_status_unpaid": "Not paid yet",
+      "rule_order_status_unshipped": "Paid, not shipped yet",
+      "rule_other": "Other",
+      "rule_payment": "Payment",
+      "rule_product_question": "Product question",
+      "rule_return_exchange": "Return / exchange",
+      "rule_size_fit": "Size",
+      "saved": "Saved. Applies from the next reply.",
+      "ship_days": "Too long if not shipped after this many days",
+      "topics_intro": "Brieftaube detects the topic of a mail and gives the AI only the matching rules. Write what really applies in your shop, because the AI may tell customers so.",
+      "topics_title": "Rules per topic",
+      "transit_days": "Too long if still in transit this many days after shipping"
+    },
+    "roles": {
+      "all": "All mail",
+      "archive": "Archive",
+      "drafts": "Drafts",
+      "inbox": "Inbox",
+      "junk": "Spam",
+      "sent": "Sent",
+      "trash": "Trash"
+    },
+    "setup": {
+      "address": "E-mail address",
+      "app_password_hint": "{provider} needs an app password instead of your normal password (create it in your account's security settings).",
+      "client_id": "Client ID",
+      "client_secret": "Client secret",
+      "domain": "Shop domain (your-shop.myshopify.com)",
+      "extra_facts": "Other facts the agent may use",
+      "facts_intro": "The agent states only these facts and never guesses them. One entry per line.",
+      "facts_saved": "Saved. The agent uses it from the next reply on.",
+      "facts_title": "Payment methods and shop facts",
+      "imap_enable_hint": "Turn on IMAP in the {provider} mailbox settings first.",
+      "imap_failed": "IMAP: {error}",
+      "imap_host": "IMAP server",
+      "imap_ok": "IMAP login works.",
+      "imap_port": "IMAP port",
+      "loading": "Loading settings…",
+      "mail_intro": "Choose your provider and sign in with your mailbox address. Passwords are stored in the profile .env and are never shown again.",
+      "mail_title": "Mail account",
+      "not_offered": "Payment methods you do not offer (e.g. Klarna)",
+      "outlook_note": "Outlook and Microsoft 365 need OAuth sign-in and are not supported yet.",
+      "owner_intro": "Brieftaube normally uses an order only if it belongs to the sender's address. For mails from the addresses listed here this check is skipped, so you can test with any order number. Empty means: exception off.",
+      "owner_label": "Your own addresses (one per line)",
+      "owner_saved_off": "Saved. The exception is off.",
+      "owner_saved_on": "Saved. The exception is on.",
+      "owner_title": "Test with your own address",
+      "owner_warning": "A sender address can be forged. Clear this field again when you have finished testing.",
+      "password": "Password",
+      "password_saved": "Saved. Leave empty to keep it.",
+      "payment_methods": "Payment methods you offer",
+      "provider": "Provider",
+      "restart_note": "The agent tools read the new values on their next call. If something still uses old values, restart Hermes.",
+      "save": "Save",
+      "saved": "Saved.",
+      "saving": "Saving…",
+      "secret_saved": "Saved. Leave empty to keep it.",
+      "shop_intro": "With Shopify, Brieftaube looks up the order a customer writes about (read only). Without it, Brieftaube works as a plain mailbox.",
+      "shop_ok": "Connected to {shop}. Token valid for {minutes} more minutes.",
+      "shop_open_dashboard": "Open Dev Dashboard",
+      "shop_scope": "Granted scopes: {scope}",
+      "shop_step1": "Open the Shopify Dev Dashboard (same organization as your shop) and create an app.",
+      "shop_step2": "Give it the access scope read_orders (read_all_orders only if you need orders older than 60 days).",
+      "shop_step3": "Under Settings > Access requests > Protected customer data, enable customer data and the Email field (needed to match orders to the sender).",
+      "shop_step4": "Release a version and install the app on your shop.",
+      "shop_step5": "Copy Client ID and Client secret from the app settings into the fields below, then test and save.",
+      "shop_steps_title": "How to create the app",
+      "shop_test": "Test Shopify",
+      "shop_title": "Shopify (optional)",
+      "smtp_failed": "SMTP: {error}",
+      "smtp_host": "SMTP server",
+      "smtp_ok": "SMTP login works.",
+      "smtp_port": "SMTP port",
+      "smtp_security": "SMTP encryption",
+      "ssl": "SSL/TLS",
+      "starttls": "STARTTLS",
+      "suggest": "Suggest from Shopify",
+      "suggest_add": "+ {name} ({orders} orders)",
+      "suggest_intro": "Payment methods used in your last {count} orders. Shopify has no list of the methods you have switched on, so check them and add what is missing.",
+      "suggest_needs_shop": "Set up and save Shopify first to get a suggestion.",
+      "suggest_none": "No payment methods found in recent orders.",
+      "test": "Test connection",
+      "testing": "Testing…"
+    },
+    "signature": {
+      "enabled": "Append the signature to every mail from Brieftaube",
+      "intro": "The plugin appends the signature on sending, not the AI. Include the closing formula, for example \"Kind regards\", because the AI then leaves it out.",
+      "logo_choose": "Choose logo",
+      "logo_fetch": "Load",
+      "logo_fetched": "Loaded. Save to apply it.",
+      "logo_hint": "PNG or JPG, at most 500 KB. Some mail programs show images only after a click, the text is always there.",
+      "logo_loading": "Loading…",
+      "logo_read": "The file could not be read.",
+      "logo_reload": "Reload",
+      "logo_remove": "Remove logo",
+      "logo_replace": "Replace logo",
+      "logo_size": "The file is larger than 500 KB.",
+      "logo_type": "Only PNG or JPG is possible.",
+      "logo_url": "Load the logo from an address (image or shop page)",
+      "logo_url_hint": "The image is stored on your computer. If the logo in the shop changes, click Reload.",
+      "preview": "Preview",
+      "preview_intro": "This is how your mail ends. The preview also shows what is not saved yet.",
+      "preview_mail": "Your reply goes here.",
+      "preview_off": "The signature is off. It would look like this.",
+      "saved_off": "Saved. The signature is off.",
+      "saved_on": "Saved. The signature is appended from now on.",
+      "text": "Signature text",
+      "text_needed": "Please enter a text while the signature is on. Many mail programs hide images.",
+      "title": "Signature",
+      "width": "Logo width in pixels (40 to 600)",
+      "width_range": "The width must be between 40 and 600."
+    },
+    "tabs": {
+      "drafts": "Drafts",
+      "mailbox": "Mailbox",
+      "setup": "Setup",
+      "signature": "Signature",
+      "topics": "Topics",
+      "writing": "Writing rules"
+    }
+  }
+}/* LOCALES:END */
+
+function lookupKey(tree, key) {
+  return key.split('.').reduce((node, part) => (node && typeof node === 'object' ? node[part] : undefined), tree)
+}
+
+function fmt(text, vars) {
+  if (!vars) return text
+  return String(text).replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(vars[name]) : match))
+}
+
+// The app's plugin i18n when the host has it, else the browser language.
+function translate(hostT, key, vars) {
+  let text = hostT ? hostT(key) : null
+  if (!text || text === key) {
+    const lang = (navigator.language || 'en').slice(0, 2)
+    text = lookupKey(LOCALES[lang], key) ?? lookupKey(LOCALES.en, key) ?? key
+  }
+  return fmt(text, vars)
+}
+
+function useT() {
+  const hostT = typeof usePluginI18n === 'function' ? usePluginI18n(PLUGIN_ID) : null
+  return useCallback((key, vars) => translate(hostT, key, vars), [hostT])
+}
+
+const CARD_CSS = `
+.bt-card{max-width:680px;border:1px solid var(--ui-stroke-secondary);border-left:3px solid var(--ui-accent-secondary);border-radius:8px;background:var(--ui-bg-card);padding:14px;color:var(--ui-text-primary)}
+.bt-card-title{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;color:var(--ui-accent-secondary);font-weight:650}
+.bt-card-facts{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0 0 10px;padding:8px 10px;border-radius:6px;background:var(--ui-bg-elevated);font-size:12px}
+.bt-card-facts dt{color:var(--ui-text-tertiary)}
+.bt-card-facts dd{margin:0;color:var(--ui-text-primary)}
+.bt-card-warning{margin:0 0 10px;padding:8px 10px;border:1px solid var(--ui-accent-secondary);border-radius:6px;font-size:12px;font-weight:600}
+.bt-card-meta{margin:5px 0;color:var(--ui-text-secondary);font-size:12px}
+.bt-card-body{max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;line-height:1.5}
+.bt-card-fields{display:grid;gap:8px}
+.bt-card-fields label{display:grid;gap:4px;color:var(--ui-text-secondary);font-size:12px}
+.bt-input{box-sizing:border-box;width:100%;border:1px solid var(--ui-stroke-secondary);border-radius:6px;background:var(--ui-bg-elevated);color:var(--ui-text-primary);padding:8px;font:inherit}
+.bt-input:focus{border-color:var(--ui-accent-secondary);outline:2px solid color-mix(in srgb,var(--ui-accent-secondary) 22%,transparent)}
+textarea.bt-input{min-height:160px;resize:vertical}
+.bt-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bt-button{border:1px solid var(--ui-stroke-secondary);border-radius:6px;background:var(--ui-bg-secondary);color:var(--ui-text-primary);padding:7px 11px;cursor:pointer;font:inherit}
+.bt-button:hover{background:var(--ui-control-hover-background)}
+.bt-button:focus-visible{outline:2px solid var(--ui-accent-secondary);outline-offset:2px}
+.bt-button:disabled{opacity:.45;cursor:not-allowed}
+.bt-primary{border-color:var(--ui-accent-secondary);background:color-mix(in srgb,var(--ui-accent-secondary) 14%,var(--ui-bg-elevated));color:var(--ui-accent-secondary);font-weight:600}
+.bt-notice{margin-top:10px;color:var(--ui-text-secondary);font-size:12px}
+.bt-notice[data-error=true]{color:var(--ui-text-primary);font-weight:600}
+.bt-signature{margin-top:8px;padding:10px 12px;border:1px solid var(--ui-stroke-secondary);border-radius:6px;background:#fff;color:#222;overflow:auto}
+.bt-signature pre{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#222}
+.bt-signature img{display:block}
+.bt-signature-note{color:#666;font-size:12px}
+`
+
+const DRAFT_ID_RE = /^[0-9a-f]{32}$/
+
+function decodeLegacyDraft(encoded) {
+  if (typeof encoded !== 'string' || encoded.length > 2048 || !/^[A-Za-z0-9_-]+={0,2}$/.test(encoded)) return null
+  try {
+    const bytes = Uint8Array.from(atob(encoded.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
+    const value = JSON.parse(new TextDecoder().decode(bytes))
+    if (!value || typeof value !== 'object' || typeof value.to !== 'string' || typeof value.subject !== 'string' || typeof value.body !== 'string') return null
+    return { to: value.to.slice(0, 320), subject: value.subject.slice(0, 500), body: value.body.slice(0, 10000) }
+  } catch {
+    return null
+  }
+}
+
+function LegacyDraftCard({ encoded }) {
+  const t = useT()
+  const draft = decodeLegacyDraft(encoded)
+  return h('section', { className: 'bt-card' },
+    h('style', null, CARD_CSS),
+    h('div', { className: 'bt-card-title' }, h('span', null, t('card.title'))),
+    !draft
+      ? h('div', { role: 'alert' }, t('card.load_failed'))
+      : h('div', null,
+        h('div', { className: 'bt-card-meta' }, `${t('card.to')}: ${draft.to}`),
+        h('div', { className: 'bt-card-meta' }, `${t('card.subject')}: ${draft.subject}`),
+        h('pre', { className: 'bt-card-body' }, draft.body)),
+    h('div', { className: 'bt-notice' }, t('card.legacy'))
+  )
+}
+
+function CaseFacts({ summary, t }) {
+  if (!summary) return null
+  const methodKey = {
+    order_number: 'card.lookup_order_number',
+    email: 'card.lookup_email',
+    unavailable: 'card.lookup_unavailable'
+  }[summary.method] || 'card.lookup_none'
+  const orders = (summary.orders || []).join(', ')
+  const withheld = (summary.withheld_numbers || []).join(', ')
+  const notFound = (summary.not_found_numbers || []).join(', ')
+  const concern = summary.category ? t(`categories.${summary.category}`) : t('card.none')
+  const klarna = (summary.sub_intents || []).includes('payment.klarna')
+  return h('div', null,
+    h('dl', { className: 'bt-card-facts' },
+      h('dt', null, t('card.concern')), h('dd', null, klarna ? `${concern} · ${t('card.klarna')}` : concern),
+      h('dt', null, t('card.order')), h('dd', null, orders || t('card.none')),
+      h('dt', null, t('card.lookup')), h('dd', null, (summary.method === 'order_number' || summary.method === 'email') && !orders && !withheld ? t('card.lookup_none') : t(methodKey)),
+      summary.custom_rules?.length > 0 && h('dt', null, t('card.custom_rules')),
+      summary.custom_rules?.length > 0 && h('dd', null, summary.custom_rules.join(', '))
+    ),
+    withheld && h('div', { className: 'bt-card-warning', role: 'alert' },
+      t(summary.ownership === 'unverified' ? 'card.unverified_warning' : 'card.mismatch_warning', { numbers: withheld })),
+    summary.ownership === 'owner' && h('div', { className: 'bt-card-warning', role: 'alert' },
+      t('card.owner_warning', { numbers: orders })),
+    (summary.late_orders || []).map(o => h('div', { key: o.name, className: 'bt-card-warning', role: 'alert' },
+      t(o.stage === 'shipped' ? 'card.late_transit' : 'card.late_unshipped', { number: o.name, days: o.days }))),
+    notFound && h('div', { className: 'bt-card-meta' }, t('card.not_found', { numbers: notFound }))
+  )
+}
+
+function afterSendNotes(after, t) {
+  const notes = []
+  const copy = after?.sent_copy
+  if (copy?.ok && copy.folder) notes.push(t('card.sent_copy_ok', { folder: copy.folder }))
+  else if (copy?.ok && copy.skipped) notes.push(t('card.sent_copy_provider'))
+  else if (copy && !copy.ok) notes.push(t('card.sent_copy_failed', { error: copy.error || '?' }))
+  const answered = after?.answered
+  if (answered?.ok) notes.push(t('card.answered_ok'))
+  else if (answered && !answered.ok) notes.push(t('card.answered_failed', { error: answered.error || '?' }))
+  return notes
+}
+
+// The signature exactly as it is appended on sending. White like a mail, whatever the app theme is.
+// After sending the server only reports {text, logo: true}.
+function SignatureBlock({ signature, before, t }) {
+  return h('div', { className: 'bt-signature' },
+    before && h('pre', null, before),
+    signature.text && h('pre', null, signature.text),
+    typeof signature.logo === 'string' && h('img', { src: signature.logo, alt: 'Logo', style: { width: signature.logo_width, maxWidth: '100%', height: 'auto' } }),
+    signature.logo === true && h('div', { className: 'bt-signature-note' }, t('card.signature_logo')))
+}
+
+function sendError(error, t) {
+  return /signature was changed/i.test(error?.message || '') ? t('card.signature_changed') : error?.message
+}
+
+// `onDraft` tells the drafts tab about every state the server reports.
+function DraftCard({ id, rest, onDraft }) {
+  const t = useT()
+  const [draft, setDraft] = useState(null)
+  const [loadError, setLoadError] = useState('')
+  const [editing, setEditing] = useState(false)
+  const [form, setForm] = useState(null)
+  const [busy, setBusy] = useState('')
+  const [notice, setNotice] = useState({ text: '', error: false })
+  // State updates are async: two clicks in one tick would both pass a `busy` check.
+  const inFlight = useRef(false)
+
+  useEffect(() => {
+    let active = true
+    rest(`/draft/${id}`).then(result => {
+      if (!active) return
+      if (result?.ok) setDraft(result.draft)
+      else setLoadError(result?.error || t('card.load_failed'))
+    }).catch(error => { if (active) setLoadError(error?.message || t('card.load_failed')) })
+    return () => { active = false }
+  }, [id, rest])
+  useEffect(() => { if (draft) onDraft?.(draft) }, [draft, onDraft])
+
+  if (loadError) return h('section', { className: 'bt-card', role: 'alert' }, h('style', null, CARD_CSS), t('card.load_failed'), h('div', { className: 'bt-notice' }, loadError))
+  if (!draft) return h('section', { className: 'bt-card' }, h('style', null, CARD_CSS), t('card.loading'))
+
+  const call = async (kind, path, options, onOk) => {
+    if (inFlight.current) return
+    inFlight.current = true
+    setBusy(kind)
+    setNotice({ text: '', error: false })
+    try {
+      const result = await rest(path, options)
+      if (!result?.ok) throw new Error(result?.error || '?')
+      setDraft(result.draft)
+      onOk(result.draft)
+    } catch (error) {
+      setNotice({ text: sendError(error, t) || '?', error: true })
+      // Reload: the server state decides what the card may offer next.
+      rest(`/draft/${id}`).then(r => { if (r?.ok) setDraft(r.draft) }).catch(() => {})
+    } finally {
+      inFlight.current = false
+      setBusy('')
+    }
+  }
+
+  const save = () => {
+    if (!form.to.trim() || !form.to.includes('@') || !form.subject.trim()) {
+      setNotice({ text: t('card.invalid'), error: true })
+      return
+    }
+    call('save', `/draft/${id}`, { method: 'PUT', body: form }, () => {
+      setEditing(false)
+      setNotice({ text: t('card.saved_notice'), error: false })
+    })
+  }
+  const send = () => call('send', `/draft/${id}/send`, { method: 'POST', body: { signature: draft.signature?.fingerprint || '' } }, saved => {
+    setNotice({ text: [t('card.sent_notice', { to: saved.to }), ...afterSendNotes(saved.after_send, t)].join(' '), error: false })
+  })
+  const discard = () => call('discard', `/draft/${id}/discard`, { method: 'POST', body: {} }, () => {
+    setNotice({ text: t('card.discarded_notice'), error: false })
+  })
+
+  const statusLabel = {
+    draft: t('card.review'), sending: t('card.status_sending'), sent: t('card.status_sent'), discarded: t('card.status_discarded')
+  }[draft.status] || draft.status
+  const open = draft.status === 'draft'
+  const unsupported = (draft.case_summary?.unsupported || []).filter(x => draft.body.includes(x))
+
+  return h('section', { className: 'bt-card' },
+    h('style', null, CARD_CSS),
+    h('div', { className: 'bt-card-title' }, h('span', null, t('card.title')), h('span', null, statusLabel)),
+    h(CaseFacts, { summary: draft.case_summary, t }),
+    editing
+      ? h('div', { className: 'bt-card-fields' },
+        h('label', null, t('card.to'), h('input', { className: 'bt-input', type: 'email', value: form.to, onChange: e => setForm({ ...form, to: e.target.value }) })),
+        h('label', null, t('card.subject'), h('input', { className: 'bt-input', value: form.subject, onChange: e => setForm({ ...form, subject: e.target.value }) })),
+        h('label', null, t('card.body'), h('textarea', { className: 'bt-input', value: form.body, onChange: e => setForm({ ...form, body: e.target.value }) })))
+      : h('div', null,
+        h('div', { className: 'bt-card-meta' }, `${t('card.to')}: ${draft.to}`),
+        h('div', { className: 'bt-card-meta' }, `${t('card.subject')}: ${draft.subject}`),
+        h('pre', { className: 'bt-card-body' }, draft.body)),
+    draft.signature && (draft.signature.enabled || draft.status === 'sent') && h('div', null,
+      h('div', { className: 'bt-card-meta' }, t(draft.status === 'sent' ? 'card.signature_sent' : 'card.signature')),
+      h(SignatureBlock, { signature: draft.signature, t })),
+    draft.status === 'sending' && h('div', { className: 'bt-notice', 'data-error': true, role: 'alert' }, t('card.stuck_sending')),
+    open && draft.error && !notice.text && h('div', { className: 'bt-notice', 'data-error': true }, t('card.last_error', { error: draft.error })),
+    // Only what is still in the text: after an edit the warning goes away by itself.
+    open && unsupported.length > 0 && h('div', { className: 'bt-card-warning', style: { margin: '10px 0 0' }, role: 'alert' }, t('card.unsupported', { list: unsupported.join(', ') })),
+    open && draft.needs_check && h('div', { className: 'bt-card-warning', style: { margin: '10px 0 0' }, role: 'alert' }, t('card.needs_check')),
+    notice.text && h('div', { className: 'bt-notice', 'data-error': notice.error, role: notice.error ? 'alert' : 'status' }, notice.text),
+    open && h('div', { className: 'bt-actions' },
+      editing
+        ? [
+          h('button', { key: 'cancel', className: 'bt-button', disabled: !!busy, onClick: () => { setEditing(false); setNotice({ text: '', error: false }) } }, t('card.cancel')),
+          h('button', { key: 'save', className: 'bt-button bt-primary', disabled: !!busy, onClick: save }, t('card.save_edits'))
+        ]
+        : [
+          h('button', { key: 'edit', className: 'bt-button', disabled: !!busy, onClick: () => { setForm({ to: draft.to, subject: draft.subject, body: draft.body }); setEditing(true) } }, t('card.edit')),
+          h('button', { key: 'discard', className: 'bt-button', disabled: !!busy, onClick: discard }, t('card.discard')),
+          h('button', { key: 'send', className: 'bt-button bt-primary', disabled: !!busy || !!draft.needs_check, onClick: send }, busy === 'send' ? t('card.sending') : t('card.confirm_send'))
+        ])
+  )
+}
+
+function DraftDirective({ attrs, rest }) {
+  if (typeof attrs?.id === 'string' && DRAFT_ID_RE.test(attrs.id)) return h(DraftCard, { id: attrs.id, rest })
+  return h(LegacyDraftCard, { encoded: attrs?.data })
+}
+
+// ------------------------------------------------------------------------------- page
+
+const PAGE_CSS = `
+.bt-page{display:flex;flex-direction:column;height:100%;min-height:0;color:var(--ui-text-primary);background:var(--ui-bg-editor)}
+.bt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--ui-stroke-secondary);background:var(--ui-bg-chrome)}
+.bt-title-block{border-left:3px solid var(--ui-accent-secondary);padding-left:10px}
+.bt-head h1{margin:0;font-size:16px;font-weight:650}
+.bt-muted{color:var(--ui-text-tertiary);font-size:12px}
+.bt-tabs{display:flex;flex-wrap:wrap;gap:4px}
+.bt-editor{flex:1;min-height:0;overflow:auto}
+.bt-editor[hidden]{display:none}
+.bt-tab{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--ui-text-secondary);padding:6px 10px;cursor:pointer;font:inherit}
+.bt-tab[data-active=true]{border-bottom-color:var(--ui-accent-secondary);color:var(--ui-accent-secondary);font-weight:600}
+.bt-layout{display:grid;grid-template-columns:190px minmax(240px,320px) minmax(0,1fr);flex:1;min-height:0}
+.bt-folders,.bt-list{min-height:0;overflow:auto;border-right:1px solid var(--ui-stroke-secondary)}
+.bt-folders{padding:10px}
+.bt-section-title{padding:7px 9px;color:var(--ui-accent-secondary);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em}
+.bt-folder{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;border:0;border-radius:5px;background:transparent;color:var(--ui-text-primary);padding:8px;text-align:left;cursor:pointer;font:inherit}
+.bt-folder:hover,.bt-mail:hover{background:var(--ui-control-hover-background)}
+.bt-folder[data-active=true]{border-left:2px solid var(--ui-accent-secondary);background:var(--ui-row-active-background);color:var(--ui-accent-secondary);font-weight:600}
+.bt-count{border-radius:999px;background:var(--ui-bg-quaternary);padding:2px 6px;color:var(--ui-text-secondary);font-size:10px;white-space:nowrap}
+.bt-list{display:flex;flex-direction:column}
+.bt-list-title{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-bottom:1px solid var(--ui-stroke-secondary);background:var(--ui-bg-chrome);font-size:13px;font-weight:650}
+.bt-scroll{min-height:0;flex:1;overflow:auto}
+.bt-mail{display:flex;align-items:flex-start;gap:6px;border-bottom:1px solid var(--ui-stroke-quaternary);padding:9px 8px}
+.bt-mail[data-active=true]{border-left:2px solid var(--ui-accent-secondary);background:var(--ui-row-active-background)}
+.bt-mail-main{display:block;flex:1;min-width:0;border:0;background:transparent;color:inherit;padding:2px 4px;text-align:left;cursor:pointer;font:inherit}
+.bt-mail-delete{display:grid;flex:none;width:30px;height:30px;place-items:center;border:0;border-radius:5px;background:transparent;color:var(--ui-text-tertiary);cursor:pointer}
+.bt-mail-delete:hover{background:var(--ui-control-hover-background);color:var(--ui-accent-secondary)}
+.bt-mail-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.bt-subject{overflow:hidden;margin-top:4px;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.bt-date{margin-top:4px;color:var(--ui-text-tertiary);font-size:10px}
+.bt-unread{font-weight:600}
+.bt-dot{width:7px;height:7px;flex:none;border-radius:50%;background:var(--ui-accent-secondary)}
+.bt-pagination{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:8px;border-top:1px solid var(--ui-stroke-secondary);background:var(--ui-bg-chrome)}
+.bt-detail{min-width:0;min-height:0;overflow:auto;padding:20px}
+.bt-message h2{margin:0 0 8px;border-bottom:1px solid var(--ui-stroke-secondary);padding-bottom:10px;color:var(--ui-accent-secondary);font-size:18px}
+.bt-message pre,.bt-reply-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;line-height:1.55}
+.bt-compose-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;min-height:0}
+.bt-compose{display:flex;flex-direction:column;gap:10px;min-width:0}
+.bt-compose-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bt-compose-heading h2{margin:0;border-left:3px solid var(--ui-accent-secondary);padding-left:9px;color:var(--ui-accent-secondary);font-size:16px}
+.bt-reply-preview{min-width:0;overflow:auto;border:1px solid var(--ui-stroke-secondary);border-left:3px solid var(--ui-accent-secondary);border-radius:8px;background:var(--ui-bg-card);padding:14px 16px}
+.bt-banner{padding:10px 16px;border-bottom:1px solid var(--ui-stroke-secondary);font-size:12px}
+.bt-empty{padding:18px;color:var(--ui-text-tertiary);font-size:12px}
+.bt-setup{overflow:auto;padding:20px;display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;align-items:start}
+.bt-setup>.bt-span,.bt-setup>.bt-empty,.bt-setup>.bt-result{grid-column:1/-1}
+.bt-setup section{border:1px solid var(--ui-stroke-secondary);border-radius:8px;background:var(--ui-bg-card);padding:16px}
+.bt-setup h2{margin:0 0 6px;color:var(--ui-accent-secondary);font-size:15px}
+.bt-setup p,.bt-setup li{color:var(--ui-text-secondary);font-size:12px;line-height:1.5}
+.bt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.bt-grid label{display:grid;gap:4px;color:var(--ui-text-secondary);font-size:12px}
+.bt-grid .bt-wide{grid-column:1/-1}
+.bt-status{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.bt-drafts{display:flex;flex-direction:column;flex:1;min-height:0}
+.bt-drafts[hidden]{display:none}
+.bt-drafts .bt-layout{grid-template-columns:minmax(260px,360px) minmax(0,1fr)}
+.bt-filters{display:flex;flex-wrap:wrap;gap:4px;padding:8px;border-bottom:1px solid var(--ui-stroke-secondary);background:var(--ui-bg-chrome)}
+.bt-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.bt-log{border-bottom:1px solid var(--ui-stroke-quaternary);padding:10px 12px;font-size:12px}
+.bt-log .bt-actions{margin-top:6px}
+.bt-review{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);gap:18px;align-items:start}
+.bt-rule{margin-top:12px;border-top:1px solid var(--ui-stroke-secondary);padding-top:4px}
+.bt-check{display:block;margin-top:10px;font-size:13px}
+.bt-result{margin-top:8px;font-size:12px}
+.bt-result[data-ok=false]{font-weight:600}
+@media(max-width:1000px){.bt-setup{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:850px){.bt-layout{grid-template-columns:140px minmax(0,1fr)}.bt-detail{grid-column:1/-1}.bt-compose-layout,.bt-grid{grid-template-columns:1fr}.bt-drafts .bt-layout{grid-template-columns:minmax(0,1fr);overflow:auto}}
+@media(max-width:1300px){.bt-review{grid-template-columns:minmax(0,1fr)}}
+`
+
+function useResource(rest, path, refresh) {
+  const [state, setState] = useState({ loading: true, data: null, error: '' })
+  useEffect(() => {
+    if (!path) {
+      setState({ loading: false, data: null, error: '' })
+      return
+    }
+    let active = true
+    setState({ loading: true, data: null, error: '' })
+    rest(path).then(data => {
+      if (active) setState({ loading: false, data, error: data?.ok === false ? (data.error || '?') : '' })
+    }).catch(error => {
+      if (active) setState({ loading: false, data: null, error: error?.message || String(error) })
+    })
+    return () => { active = false }
+  }, [rest, path, refresh])
+  return state
+}
+
+function dateLabel(value) {
+  if (!value) return ''
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString()
+}
+
+function folderLabel(folder, t) {
+  return folder.role ? t(`roles.${folder.role}`) : folder.display
+}
+
+function automationError(message, t) {
+  if (/automation is off/i.test(message || '')) return t('drafts.off')
+  if (/already has a draft/i.test(message || '')) return t('mailbox.suggest_exists')
+  return message || '?'
+}
+
+function MailboxView({ rest, t, onSetup }) {
+  const [folder, setFolder] = useState('INBOX')
+  const [unread, setUnread] = useState(false)
+  const [offset, setOffset] = useState(0)
+  const [selected, setSelected] = useState('')
+  const [compose, setCompose] = useState(null)
+  const [replyContext, setReplyContext] = useState(null)
+  const [showCompose, setShowCompose] = useState(false)
+  const [refresh, setRefresh] = useState(0)
+  const [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false)
+  const sending = useRef(false)
+  const [signature, setSignature] = useState(null)
+  const loadSignature = useCallback(() => rest('/signature')
+    .then(r => setSignature(r?.ok ? r.signature : null)).catch(() => setSignature(null)), [rest])
+  useEffect(() => { loadSignature() }, [loadSignature])
+  const folders = useResource(rest, '/folders', refresh)
+  const mails = useResource(rest, `/mails?folder=${encodeURIComponent(folder)}&limit=30&offset=${offset}&unread=${unread}`, refresh)
+  const message = useResource(rest, selected ? `/mail/${encodeURIComponent(selected)}?folder=${encodeURIComponent(folder)}&mark_seen=true` : '', refresh)
+
+  useEffect(() => { setOffset(0); setSelected('') }, [folder, unread])
+
+  const send = async event => {
+    event.preventDefault()
+    if (sending.current) return
+    sending.current = true
+    setNotice('')
+    setBusy(true)
+    try {
+      const result = await rest('/send', { method: 'POST', body: { ...compose, signature: signature?.fingerprint || '' } })
+      if (!result?.ok) throw new Error(result?.error || t('mailbox.send_failed'))
+      setNotice(t('mailbox.sent', { to: compose.to }))
+      setCompose(null)
+      setReplyContext(null)
+      setShowCompose(false)
+      setRefresh(value => value + 1)
+    } catch (error) {
+      setNotice(sendError(error, t) || t('mailbox.send_failed'))
+      loadSignature()
+    } finally {
+      sending.current = false
+      setBusy(false)
+    }
+  }
+
+  const moveToTrash = async mail => {
+    setBusy(true)
+    setNotice('')
+    try {
+      const result = await rest(`/mail/${encodeURIComponent(mail.uid)}?folder=${encodeURIComponent(folder)}`, { method: 'DELETE' })
+      if (!result?.ok) throw new Error(result?.error || t('mailbox.move_failed'))
+      setSelected('')
+      setNotice(t('mailbox.moved_to_trash'))
+      setRefresh(value => value + 1)
+    } catch (error) {
+      setNotice(error?.message || t('mailbox.move_failed'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const reply = mail => {
+    setReplyContext(mail)
+    setShowCompose(true)
+    const subject = mail.subject || t('mailbox.no_subject')
+    setCompose({
+      to: mail.reply_to_addr || mail.from_addr || '',
+      subject: /^(re|aw):/i.test(subject) ? subject : `Re: ${subject}`,
+      body: '',
+      in_reply_to: mail.message_id || null,
+      references: [mail.references, mail.message_id].filter(Boolean).join(' ') || null,
+      reply_uid: mail.uid,
+      reply_folder: folder
+    })
+  }
+
+  const suggest = async mail => {
+    setBusy(true)
+    setNotice('')
+    try {
+      const result = await rest('/automation/run', { method: 'POST', body: { uid: mail.uid, folder } })
+      setNotice(result?.ok ? t('mailbox.suggest_started') : automationError(result?.error, t))
+    } catch (error) {
+      setNotice(automationError(error?.message, t))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const failure = folders.error || mails.error || message.error
+  const notSetUp = /not set up/i.test(failure || '')
+  const inboxRole = (folders.data?.folders || []).find(f => f.name === folder)
+  const folderName = inboxRole ? folderLabel(inboxRole, t) : folder
+
+  return h('div', { style: { display: 'contents' } },
+    h('div', { className: 'bt-banner', style: { display: 'flex', justifyContent: 'space-between', gap: 8 } },
+      h('span', { className: 'bt-muted' },
+        mails.data ? `${t('mailbox.summary', { total: mails.data.total, folder: folderName })} · ${t('mailbox.unread', { count: mails.data.unread })}` : ''),
+      h('span', { style: { display: 'flex', gap: 8 } },
+        h('button', { className: 'bt-button', onClick: () => setRefresh(v => v + 1) }, t('mailbox.refresh')),
+        h('button', {
+          className: 'bt-button bt-primary',
+          onClick: () => {
+            if (!compose) {
+              setReplyContext(null)
+              setCompose({ to: '', subject: '', body: '', in_reply_to: null, references: null })
+            }
+            setShowCompose(true)
+          }
+        }, compose ? t('mailbox.resume') : t('mailbox.compose')))),
+    failure && h('div', { className: 'bt-banner', role: 'alert' },
+      notSetUp ? h('button', { className: 'bt-button', onClick: onSetup }, t('mailbox.not_set_up')) : failure),
+    notice && h('div', { className: 'bt-banner', role: 'status' }, notice),
+    h('div', { className: 'bt-layout' },
+      h('aside', { className: 'bt-folders' },
+        h('div', { className: 'bt-section-title' }, t('mailbox.folders')),
+        folders.loading && h('div', { className: 'bt-empty' }, t('mailbox.loading_folders')),
+        (folders.data?.folders || []).map(item =>
+          h('button', { key: item.name, className: 'bt-folder', 'data-active': folder === item.name, onClick: () => setFolder(item.name) },
+            h('span', null, folderLabel(item, t)),
+            h('span', { className: 'bt-count' }, `${item.total ?? 0}${item.unread > 0 ? ` · ${t('mailbox.new_count', { count: item.unread })}` : ''}`)))),
+      h('section', { className: 'bt-list' },
+        h('div', { className: 'bt-list-title' },
+          h('span', null, t('mailbox.mails')),
+          h('label', { className: 'bt-muted' },
+            h('input', { type: 'checkbox', checked: unread, onChange: e => setUnread(e.target.checked) }), ' ', t('mailbox.unread_only'))),
+        mails.loading && h('div', { className: 'bt-empty' }, t('mailbox.loading_mails')),
+        !mails.loading && !mails.error && mails.data?.mails?.length === 0 && h('div', { className: 'bt-empty' }, unread ? t('mailbox.empty_unread') : t('mailbox.empty_folder')),
+        h('div', { className: 'bt-scroll' },
+          (mails.data?.mails || []).map(item => {
+            const sender = item.from_name || item.from_addr || t('mailbox.unknown')
+            return h('div', { key: item.uid, className: `bt-mail${item.seen ? '' : ' bt-unread'}`, 'data-active': selected === item.uid },
+              h('button', { className: 'bt-mail-main', onClick: () => setSelected(item.uid) },
+                h('div', { className: 'bt-mail-top' }, h('span', null, sender), !item.seen && h('span', { className: 'bt-dot' })),
+                h('div', { className: 'bt-subject' }, item.subject || t('mailbox.no_subject')),
+                h('div', { className: 'bt-date' }, dateLabel(item.date))),
+              inboxRole?.role === 'inbox' && h('button', {
+                className: 'bt-mail-delete', type: 'button', title: t('mailbox.trash_title'),
+                'aria-label': t('mailbox.trash_label', { sender }), disabled: busy, onClick: () => moveToTrash(item)
+              }, h('span', { className: 'codicon codicon-trash', 'aria-hidden': true })))
+          })),
+        h('div', { className: 'bt-pagination' },
+          h('button', { className: 'bt-button', disabled: offset === 0 || mails.loading, onClick: () => setOffset(Math.max(0, offset - 30)) }, t('mailbox.newer')),
+          h('span', { className: 'bt-muted' }, mails.data?.total ? t('mailbox.range', { from: offset + 1, to: Math.min(offset + 30, mails.data.total), total: mails.data.total }) : t('mailbox.no_mails')),
+          h('button', { className: 'bt-button', disabled: mails.loading || !mails.data || offset + 30 >= mails.data.total, onClick: () => setOffset(offset + 30) }, t('mailbox.older')))),
+      h('main', { className: 'bt-detail' },
+        showCompose && compose
+          ? h('div', { className: 'bt-compose-layout' },
+            h('form', { className: 'bt-compose', onSubmit: send },
+              h('div', { className: 'bt-compose-heading' },
+                h('h2', null, compose.in_reply_to ? t('mailbox.reply_title') : t('mailbox.new_message')),
+                h('button', { className: 'bt-button', type: 'button', onClick: () => setShowCompose(false) }, t('mailbox.back_to_message'))),
+              h('input', { className: 'bt-input', required: true, type: 'email', placeholder: t('mailbox.to'), value: compose.to, onChange: e => setCompose({ ...compose, to: e.target.value }) }),
+              h('input', { className: 'bt-input', required: true, placeholder: t('mailbox.subject'), value: compose.subject, onChange: e => setCompose({ ...compose, subject: e.target.value }) }),
+              h('textarea', { className: 'bt-input', placeholder: t('mailbox.message'), value: compose.body, onChange: e => setCompose({ ...compose, body: e.target.value }) }),
+              signature?.enabled && h('div', { className: 'bt-muted' }, t('card.signature')),
+              signature?.enabled && h(SignatureBlock, { signature, t }),
+              h('div', { className: 'bt-actions' },
+                h('button', { className: 'bt-button', type: 'button', onClick: () => { setCompose(null); setReplyContext(null); setShowCompose(false) } }, t('mailbox.discard')),
+                h('button', { className: 'bt-button bt-primary', type: 'submit', disabled: busy }, t('mailbox.send')))),
+            replyContext && h('section', { className: 'bt-reply-preview' },
+              h('div', { className: 'bt-section-title' }, t('mailbox.original')),
+              h('div', { className: 'bt-muted' }, `${replyContext.from_name || ''} <${replyContext.from_addr || ''}>`),
+              h('div', { className: 'bt-date' }, dateLabel(replyContext.date)),
+              h('p', null, replyContext.subject),
+              h('pre', null, replyContext.text)))
+          : compose && !selected
+            ? h('div', { className: 'bt-empty' }, `${t('mailbox.draft_kept')} `, h('button', { className: 'bt-button', onClick: () => setShowCompose(true) }, t('mailbox.resume')))
+            : selected && message.loading
+              ? h('div', { className: 'bt-empty' }, t('mailbox.loading_mail'))
+              : selected && message.data && !message.error
+                ? h('article', { className: 'bt-message' },
+                  h('h2', null, message.data.subject || t('mailbox.no_subject')),
+                  h('div', { className: 'bt-muted' }, `${message.data.from_name || ''} <${message.data.from_addr || ''}>`),
+                  h('div', { className: 'bt-date' }, dateLabel(message.data.date)),
+                  message.data.attachments?.length > 0 && h('p', { className: 'bt-muted' }, t('mailbox.attachments', { list: message.data.attachments.map(a => a.name).join(', ') })),
+                  h('hr', { style: { border: 0, borderTop: '1px solid var(--ui-stroke-secondary)', margin: '16px 0' } }),
+                  h('pre', null, message.data.text),
+                  h('div', { className: 'bt-actions' },
+                    h('button', { className: 'bt-button bt-primary', onClick: () => reply(message.data) }, t('mailbox.reply')),
+                    !['sent', 'drafts', 'trash'].includes(inboxRole?.role) && h('button', { className: 'bt-button', disabled: busy, onClick: () => suggest(message.data) }, t('mailbox.suggest')),
+                    compose?.in_reply_to && compose.in_reply_to === message.data.message_id && h('button', { className: 'bt-button', onClick: () => setShowCompose(true) }, t('mailbox.resume_reply'))))
+                : h('div', { className: 'bt-empty' }, t('mailbox.select_mail'))))
+  )
+}
+
+function Field({ label, wide, children }) {
+  return h('label', { className: wide ? 'bt-wide' : undefined }, label, children)
+}
+
+function Result({ result }) {
+  if (!result) return null
+  return h('div', { className: 'bt-result', 'data-ok': !!result.ok, role: result.ok ? 'status' : 'alert' }, result.lines.map((line, i) => h('div', { key: i }, line)))
+}
+
+// Which mails are prepared, how often, and by which model.
+function AutomationSection({ rest, t }) {
+  const stored = useResource(rest, '/automation', 0)
+  const list = useResource(rest, '/automation/models', 0)
+  const [form, setForm] = useState(null)
+  const { save, button, result, clear } = useSave(rest, t)
+  const title = h('h2', null, t('auto.title'))
+  if (!stored.data || stored.error) {
+    return h('section', { className: 'bt-span' }, title,
+      h('div', { className: 'bt-empty', role: stored.error ? 'alert' : 'status' }, stored.error || t('setup.loading')))
+  }
+  const value = form || { enabled: stored.data.enabled, minutes: stored.data.minutes, provider: stored.data.provider, model: stored.data.model }
+  const set = change => { setForm({ ...value, ...change }); clear() }
+  const providers = list.data?.providers || []
+  // The stored choice stays selectable even if the list does not contain it (or could not be loaded).
+  const shown = !value.provider || providers.some(p => p.slug === value.provider) ? providers : [{ slug: value.provider, name: value.provider, models: [] }, ...providers]
+  const known = shown.find(p => p.slug === value.provider)?.models || []
+  const models = !value.model || known.includes(value.model) ? known : [value.model, ...known]
+  const main = list.data?.main?.model
+  return h('section', { className: 'bt-span' }, title,
+    h('p', null, t('auto.intro')),
+    h('label', { className: 'bt-check' },
+      h('input', { type: 'checkbox', 'data-auto': 'enabled', checked: value.enabled, onChange: e => set({ enabled: e.target.checked }) }), ' ', t('auto.enabled')),
+    h('p', { className: 'bt-muted' }, t('auto.start_hint')),
+    h('div', { className: 'bt-grid' },
+      h(Field, { label: t('auto.minutes') },
+        h('select', { className: 'bt-input', 'data-auto': 'minutes', value: value.minutes, onChange: e => set({ minutes: Number(e.target.value) }) },
+          stored.data.choices.map(n => h('option', { key: n, value: n }, t('auto.minutes_option', { count: n })))))),
+    h('div', { className: 'bt-section-title', style: { marginTop: 14, paddingLeft: 0 } }, t('auto.model_title')),
+    h('p', null, t('auto.model_intro')),
+    h('div', { className: 'bt-grid' },
+      h(Field, { label: t('auto.provider') },
+        h('select', {
+          className: 'bt-input', 'data-auto': 'provider', value: value.provider,
+          onChange: e => set({ provider: e.target.value, model: providers.find(p => p.slug === e.target.value)?.models[0] || '' })
+        },
+        h('option', { value: '' }, main ? `${t('auto.default_model')} (${main})` : t('auto.default_model')),
+        shown.map(p => h('option', { key: p.slug, value: p.slug }, p.name)))),
+      value.provider && h(Field, { label: t('auto.model') },
+        h('select', { className: 'bt-input', 'data-auto': 'model', value: value.model, onChange: e => set({ model: e.target.value }) },
+          models.map(m => h('option', { key: m, value: m }, m))))),
+    list.loading && h('p', { className: 'bt-muted' }, t('auto.models_loading')),
+    list.error && h('p', { className: 'bt-muted', role: 'alert' }, t('auto.models_failed', { error: list.error })),
+    h('p', { className: 'bt-muted' }, t('auto.old_job')),
+    h('div', { className: 'bt-actions' }, button(async () => {
+      const r = await save('/automation/save', value, t(value.enabled ? 'auto.saved_on' : 'auto.saved_off'))
+      if (r) setForm({ enabled: r.enabled, minutes: r.minutes, provider: r.provider, model: r.model })
+    })),
+    h(Result, { result }))
+}
+
+function SetupView({ rest, os, t }) {
+  const [state, setState] = useState(null)
+  const [mail, setMail] = useState(null)
+  const [shop, setShop] = useState(null)
+  const [busy, setBusy] = useState('')
+  const [mailResult, setMailResult] = useState(null)
+  const [shopResult, setShopResult] = useState(null)
+  const [facts, setFacts] = useState(null)
+  const [factsResult, setFactsResult] = useState(null)
+  const [owner, setOwner] = useState('')
+  const [ownerResult, setOwnerResult] = useState(null)
+  const [suggestion, setSuggestion] = useState(null)
+  const [reload, setReload] = useState(0)
+
+  useEffect(() => {
+    rest('/setup').then(result => {
+      if (!result?.ok) { setMailResult({ ok: false, lines: [result?.error || '?'] }); return }
+      setState(result)
+      setMail({
+        provider: result.mail.provider || 'ionos', address: result.mail.address || '', password: '',
+        imap_host: result.mail.imap_host || '', imap_port: result.mail.imap_port || '',
+        smtp_host: result.mail.smtp_host || '', smtp_port: result.mail.smtp_port || '', smtp_security: result.mail.smtp_security || 'ssl'
+      })
+      setShop({ domain: result.shopify.domain || '', client_id: result.shopify.client_id || '', client_secret: '' })
+      const sf = result.shop_facts || {}
+      setFacts({
+        payment_methods: (sf.payment_methods || []).join('\n'),
+        payment_methods_not_offered: (sf.payment_methods_not_offered || []).join('\n'),
+        extra_facts: (sf.extra_facts || []).join('\n')
+      })
+      setOwner((result.owner_addresses || []).join('\n'))
+    }).catch(error => setMailResult({ ok: false, lines: [error?.message || '?'] }))
+  }, [rest, reload])
+
+  if (!state || !mail || !shop || !facts) {
+    return h('div', { className: 'bt-setup' }, mailResult ? h(Result, { result: mailResult }) : h('div', { className: 'bt-empty' }, t('setup.loading')))
+  }
+
+  const preset = state.providers.find(p => p.id === mail.provider) || state.providers[0]
+  const custom = mail.provider === 'custom'
+  const setM = (field, value) => setMail({ ...mail, [field]: value })
+  const setS = (field, value) => setShop({ ...shop, [field]: value })
+
+  const testMail = async () => {
+    setBusy('mail-test'); setMailResult(null)
+    try {
+      const r = await rest('/setup/mail/test', { method: 'POST', body: mail })
+      const lines = []
+      if (r?.error && !r.imap) lines.push(r.error)
+      if (r?.imap) lines.push(r.imap.ok ? t('setup.imap_ok') : t('setup.imap_failed', { error: r.imap.error }))
+      if (r?.smtp) lines.push(r.smtp.ok ? t('setup.smtp_ok') : t('setup.smtp_failed', { error: r.smtp.error }))
+      setMailResult({ ok: !!r?.ok, lines })
+    } catch (error) { setMailResult({ ok: false, lines: [error?.message || '?'] }) } finally { setBusy('') }
+  }
+  const saveMail = async () => {
+    setBusy('mail-save'); setMailResult(null)
+    try {
+      const r = await rest('/setup/mail/save', { method: 'POST', body: mail })
+      setMailResult({ ok: !!r?.ok, lines: [r?.ok ? t('setup.saved') : (r?.error || '?'), r?.ok ? t('setup.restart_note') : ''].filter(Boolean) })
+      if (r?.ok) setReload(v => v + 1)
+    } catch (error) { setMailResult({ ok: false, lines: [error?.message || '?'] }) } finally { setBusy('') }
+  }
+  const testShop = async () => {
+    setBusy('shop-test'); setShopResult(null)
+    try {
+      const r = await rest('/setup/shopify/test', { method: 'POST', body: shop })
+      setShopResult(r?.ok
+        ? { ok: true, lines: [t('setup.shop_ok', { shop: r.shop_name, minutes: r.expires_in_minutes }), t('setup.shop_scope', { scope: r.scope || '—' })] }
+        : { ok: false, lines: [r?.error || '?'] })
+    } catch (error) { setShopResult({ ok: false, lines: [error?.message || '?'] }) } finally { setBusy('') }
+  }
+  const saveShop = async () => {
+    setBusy('shop-save'); setShopResult(null)
+    try {
+      const r = await rest('/setup/shopify/save', { method: 'POST', body: shop })
+      setShopResult({ ok: !!r?.ok, lines: [r?.ok ? t('setup.saved') : (r?.error || '?')] })
+      if (r?.ok) setReload(v => v + 1)
+    } catch (error) { setShopResult({ ok: false, lines: [error?.message || '?'] }) } finally { setBusy('') }
+  }
+
+  const lines = text => text.split('\n').map(x => x.trim()).filter(Boolean)
+  const setF = (field, value) => setFacts({ ...facts, [field]: value })
+  const shopReady = !!(state.shopify.domain && state.shopify.client_id && state.shopify.client_secret_saved)
+  const saveFacts = async () => {
+    setBusy('facts-save'); setFactsResult(null)
+    try {
+      const body = {
+        payment_methods: lines(facts.payment_methods),
+        payment_methods_not_offered: lines(facts.payment_methods_not_offered),
+        extra_facts: lines(facts.extra_facts)
+      }
+      const r = await rest('/setup/shop_facts/save', { method: 'POST', body })
+      setFactsResult({ ok: !!r?.ok, lines: [r?.ok ? t('setup.facts_saved') : (r?.error || '?')] })
+    } catch (error) { setFactsResult({ ok: false, lines: [error?.message || '?'] }) } finally { setBusy('') }
+  }
+  const saveOwner = async () => {
+    setBusy('owner-save'); setOwnerResult(null)
+    try {
+      const r = await rest('/setup/owner_addresses/save', { method: 'POST', body: { owner_addresses: lines(owner) } })
+      setOwnerResult({ ok: !!r?.ok, lines: [r?.ok ? t(r.owner_addresses?.length ? 'setup.owner_saved_on' : 'setup.owner_saved_off') : (r?.error || '?')] })
+    } catch (error) { setOwnerResult({ ok: false, lines: [error?.message || '?'] }) } finally { setBusy('') }
+  }
+  const suggest = async () => {
+    setBusy('facts-suggest'); setFactsResult(null); setSuggestion(null)
+    try {
+      const r = await rest('/setup/shop_facts/suggest', { method: 'POST', body: {} })
+      if (r?.ok) setSuggestion(r)
+      else setFactsResult({ ok: false, lines: [r?.error || '?'] })
+    } catch (error) { setFactsResult({ ok: false, lines: [error?.message || '?'] }) } finally { setBusy('') }
+  }
+  const addMethod = name => {
+    const current = lines(facts.payment_methods)
+    if (!current.some(x => x.toLowerCase() === name.toLowerCase())) setF('payment_methods', [...current, name].join('\n'))
+  }
+
+  return h('div', { className: 'bt-setup' },
+    h('section', null,
+      h('h2', null, t('setup.mail_title')),
+      h('p', null, t('setup.mail_intro')),
+      h('div', { className: 'bt-grid' },
+        h(Field, { label: t('setup.provider') },
+          h('select', { className: 'bt-input', value: mail.provider, onChange: e => setM('provider', e.target.value) },
+            state.providers.map(p => h('option', { key: p.id, value: p.id }, p.label)))),
+        h(Field, { label: t('setup.address') }, h('input', { className: 'bt-input', type: 'email', autoComplete: 'off', value: mail.address, onChange: e => setM('address', e.target.value) })),
+        h(Field, { label: t('setup.password'), wide: true },
+          h('input', { className: 'bt-input', type: 'password', autoComplete: 'new-password', value: mail.password, placeholder: state.mail.password_saved ? t('setup.password_saved') : '', onChange: e => setM('password', e.target.value) })),
+        custom && h(Field, { label: t('setup.imap_host') }, h('input', { className: 'bt-input', value: mail.imap_host, onChange: e => setM('imap_host', e.target.value) })),
+        custom && h(Field, { label: t('setup.imap_port') }, h('input', { className: 'bt-input', inputMode: 'numeric', value: mail.imap_port, placeholder: '993', onChange: e => setM('imap_port', e.target.value) })),
+        custom && h(Field, { label: t('setup.smtp_host') }, h('input', { className: 'bt-input', value: mail.smtp_host, onChange: e => setM('smtp_host', e.target.value) })),
+        custom && h(Field, { label: t('setup.smtp_port') }, h('input', { className: 'bt-input', inputMode: 'numeric', value: mail.smtp_port, placeholder: '465', onChange: e => setM('smtp_port', e.target.value) })),
+        custom && h(Field, { label: t('setup.smtp_security') },
+          h('select', { className: 'bt-input', value: mail.smtp_security, onChange: e => setM('smtp_security', e.target.value) },
+            h('option', { value: 'ssl' }, t('setup.ssl')), h('option', { value: 'starttls' }, t('setup.starttls'))))),
+      !custom && h('p', { className: 'bt-muted' }, `IMAP ${preset.imap_host}:${preset.imap_port} · SMTP ${preset.smtp_host}:${preset.smtp_port} (${preset.smtp_security.toUpperCase()})`),
+      preset.app_password && h('p', null, t('setup.app_password_hint', { provider: preset.label })),
+      preset.note === 'imap_must_be_enabled' && h('p', null, t('setup.imap_enable_hint', { provider: preset.label })),
+      h('p', { className: 'bt-muted' }, t('setup.outlook_note')),
+      h('div', { className: 'bt-actions' },
+        h('button', { className: 'bt-button', disabled: !!busy, onClick: testMail }, busy === 'mail-test' ? t('setup.testing') : t('setup.test')),
+        h('button', { className: 'bt-button bt-primary', disabled: !!busy, onClick: saveMail }, busy === 'mail-save' ? t('setup.saving') : t('setup.save'))),
+      h(Result, { result: mailResult })),
+    h('section', null,
+      h('h2', null, t('setup.shop_title')),
+      h('p', null, t('setup.shop_intro')),
+      h('div', { className: 'bt-section-title' }, t('setup.shop_steps_title')),
+      h('ol', null, ['shop_step1', 'shop_step2', 'shop_step3', 'shop_step4', 'shop_step5'].map(key => h('li', { key }, t(`setup.${key}`)))),
+      h('button', { className: 'bt-button', type: 'button', onClick: () => os?.openExternal?.(DEV_DASHBOARD_URL) }, t('setup.shop_open_dashboard')),
+      h('div', { className: 'bt-grid' },
+        h(Field, { label: t('setup.domain'), wide: true }, h('input', { className: 'bt-input', autoComplete: 'off', value: shop.domain, onChange: e => setS('domain', e.target.value) })),
+        h(Field, { label: t('setup.client_id') }, h('input', { className: 'bt-input', autoComplete: 'off', value: shop.client_id, onChange: e => setS('client_id', e.target.value) })),
+        h(Field, { label: t('setup.client_secret') },
+          h('input', { className: 'bt-input', type: 'password', autoComplete: 'new-password', value: shop.client_secret, placeholder: state.shopify.client_secret_saved ? t('setup.secret_saved') : '', onChange: e => setS('client_secret', e.target.value) }))),
+      h('div', { className: 'bt-actions' },
+        h('button', { className: 'bt-button', disabled: !!busy, onClick: testShop }, busy === 'shop-test' ? t('setup.testing') : t('setup.shop_test')),
+        h('button', { className: 'bt-button bt-primary', disabled: !!busy, onClick: saveShop }, busy === 'shop-save' ? t('setup.saving') : t('setup.save'))),
+      h(Result, { result: shopResult })),
+    h(AutomationSection, { rest, t }),
+    h('section', { className: 'bt-span' },
+      h('h2', null, t('setup.facts_title')),
+      h('p', null, t('setup.facts_intro')),
+      h('div', { className: 'bt-grid' },
+        h(Field, { label: t('setup.payment_methods') },
+          h('textarea', { className: 'bt-input', rows: 4, value: facts.payment_methods, onChange: e => setF('payment_methods', e.target.value) })),
+        h(Field, { label: t('setup.not_offered') },
+          h('textarea', { className: 'bt-input', rows: 4, value: facts.payment_methods_not_offered, onChange: e => setF('payment_methods_not_offered', e.target.value) })),
+        h(Field, { label: t('setup.extra_facts'), wide: true },
+          h('textarea', { className: 'bt-input', rows: 3, value: facts.extra_facts, onChange: e => setF('extra_facts', e.target.value) }))),
+      suggestion && h('div', { className: 'bt-result' },
+        h('p', null, t('setup.suggest_intro', { count: suggestion.orders_checked })),
+        suggestion.gateways.length
+          ? h('div', { className: 'bt-actions' }, suggestion.gateways.map(g =>
+            h('button', { key: g.name, className: 'bt-button', type: 'button', onClick: () => addMethod(g.name) }, t('setup.suggest_add', { name: g.name, orders: g.orders }))))
+          : h('p', null, t('setup.suggest_none'))),
+      !shopReady && h('p', { className: 'bt-muted' }, t('setup.suggest_needs_shop')),
+      h('div', { className: 'bt-actions' },
+        h('button', { className: 'bt-button', disabled: !!busy || !shopReady, onClick: suggest }, busy === 'facts-suggest' ? t('setup.testing') : t('setup.suggest')),
+        h('button', { className: 'bt-button bt-primary', disabled: !!busy, onClick: saveFacts }, busy === 'facts-save' ? t('setup.saving') : t('setup.save'))),
+      h(Result, { result: factsResult })),
+    h('section', { className: 'bt-span' },
+      h('h2', null, t('setup.owner_title')),
+      h('p', null, t('setup.owner_intro')),
+      h('div', { className: 'bt-grid' },
+        h(Field, { label: t('setup.owner_label'), wide: true },
+          h('textarea', { className: 'bt-input', rows: 2, value: owner, onChange: e => setOwner(e.target.value) }))),
+      h('p', { className: 'bt-muted' }, t('setup.owner_warning')),
+      h('div', { className: 'bt-actions' },
+        h('button', { className: 'bt-button bt-primary', disabled: !!busy, onClick: saveOwner }, busy === 'owner-save' ? t('setup.saving') : t('setup.save'))),
+      h(Result, { result: ownerResult }))
+  )
+}
+
+// ------------------------------------------------------------- reply rules and signature
+
+const ORDER_RULES = ['order_status_unpaid', 'order_status_unshipped', 'order_status_shipped', 'order_status_late']
+const OTHER_RULES = ['payment', 'return_exchange', 'damaged_wrong', 'size_fit', 'cancel_change', 'product_question', 'other']
+const LOGO_MAX_BYTES = 500000
+
+// Loads /replies once. Without a successful load no form is shown, so a failed request can never
+// lead to empty fields being saved over the stored rules.
+function useReplies(rest) {
+  const [state, setState] = useState({ data: null, error: '' })
+  useEffect(() => {
+    let active = true
+    rest('/replies').then(r => { if (active) setState(r?.ok ? { data: r, error: '' } : { data: null, error: r?.error || '?' }) })
+      .catch(error => { if (active) setState({ data: null, error: error?.message || '?' }) })
+    return () => { active = false }
+  }, [rest])
+  return state
+}
+
+function useSave(rest, t) {
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState(null)
+  const inFlight = useRef(false)
+  const save = async (path, body, okText) => {
+    if (inFlight.current) return null
+    inFlight.current = true
+    setBusy(true); setResult(null)
+    try {
+      const r = await rest(path, { method: 'POST', body })
+      setResult({ ok: !!r?.ok, lines: [r?.ok ? okText : (r?.error || '?')] })
+      return r?.ok ? r : null
+    } catch (error) {
+      setResult({ ok: false, lines: [error?.message || '?'] })
+      return null
+    } finally {
+      inFlight.current = false
+      setBusy(false)
+    }
+  }
+  const button = onClick => h('button', { className: 'bt-button bt-primary', disabled: busy, onClick }, busy ? t('setup.saving') : t('setup.save'))
+  return { save, button, result, clear: () => setResult(null) }
+}
+
+function LoadState({ error, t }) {
+  return h('div', { className: 'bt-setup' }, h('div', { className: 'bt-empty', role: error ? 'alert' : 'status' }, error ? t('replies.load_failed', { error }) : t('setup.loading')))
+}
+
+function WritingView({ rest, t }) {
+  const { data, error } = useReplies(rest)
+  const [text, setText] = useState(null)
+  const { save, button, result, clear } = useSave(rest, t)
+  if (!data) return h(LoadState, { error, t })
+  const value = text ?? data.general
+  return h('div', { className: 'bt-setup' },
+    h('section', { className: 'bt-span' },
+      h('h2', null, t('replies.general_title')),
+      h('p', null, t('replies.general_intro')),
+      h('div', { className: 'bt-grid' },
+        h(Field, { label: t('replies.general_label'), wide: true },
+          h('textarea', { className: 'bt-input', rows: 10, maxLength: 3000, value, onChange: e => { setText(e.target.value); clear() } }))),
+      h('p', { className: 'bt-muted' }, t('replies.empty_hint')),
+      h('div', { className: 'bt-actions' }, button(() => save('/replies/general/save', { general: value }, t('replies.saved')))),
+      h(Result, { result })))
+}
+
+let ruleCounter = 0
+const editableRule = rule => ({ ...rule, key: rule.id, keywords: (rule.keywords || []).join(', ') })
+
+function CustomRules({ rest, t, stored }) {
+  const [rules, setRules] = useState(() => stored.map(editableRule))
+  const [dirty, setDirty] = useState(false)
+  const { save, button, result, clear } = useSave(rest, t)
+  const change = next => { setRules(next); setDirty(true); clear() }
+  const set = (key, part) => change(rules.map(r => (r.key === key ? { ...r, ...part } : r)))
+  const submit = async () => {
+    const r = await save('/replies/custom/save', { custom_rules: rules.map(({ key, ...rule }) => rule) }, t('replies.saved'))
+    if (r) { setRules(r.custom_rules.map(editableRule)); setDirty(false) }
+  }
+  return h('section', { className: 'bt-span', 'data-custom': true },
+    h('h2', null, t('replies.custom_title')),
+    h('p', null, t('replies.custom_intro')),
+    rules.length === 0 && h('p', { className: 'bt-muted' }, t('replies.custom_none')),
+    rules.map(rule => h('div', { key: rule.key, className: 'bt-rule' },
+      h('div', { className: 'bt-grid' },
+        h(Field, { label: t('replies.custom_name') },
+          h('input', { className: 'bt-input', maxLength: 60, 'data-custom-field': 'name', value: rule.name, onChange: e => set(rule.key, { name: e.target.value }) })),
+        h(Field, { label: t('replies.custom_keywords') },
+          h('input', { className: 'bt-input', 'data-custom-field': 'keywords', value: rule.keywords, onChange: e => set(rule.key, { keywords: e.target.value }) })),
+        h(Field, { label: t('replies.custom_text'), wide: true },
+          h('textarea', { className: 'bt-input', rows: 4, maxLength: 2000, 'data-custom-field': 'text', value: rule.text, onChange: e => set(rule.key, { text: e.target.value }) }))),
+      h('div', { className: 'bt-status' },
+        h('label', { className: 'bt-check' },
+          h('input', { type: 'checkbox', checked: rule.enabled, onChange: e => set(rule.key, { enabled: e.target.checked }) }), ' ', t('replies.custom_enabled')),
+        h('button', { className: 'bt-button', type: 'button', onClick: () => change(rules.filter(r => r.key !== rule.key)) }, t('replies.custom_delete'))))),
+    rules.length > 0 && h('p', { className: 'bt-muted' }, t('replies.custom_keywords_hint')),
+    h('div', { className: 'bt-actions' },
+      h('button', {
+        className: 'bt-button', type: 'button',
+        onClick: () => change([...rules, { key: `new-${++ruleCounter}`, name: '', keywords: '', text: '', enabled: true }])
+      }, t('replies.custom_add')),
+      (rules.length > 0 || dirty) && button(submit)),
+    dirty && !result && h('p', { className: 'bt-muted' }, t('replies.custom_unsaved')),
+    h(Result, { result }))
+}
+
+function TopicsView({ rest, t }) {
+  const { data, error } = useReplies(rest)
+  const [form, setForm] = useState(null)
+  const { save, button, result, clear } = useSave(rest, t)
+  if (!data) return h(LoadState, { error, t })
+  const value = form || {
+    rules: data.topic_rules,
+    days: { ship_days: data.order_deadlines.ship_days ?? '', transit_days: data.order_deadlines.transit_days ?? '' }
+  }
+  const setRule = (key, text) => { setForm({ ...value, rules: { ...value.rules, [key]: text } }); clear() }
+  const setDays = (key, text) => { setForm({ ...value, days: { ...value.days, [key]: text.replace(/[^0-9]/g, '').slice(0, 3) } }); clear() }
+  const ruleField = key => h(Field, { key, label: t(`replies.rule_${key}`) },
+    h('textarea', { className: 'bt-input', rows: 4, maxLength: 2000, 'data-rule': key, value: value.rules[key] || '', onChange: e => setRule(key, e.target.value) }))
+  const daysField = key => h(Field, { key, label: t(`replies.${key}`) },
+    h('input', { className: 'bt-input', inputMode: 'numeric', 'data-days': key, value: value.days[key], onChange: e => setDays(key, e.target.value) }))
+  return h('div', { className: 'bt-setup' },
+    h('section', { className: 'bt-span' },
+      h('h2', null, t('replies.topics_title')),
+      h('p', null, t('replies.topics_intro')),
+      h('p', { className: 'bt-muted' }, t('replies.empty_hint'))),
+    h('section', { className: 'bt-span' },
+      h('h2', null, t('categories.order_status')),
+      h('p', null, t('replies.order_intro')),
+      h('div', { className: 'bt-grid' }, ORDER_RULES.map(ruleField), ['ship_days', 'transit_days'].map(daysField)),
+      h('p', { className: 'bt-muted' }, t('replies.days_hint'))),
+    h('section', { className: 'bt-span' },
+      h('h2', null, t('replies.more_topics')),
+      h('div', { className: 'bt-grid' }, OTHER_RULES.map(ruleField))),
+    h('section', { className: 'bt-span' },
+      h('div', { className: 'bt-actions', style: { marginTop: 0 } },
+        button(() => save('/replies/topics/save', { topic_rules: value.rules, order_deadlines: value.days }, t('replies.saved')))),
+      h(Result, { result })),
+    h(CustomRules, { rest, t, stored: data.custom_rules || [] }))
+}
+
+function SignatureView({ rest, t }) {
+  const { data, error } = useReplies(rest)
+  const [form, setForm] = useState(null)
+  const { save, button, result, clear } = useSave(rest, t)
+  const [formError, setFormError] = useState('')
+  const [fetching, setFetching] = useState(false)
+  const [fetched, setFetched] = useState(false)
+  const fileInput = useRef(null)
+  if (!data) return h(LoadState, { error, t })
+  // `logo` is what is shown, `logoChanged` decides whether it is sent (missing = keep the stored one).
+  const value = form || { enabled: data.signature.enabled, text: data.signature.text, width: String(data.signature.logo_width), logo: data.signature.logo, logoChanged: false,
+    logoUrl: data.signature.logo_url || '', address: data.signature.logo_url || data.signature.shop_url || '' }
+  const set = change => { setForm({ ...value, ...change }); setFormError(''); setFetched(false); clear() }
+  const fetchLogo = async () => {
+    if (fetching) return
+    setFetching(true); setFetched(false); setFormError(''); clear()
+    try {
+      const r = await rest('/replies/signature/fetch_logo', { method: 'POST', body: { url: value.address } })
+      if (!r?.ok) throw new Error(r?.error || '?')
+      setForm(current => ({ ...(current || value), logo: r.logo, logoUrl: r.logo_url, address: r.logo_url, logoChanged: true }))
+      setFetched(true)
+    } catch (e) {
+      setFormError(e?.message || '?')
+    } finally {
+      setFetching(false)
+    }
+  }
+  const pickLogo = event => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setFormError('')
+    if (!['image/png', 'image/jpeg'].includes(file.type)) { setFormError(t('signature.logo_type')); return }
+    if (file.size > LOGO_MAX_BYTES) { setFormError(t('signature.logo_size')); return }
+    const reader = new FileReader()
+    // Functional update: the text may have changed while the file was being read.
+    reader.onload = () => { setForm(current => ({ ...(current || value), logo: String(reader.result), logoUrl: '', logoChanged: true })); setFetched(false); clear() }
+    reader.onerror = () => setFormError(t('signature.logo_read'))
+    reader.readAsDataURL(file)
+  }
+  const submit = async () => {
+    const width = Number(value.width)
+    setFormError('')
+    if (value.enabled && !value.text.trim()) { clear(); setFormError(t('signature.text_needed')); return }
+    if (!(width >= 40 && width <= 600)) { clear(); setFormError(t('signature.width_range')); return }
+    const body = { enabled: value.enabled, text: value.text, logo_width: value.width, logo_url: value.logoUrl }
+    if (value.logoChanged) body.logo = value.logo
+    const r = await save('/replies/signature/save', body, t(value.enabled ? 'signature.saved_on' : 'signature.saved_off'))
+    if (r) { setForm(current => ({ ...(current || value), logoChanged: false })); setFetched(false) }
+  }
+  return h('div', { className: 'bt-setup' },
+    h('section', null,
+      h('h2', null, t('signature.title')),
+      h('p', null, t('signature.intro')),
+      h('label', { className: 'bt-check' },
+        h('input', { type: 'checkbox', checked: value.enabled, onChange: e => set({ enabled: e.target.checked }) }), ' ', t('signature.enabled')),
+      h('div', { className: 'bt-grid' },
+        h(Field, { label: t('signature.text'), wide: true },
+          h('textarea', { className: 'bt-input', rows: 7, maxLength: 2000, value: value.text, onChange: e => set({ text: e.target.value }) })),
+        h(Field, { label: t('signature.width') },
+          h('input', { className: 'bt-input', inputMode: 'numeric', value: value.width, onChange: e => set({ width: e.target.value.replace(/[^0-9]/g, '').slice(0, 3) }) }))),
+      h('input', { ref: fileInput, type: 'file', accept: 'image/png,image/jpeg', style: { display: 'none' }, onChange: pickLogo }),
+      h('div', { className: 'bt-actions' },
+        h('button', { className: 'bt-button', type: 'button', onClick: () => fileInput.current?.click() }, t(value.logo ? 'signature.logo_replace' : 'signature.logo_choose')),
+        value.logo && h('button', { className: 'bt-button', type: 'button', onClick: () => set({ logo: null, logoUrl: '', logoChanged: true }) }, t('signature.logo_remove'))),
+      h('p', { className: 'bt-muted' }, t('signature.logo_hint')),
+      h('div', { className: 'bt-grid' },
+        h(Field, { label: t('signature.logo_url'), wide: true },
+          h('input', { className: 'bt-input', 'data-logo-url': true, value: value.address, onChange: e => set({ address: e.target.value }) }))),
+      h('div', { className: 'bt-actions' },
+        h('button', { className: 'bt-button', type: 'button', disabled: fetching || !value.address.trim(), onClick: fetchLogo },
+          t(fetching ? 'signature.logo_loading' : value.logoUrl && value.address === value.logoUrl ? 'signature.logo_reload' : 'signature.logo_fetch'))),
+      fetched && h('div', { className: 'bt-result', role: 'status' }, t('signature.logo_fetched')),
+      h('p', { className: 'bt-muted' }, t('signature.logo_url_hint')),
+      h('div', { className: 'bt-actions' }, button(submit)),
+      formError && h(Result, { result: { ok: false, lines: [formError] } }),
+      h(Result, { result })),
+    h('section', null,
+      h('h2', null, t('signature.preview')),
+      h('p', null, t(value.enabled ? 'signature.preview_intro' : 'signature.preview_off')),
+      h(SignatureBlock, { signature: { enabled: true, text: value.text, logo: value.logo, logo_width: Number(value.width) || 160 }, before: t('signature.preview_mail'), t })))
+}
+
+// ------------------------------------------------------------------------------- drafts
+
+const DRAFT_FILTERS = { open: ['draft', 'sending'], sent: ['sent'], discarded: ['discarded'] }
+const LOG_REASONS = { newsletter_or_system: 'drafts.reason_newsletter_or_system', own_address: 'drafts.reason_own_address' }
+const LOG_OUTCOMES = { drafted: 'drafts.outcome_drafted', exists: 'drafts.outcome_exists', skipped: 'drafts.outcome_skipped', failed: 'drafts.outcome_failed' }
+
+// "View" in the app's message sets the target; the page picks it up, open or not.
+const jump = { target: null, listener: null }
+
+function openDraft(id) {
+  jump.target = { id: id || '' }
+  host.navigate('/brieftaube')
+  jump.listener?.()
+}
+
+function OriginalMail({ source, rest, t }) {
+  const path = source?.uid ? `/mail/${encodeURIComponent(source.uid)}?folder=${encodeURIComponent(source.folder || 'INBOX')}&mark_seen=false` : ''
+  const mail = useResource(rest, path, 0)
+  if (!path) return null
+  return h('section', { className: 'bt-reply-preview' },
+    h('div', { className: 'bt-section-title', style: { paddingLeft: 0 } }, t('drafts.original')),
+    mail.loading && h('div', { className: 'bt-muted' }, t('mailbox.loading_mail')),
+    mail.error && h('div', { className: 'bt-muted', role: 'alert' }, t('drafts.original_missing', { error: mail.error })),
+    mail.data && !mail.error && h('div', null,
+      h('div', { className: 'bt-muted' }, `${mail.data.from_name || ''} <${mail.data.from_addr || ''}>`),
+      h('div', { className: 'bt-date' }, dateLabel(mail.data.date)),
+      h('p', null, mail.data.subject || t('mailbox.no_subject')),
+      h('pre', null, mail.data.text)))
+}
+
+function AutomationStatus({ auto, t, busy, onRun, onSetup }) {
+  if (!auto) return null
+  const run = auto.last_run
+  const lines = []
+  if (!auto.enabled) lines.push(t('drafts.off'))
+  else if (!auto.job_active) lines.push(t('drafts.job_missing'))
+  else {
+    lines.push([t('drafts.on', { minutes: auto.minutes }), auto.running ? t('drafts.running') : auto.next_run_at && t('drafts.next', { time: dateLabel(auto.next_run_at) })].filter(Boolean).join(' '))
+    lines.push(run ? `${t('drafts.last', { time: dateLabel(run.finished_at || run.started_at) })} · ${t('drafts.last_counts', { drafted: run.drafted, skipped: run.skipped, failed: run.failed })}` : t('drafts.never'))
+    if (run?.waiting > 0) lines.push(t('drafts.waiting', { count: run.waiting }))
+  }
+  const active = auto.enabled && auto.job_active
+  return h('div', { className: 'bt-banner bt-status' },
+    h('div', null,
+      lines.map((line, i) => h('div', { key: i, className: 'bt-muted' }, line)),
+      active && run?.error && h('div', { role: 'alert' }, t('drafts.last_error', { error: run.error }))),
+    active
+      ? h('button', { className: 'bt-button', disabled: busy || auto.running, onClick: () => onRun() }, t('drafts.run'))
+      : h('button', { className: 'bt-button', onClick: onSetup }, t('drafts.open_setup')))
+}
+
+function DraftsView({ rest, t, active, onSetup, target }) {
+  const [rows, setRows] = useState(null)
+  const [auto, setAuto] = useState(null)
+  const [error, setError] = useState('')
+  const [filter, setFilter] = useState('open')
+  const [selected, setSelected] = useState('')
+  const [source, setSource] = useState(null)
+  const [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  // Keeps the old list while loading and never touches the open card, so edits survive.
+  const load = useCallback(async () => {
+    try {
+      const [list, state] = await Promise.all([rest('/drafts'), rest('/automation')])
+      if (list?.ok) setRows(list.drafts)
+      if (state?.ok) setAuto(state)
+      setError(list?.ok ? '' : (list?.error || '?'))
+    } catch (e) {
+      setError(e?.message || '?')
+    }
+  }, [rest])
+  useEffect(() => {
+    if (!active) return
+    load()
+    const timer = setInterval(load, 20000)
+    return () => clearInterval(timer)
+  }, [active, load])
+  useEffect(() => {
+    if (!target) return
+    setFilter('open')
+    if (target.id) { setSelected(target.id); setSource(null) }
+  }, [target])
+
+  const status = useRef('')
+  const onDraft = useCallback(draft => {
+    setSource(current => (current?.uid === draft.source?.uid && current?.folder === draft.source?.folder ? current : draft.source || null))
+    const state = `${draft.id}/${draft.status}/${draft.updated_at}`
+    if (status.current !== state) { status.current = state; load() }
+  }, [load])
+
+  const run = async entry => {
+    setBusy(true); setNotice('')
+    try {
+      const r = await rest('/automation/run', { method: 'POST', body: entry ? { uid: entry.uid, folder: entry.folder } : {} })
+      if (r?.ok) setAuto(r)
+      setNotice(r?.ok ? t('drafts.run_started') : automationError(r?.error, t))
+    } catch (e) {
+      setNotice(automationError(e?.message, t))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const list = (rows || []).filter(d => DRAFT_FILTERS[filter]?.includes(d.status))
+  const count = key => (rows || []).filter(d => DRAFT_FILTERS[key].includes(d.status)).length
+  const log = auto?.log || []
+  return h('div', { className: 'bt-drafts', hidden: !active },
+    h(AutomationStatus, { auto, t, busy, onRun: run, onSetup }),
+    error && h('div', { className: 'bt-banner', role: 'alert' }, error),
+    notice && h('div', { className: 'bt-banner', role: 'status' }, notice),
+    h('div', { className: 'bt-layout' },
+      h('section', { className: 'bt-list' },
+        h('div', { className: 'bt-filters' },
+          ['open', 'sent', 'discarded', 'log'].map(key => h('button', { key, className: 'bt-tab', 'data-active': filter === key, onClick: () => setFilter(key) },
+            key === 'open' && rows ? `${t('drafts.open')} (${count('open')})` : t(`drafts.${key}`)))),
+        h('div', { className: 'bt-scroll' },
+          !rows && !error && h('div', { className: 'bt-empty' }, t('setup.loading')),
+          filter !== 'log' && rows && list.length === 0 && h('div', { className: 'bt-empty' }, t(`drafts.empty_${filter}`)),
+          filter !== 'log' && list.map(d => h('div', { key: d.id, className: 'bt-mail', 'data-active': selected === d.id },
+            h('button', { className: 'bt-mail-main', 'data-draft': d.id, onClick: () => { if (d.id !== selected) { setSelected(d.id); setSource(null) } } },
+              h('div', { className: 'bt-mail-top' }, h('span', null, d.to)),
+              h('div', { className: 'bt-subject' }, d.subject || t('mailbox.no_subject')),
+              h('div', { className: 'bt-date' }, dateLabel(d.sent_at || d.created_at)),
+              h('div', { className: 'bt-tags' },
+                d.category && h('span', { className: 'bt-count' }, t(`categories.${d.category}`)),
+                d.auto && h('span', { className: 'bt-count' }, t('drafts.auto')),
+                d.status === 'draft' && d.needs_check && h('span', { className: 'bt-count', style: { color: 'var(--ui-accent-secondary)' } }, t('drafts.check')))))),
+          filter === 'log' && log.length === 0 && h('div', { className: 'bt-empty' }, t('drafts.empty_log')),
+          filter === 'log' && log.map(entry => h('div', { key: `${entry.folder}/${entry.uid}`, className: 'bt-log' },
+            h('div', { className: 'bt-mail-top' }, h('span', null, entry.from), h('span', { className: 'bt-count' }, t(LOG_OUTCOMES[entry.outcome] || 'drafts.outcome_failed'))),
+            h('div', { className: 'bt-subject' }, entry.subject),
+            entry.reason && h('div', { className: 'bt-muted' }, LOG_REASONS[entry.reason] ? t(LOG_REASONS[entry.reason]) : entry.reason),
+            h('div', { className: 'bt-date' }, dateLabel(entry.at)),
+            ['skipped', 'failed'].includes(entry.outcome) && h('div', { className: 'bt-actions' },
+              (auto?.requested || []).includes(entry.uid)
+                ? h('span', { className: 'bt-muted' }, t('drafts.requested'))
+                : h('button', { className: 'bt-button', disabled: busy, onClick: () => run(entry) }, t('drafts.write_anyway'))))))),
+      h('main', { className: 'bt-detail' },
+        selected
+          ? h('div', { className: 'bt-review' },
+            h(DraftCard, { key: selected, id: selected, rest, onDraft }),
+            source && h(OriginalMail, { key: `${source.folder}/${source.uid}`, source, rest, t }))
+          : h('div', { className: 'bt-empty' }, t('drafts.select')))))
+}
+
+const EDITORS = { writing: WritingView, topics: TopicsView, signature: SignatureView }
+
+function BrieftaubePage({ rest, os }) {
+  const t = useT()
+  const [tab, setTab] = useState('mailbox')
+  // Rule and signature tabs stay mounted once opened, so unsaved text survives a tab change.
+  const [opened, setOpened] = useState([])
+  const [target, setTarget] = useState(null)
+  useEffect(() => {
+    const follow = () => {
+      if (!jump.target) return
+      setTarget(jump.target)
+      jump.target = null
+      setTab('drafts')
+    }
+    jump.listener = follow
+    follow()
+    return () => { if (jump.listener === follow) jump.listener = null }
+  }, [])
+  const open = key => { setTab(key); if (EDITORS[key]) setOpened(list => (list.includes(key) ? list : [...list, key])) }
+  return h('div', { className: 'bt-page' },
+    h('style', null, PAGE_CSS + CARD_CSS),
+    h('header', { className: 'bt-head' },
+      h('div', { className: 'bt-title-block' }, h('h1', null, t('page.title'))),
+      h('nav', { className: 'bt-tabs' },
+        ['mailbox', 'drafts', 'writing', 'topics', 'signature', 'setup'].map(key => h('button', { key, className: 'bt-tab', 'data-active': tab === key, onClick: () => open(key) }, t(`tabs.${key}`))))),
+    tab === 'mailbox' && h(MailboxView, { rest, t, onSetup: () => open('setup') }),
+    h(DraftsView, { rest, t, active: tab === 'drafts', onSetup: () => open('setup'), target }),
+    tab === 'setup' && h(SetupView, { rest, os, t }),
+    opened.map(key => h('div', { key, className: 'bt-editor', hidden: tab !== key }, h(EDITORS[key], { rest, t }))))
+}
+
+// Looks for new automatic drafts while the app is open and says so once per draft. Any error is
+// ignored: another profile may be active, or its server is not reachable right now.
+function watchDrafts(ctx) {
+  if (!ctx.setInterval || !host?.notify) return
+  const t = (key, vars) => translate(ctx.i18n?.t, key, vars)
+  let running = false
+  const look = async () => {
+    if (running) return
+    running = true
+    try {
+      const result = await ctx.rest('/drafts')
+      if (!result?.ok) return
+      const waiting = result.drafts.filter(d => d.auto && d.status === 'draft').map(d => d.id)
+      const told = ctx.storage?.get?.('told', []) || []
+      const fresh = waiting.filter(id => !told.includes(id))
+      if (fresh.length) {
+        host.notify({
+          id: 'brieftaube-drafts', kind: 'info', title: t('drafts.toast_title'),
+          message: fresh.length === 1 ? t('drafts.toast_one') : t('drafts.toast_many', { count: fresh.length }),
+          action: { label: t('drafts.toast_view'), onClick: () => openDraft(fresh.length === 1 ? fresh[0] : '') },
+          durationMs: 0
+        })
+      }
+      if (fresh.length || told.length !== waiting.length) ctx.storage?.set?.('told', waiting)
+    } catch {
+      // next time
+    } finally {
+      running = false
+    }
+  }
+  ctx.setTimeout?.(look, 8000)
+  ctx.setInterval(look, 60000)
+}
+
+export default {
+  id: PLUGIN_ID,
+  name: 'Brieftaube',
+  description: 'Customer mail assistant: mailbox, reply drafts with order lookup, send after confirmation.',
+  register(ctx) {
+    ctx.i18n?.register?.(LOCALES)
+    ctx.registerMany([
+      { id: 'page', area: ROUTES_AREA, data: { path: '/brieftaube' }, render: () => h(BrieftaubePage, { rest: ctx.rest, os: ctx.os }) },
+      { id: 'nav', area: SIDEBAR_NAV_AREA, data: { path: '/brieftaube', label: 'Brieftaube', codicon: 'mail' } },
+      {
+        id: 'draft-card',
+        area: TRANSCRIPT_DIRECTIVE_AREA,
+        data: { name: 'brieftaube-mail-draft', render: ({ attrs }) => h(DraftDirective, { attrs, rest: ctx.rest }) }
+      }
+    ])
+    watchDrafts(ctx)
+  }
+}

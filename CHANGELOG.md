@@ -1,0 +1,78 @@
+# Changelog
+
+## 3.0.0
+
+First public release.
+
+### Changed
+- Built on the public Hermes plugin SDK (`hermes_sdk`). Needs Hermes 1.1.0 or newer.
+- Settings, credentials, data folder and the list of models come from the profile a call belongs to. Profiles in the
+  same Hermes process stay separate.
+- Tools, settings, drafts, signature and the desktop pages work as before. An existing installation keeps its data
+  folder.
+
+## 2.2.0
+
+### Added
+- **Automation** (Setup, off by default): the plugin checks the mailbox itself and writes drafts for new customer
+  mails. Without a new mail no model is called. The model gets only the mail, the order that was found and the
+  matching rules, so small models work too. Nothing is ever sent automatically.
+- Choice of provider and model for these replies; the default is the model Hermes uses.
+- **Drafts** tab: open, sent and discarded drafts next to the customer mail, last run, history with the reason for
+  every skipped mail, "Check now" and "Write a draft anyway".
+- A message in the desktop app for new automatic drafts, with a button that opens the draft in the plugin.
+- "Suggest a reply" in the mailbox.
+- **Own rules** in the Topics tab: name, keywords and text, can be switched off and deleted.
+- The signature logo can be loaded from an address or the shop's start page. It is stored locally.
+
+- Automatic drafts are checked for periods, numbers and links the model was not given; the card lists them.
+
+### Changed
+- A draft with an open "[bitte prüfen: …]" or "[please check: …]" mark cannot be sent until the detail is filled in.
+
+## 2.1.0
+
+### Added
+- **Writing rules** tab: general rules for every reply (`reply_style_notes`).
+- **Topics** tab: rules per topic. The agent only gets the rules for the topics of the mail. "Where is my order" has
+  separate rules for unpaid, unshipped, shipped and late orders.
+- Order stage (`stage`, `days_in_stage`, `late`) in the case package, with optional day limits. Late orders are
+  flagged on the draft card.
+- **Signature** tab: text and logo, appended by the plugin on sending, with a preview there, on the card and in the
+  compose form. A mail is not sent if the signature changed since it was shown.
+- Topic `damaged_wrong` (damaged or wrong item), split from `return_exchange`.
+
+## 2.0.0
+
+Rebuilt for any shop and any mailbox.
+
+### Added
+- Any IMAP/SMTP mailbox: presets for IONOS, Gmail, GMX, WEB.DE, STRATO, iCloud and Yahoo, plus custom servers
+  (SSL/TLS or STARTTLS).
+- Setup page in the desktop app: choose provider, test the connection, save. Stored passwords are never shown.
+- Sent replies are stored in the Sent folder (IMAP APPEND, skipped for Gmail, which stores them itself), and the
+  original mail is flagged `\Answered`.
+- `brieftaube_triage`: unread mails with detected concern and order numbers.
+- `brieftaube_prepare_reply`: case package with quote-free text, classification, Shopify order lookup, shop facts
+  and instructions for the agent.
+- Rule-based classifier (German and English), extendable through settings; newsletters and system mails are
+  detected from headers.
+- Shopify order lookup (read only) through a Dev Dashboard app with the client credentials grant. The 24-hour
+  token renews itself. Orders are looked up by number or by sender address, never both. Orders that do not belong
+  to the sender are withheld.
+- Shop facts (payment methods offered and not offered, other facts) set on the setup page, with a suggestion
+  from the payment gateways of recent Shopify orders.
+- Optional owner test addresses (`owner_addresses`, off by default): mails from them skip the ownership check.
+- English user interface with German translation.
+
+### Changed
+- Drafts are stored server side. The chat card only carries the draft id
+  (`::brieftaube-mail-draft{id="..."}`), so long replies fit, and a draft can be sent only once.
+- One draft per mail: a second one is refused unless the user asks for a new draft.
+- The old browser dashboard page is gone; Brieftaube lives in the desktop app.
+- Environment variables renamed to `BRIEFTAUBE_*`.
+- Code, tool descriptions and messages are in English.
+
+### Removed
+- The hard-wired mail provider.
+- Sending from the chat card with the full draft inside the directive. Old cards are still shown, read only.

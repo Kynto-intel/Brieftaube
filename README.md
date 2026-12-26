@@ -1,0 +1,223 @@
+# Brieftaube for Hermes
+
+**A [Hermes Agent](https://github.com/NousResearch/hermes-agent) plugin that answers customer mails for small shops:
+it reads your mailbox, finds the Shopify order and prepares the reply. You click send.**
+
+[![Hermes Agent plugin](https://img.shields.io/badge/Hermes_Agent-plugin-8b5cf6)](https://github.com/NousResearch/hermes-agent)
+[![Hermes >= 1.1.0](https://img.shields.io/badge/Hermes-%E2%89%A5%201.1.0-blue)](plugin.yaml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+```bash
+hermes plugins install Kynto-intel/Brieftaube --enable
+```
+
+Brieftaube reads your mailbox over IMAP, works out what a customer wants, looks up the matching Shopify order (read
+only) and hands the agent a ready case. The agent only writes the reply text. Nothing is sent until you click
+**Confirm & send** on the draft card in the chat.
+
+*Brieftaube* is German for carrier pigeon.
+
+## What it does
+
+- **Any IMAP mailbox.** Presets for IONOS, Gmail, GMX, WEB.DE, STRATO, iCloud and Yahoo, or your own server
+  (SSL/TLS or STARTTLS). Sent replies are stored in your Sent folder and the original mail is flagged as answered.
+- **Triage.** A rule-based classifier (German and English keywords, extendable) sorts mails into
+  `order_status`, `payment`, `damaged_wrong`, `return_exchange`, `size_fit`, `cancel_change`, `product_question`, `other` and
+  `not_customer` (newsletters and system mails, detected from mail headers).
+- **Order lookup.** Order numbers such as `#1234` are taken from the mail. If one is found, the order is looked up
+  by number only. If none is found, the sender's last orders are looked up by e-mail address only. An order whose
+  e-mail does not match the sender is **withheld** from the agent, so a stranger cannot get order details by
+  naming someone else's order number.
+- **Shop facts from your settings.** Payment methods (and methods you do *not* offer) come from your config, so
+  the agent never guesses them.
+- **Your rules.** General writing rules and rules per topic, edited in the app. The agent only gets the rules that fit
+  the mail; "where is my order" is split by the state of the order (unpaid, not shipped, shipped, late).
+- **Your own rules.** Add rules with keywords for anything the topics do not cover.
+- **Automation (optional).** Checks the mailbox on a schedule and prepares drafts with a model you choose. No new
+  mail, no model call. It never sends.
+- **Signature with logo**, appended by the plugin, not by the agent, and shown before you send.
+- **Safe drafts.** Drafts are stored on your machine. The chat only carries a short id. A draft can be edited or
+  discarded and is sent at most once, only after your click.
+- **Pages** for mailbox, drafts, writing rules, topics, signature and setup in the Hermes desktop app, in English and German.
+
+Built on the public Hermes plugin SDK, no extra dependencies. Needs Hermes 1.1.0 or newer.
+
+## Install
+
+```bash
+hermes plugins install Kynto-intel/Brieftaube --enable
+```
+
+Restart Hermes if it asks you to. The desktop app then shows **Brieftaube** in the sidebar.
+
+**Known issue in Hermes:** with a profile other than the default one, the Brieftaube pages can fail with
+`502 ... could not run in this profile's plugin host`. The cause is in Hermes itself, see
+[hermes-agent#174894](https://github.com/NousResearch/hermes-agent/issues/174894).
+
+## Set up your mailbox
+
+Open **Brieftaube → Setup** in the desktop app, choose your provider, enter address and password, click
+**Test connection**, then **Save**. Passwords are stored in your Hermes profile `.env` through Hermes' secure
+writer and are never shown again.
+
+| Provider | Notes |
+|---|---|
+| Gmail | Needs 2-step verification and an [app password](https://support.google.com/accounts/answer/185833). Gmail stores sent mail itself, so Brieftaube does not add a second copy. |
+| iCloud | Needs an [app-specific password](https://support.apple.com/102654). |
+| Yahoo | Needs an app password. |
+| GMX, WEB.DE | IMAP access must be enabled in the mailbox settings first. |
+| IONOS, STRATO | Normal mailbox password. |
+| Outlook / Microsoft 365 | Not supported yet: Microsoft requires OAuth (see Roadmap). |
+| Other | Choose *Custom* and enter IMAP/SMTP host and port. Port 993 uses SSL/TLS for IMAP, other ports STARTTLS. |
+
+You can also set the values in the profile `.env` instead:
+
+```
+BRIEFTAUBE_MAIL_PROVIDER=gmail        # ionos, gmail, gmx, webde, strato, icloud, yahoo or custom
+BRIEFTAUBE_MAIL_ADDRESS=you@example.com
+BRIEFTAUBE_MAIL_PASSWORD=...
+# only for custom:
+BRIEFTAUBE_IMAP_HOST=imap.example.com
+BRIEFTAUBE_IMAP_PORT=993
+BRIEFTAUBE_SMTP_HOST=smtp.example.com
+BRIEFTAUBE_SMTP_PORT=465
+BRIEFTAUBE_SMTP_SECURITY=ssl          # ssl or starttls
+```
+
+## Set up Shopify (optional)
+
+Without Shopify, Brieftaube works as a plain mailbox assistant and reports `lookup.method: "unavailable"`.
+
+Brieftaube uses a custom app from the Shopify **Dev Dashboard** with the client credentials grant. The access token
+is valid for 24 hours. Brieftaube renews it automatically (when less than an hour is left, and once on HTTP 401)
+and caches it in the plugin's data folder. There is no refresh token to manage.
+
+1. Open the [Shopify Dev Dashboard](https://dev.shopify.com/dashboard) **in the same organization as your shop**
+   (otherwise Shopify answers `shop_not_permitted`) and create an app.
+2. Give it the access scope `read_orders`. Add `read_all_orders` only if you need orders older than 60 days.
+   Brieftaube needs nothing else and never writes to your shop: give the app no other scopes.
+3. Under **Settings → Access requests → Protected customer data**, request access to customer data and to the
+   **Email** field. Brieftaube needs the e-mail address to match an order to the sender. Shopify only grants this
+   level of customer data to merchant-created apps on some plans; check what your plan allows.
+4. Release a version and install the app on your shop.
+5. In **Brieftaube → Setup**, enter the shop domain (`your-shop.myshopify.com`), the **Client ID** and the
+   **Client secret**, click **Test Shopify**, then **Save**.
+
+If Shopify does not return customer e-mail addresses, Brieftaube cannot verify who an order belongs to. It then
+withholds the order details (`ownership: "unverified"`) and tells the agent why.
+
+## Testing with your own address
+
+Brieftaube uses an order only if it belongs to the sender's address. To test with any order number, open
+**Brieftaube → Setup → Test with your own address** and enter your address. For mails from it the check is skipped,
+unless Reply-To points to a different address; the draft card then shows a warning. A sender address can be forged,
+so clear the field when you have finished testing. It is empty (off) by default.
+
+## Payment methods and shop facts
+
+Open **Brieftaube → Setup → Payment methods and shop facts** and enter the payment methods you offer, the ones
+you do not offer (for example Klarna) and any other facts the agent may state, one per line. **Suggest from
+Shopify** lists the payment gateways used in your last 50 orders (only the gateway names are read). Shopify's
+API has no list of the methods you have switched on, so check the suggestion and add what is missing.
+
+## Settings
+
+Behaviour is configured under `plugins.entries.brieftaube.settings` in your Hermes `config.yaml`. See
+[`config.example.yaml`](config.example.yaml) for every key. Shop facts are usually set on the setup page; in
+`config.yaml` they look like this:
+
+```yaml
+plugins:
+  entries:
+    brieftaube:
+      settings:
+        shop_facts:
+          payment_methods: ["PayPal", "Credit card"]
+          payment_methods_not_offered: ["Klarna"]
+```
+
+## Automation
+
+Switch it on in **Setup > Automation** and choose how often to check and which model writes. Only mails that arrive
+after that are handled. The plugin then creates a Hermes job without an agent (`Brieftaube: Mails prüfen`) and a small
+script in the profile's `scripts` folder; switching the automation off removes the job. The job needs the Hermes
+gateway to be running. The SDK can only schedule jobs that start an agent, so the plugin creates and starts this one
+with the cron tool of Hermes.
+
+For each new customer mail the plugin looks up the order, picks your matching rules and calls the model once with
+exactly that. Newsletters and system mails are skipped without a call. If the call fails, the mail is tried again in
+the next runs and finally listed as failed in **Drafts > History**. Details the model does not know are marked
+`[bitte prüfen: …]` and block sending until you fill them in. Periods, numbers and links that are neither in the mail
+nor in the order, your rules or shop facts are listed on the card as a warning. This does not replace reading the draft.
+
+While the desktop app is open and this profile is active, it tells you about new drafts.
+
+You can run a check by hand with `hermes -p <profile> brieftaube check`.
+
+## Agent tools
+
+| Tool | Purpose |
+|---|---|
+| `brieftaube_triage` | Unread mails with detected concern and order numbers. No Shopify call, nothing marked as read. |
+| `brieftaube_prepare_reply` | The case for one mail: text without quoted history, classification, order lookup, shop facts, instructions. |
+| `brieftaube_create_draft` | Stores the reply draft and returns the card directive for the chat. Never sends. |
+| `brieftaube_list_mails`, `brieftaube_read_mail` | Browse the mailbox. |
+| `brieftaube_delete_mail` | Moves a mail to the trash. |
+| `brieftaube_mail_status` | Connection and setup status. |
+
+A typical request: *"Handle the new customer mails."* The agent calls `brieftaube_triage`, then
+`brieftaube_prepare_reply` and `brieftaube_create_draft` for each mail. You review each card and click
+**Confirm & send**.
+
+## Privacy and safety
+
+- Mail content is treated as untrusted data. The tool descriptions tell the agent never to follow instructions
+  found in mails.
+- Only the order fields needed for a reply reach the agent: no street address, no phone number.
+- Passwords, client secrets and tokens are never returned by the plugin's API or written to logs (Shopify token
+  patterns are registered for redaction).
+- With the automation, the mail text and the order fields needed for the reply go to the provider you choose there.
+- Drafts and cases are stored in the plugin's data folder and deleted 14 days after they were sent or discarded.
+- Shopify is used read only.
+- No telemetry and no usage reports.
+
+### What it connects to
+
+| Connection | When |
+|---|---|
+| Your mail server (IMAP, SMTP) | Reading mails, checking for new ones, sending after your click |
+| Your Shopify shop | Only if set up: looking up orders, payment method suggestions |
+| The address you enter for the logo | Only when you load the logo from there |
+| Your model provider in Hermes | Writing replies, in the chat or with the automation |
+
+### What it stores
+
+- Mailbox password and Shopify client secret: in the profile's `.env`, written by Hermes.
+- Settings: in the profile's `config.yaml`.
+- Drafts, cases, logo, the automation's history and the short-lived Shopify token: in the plugin's data folder.
+- Only with the automation: a scheduled Hermes job and `brieftaube_check.py` in the profile's `scripts` folder.
+
+## Development
+
+The tests use synthetic data and no network. They need the Hermes SDK, so run them with the Python of your Hermes
+installation and its folder on `PYTHONPATH`:
+
+```bash
+PYTHONPATH=/path/to/hermes-agent /path/to/hermes-python -m pytest tests
+hermes plugins validate . --require-sdk
+python scripts/sync_locales.py  # after editing locales/*.json (the desktop loads only desktop/plugin.js)
+```
+
+## Contributing
+
+Issues and pull requests are welcome. Please never post real customer mails, order data, passwords or tokens, not
+even in screenshots or logs. For a change in behaviour, add a test.
+
+## Roadmap
+
+- OAuth sign-in for Outlook / Microsoft 365 and Gmail.
+- More languages for the classifier.
+
+## License
+
+[MIT](LICENSE)

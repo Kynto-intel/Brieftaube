@@ -1,0 +1,41 @@
+name: brieftaube
+version: 3.0.0
+requires_hermes: ">=1.1.0"
+description: "Customer mail assistant for shops, as a Hermes Agent plugin. Reads any IMAP mailbox, classifies customer mails, looks up the matching Shopify order (read only) and prepares reply drafts that are sent only after you click Confirm & send."
+license: MIT
+homepage: https://github.com/Kynto-intel/Brieftaube
+author: "Brieftaube contributors"
+provides_tools:
+  - brieftaube_create_draft
+  - brieftaube_delete_mail
+  - brieftaube_list_mails
+  - brieftaube_mail_status
+  - brieftaube_prepare_reply
+  - brieftaube_read_mail
+  - brieftaube_triage
+requires_env:
+  - name: BRIEFTAUBE_MAIL_PROVIDER
+    description: "Mail provider preset: ionos, gmail, gmx, webde, strato, icloud, yahoo or custom"
+  - name: BRIEFTAUBE_MAIL_ADDRESS
+    description: "Mailbox address (also the login name)"
+  - name: BRIEFTAUBE_MAIL_PASSWORD
+    description: "Mailbox password or app password"
+    secret: true
+optional_env:
+  - name: BRIEFTAUBE_IMAP_HOST
+    description: "IMAP server (only for provider custom)"
+  - name: BRIEFTAUBE_IMAP_PORT
+    description: "IMAP port, 993 for SSL/TLS, otherwise STARTTLS is used"
+  - name: BRIEFTAUBE_SMTP_HOST
+    description: "SMTP server (only for provider custom)"
+  - name: BRIEFTAUBE_SMTP_PORT
+    description: "SMTP port"
+  - name: BRIEFTAUBE_SMTP_SECURITY
+    description: "ssl or starttls"
+  - name: BRIEFTAUBE_SHOPIFY_DOMAIN
+    description: "Shop domain, e.g. your-shop.myshopify.com (optional)"
+  - name: BRIEFTAUBE_SHOPIFY_CLIENT_ID
+    description: "Client ID of your Shopify Dev Dashboard app (optional)"
+  - name: BRIEFTAUBE_SHOPIFY_CLIENT_SECRET
+    description: "Client secret of your Shopify Dev Dashboard app (optional)"
+    secret: true

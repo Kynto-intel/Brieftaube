@@ -1,0 +1,16 @@
+# Internal working notes
+PLAN.md
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets and local data
+.env
+.env.*
+plugin-data/
+*.local.yaml
+
+# Node
+node_modules/

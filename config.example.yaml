@@ -1,0 +1,77 @@
+# Example settings for Brieftaube. Copy the parts you need into your Hermes config.yaml.
+# Every key is optional. Secrets (passwords, client secret) do NOT belong here: they live in the
+# profile .env and are entered on the Brieftaube setup page.
+
+plugins:
+  entries:
+    brieftaube:
+      settings:
+        # Facts the agent may state about your shop. Never guessed by the agent.
+        shop_facts:
+          payment_methods: ["PayPal", "Credit card"]
+          payment_methods_not_offered: ["Klarna"]
+          extra_facts:
+            - "Every item is made to order."
+
+        # Your own addresses for testing. Mails from them skip the check whether an order belongs to the
+        # sender. A sender can be forged, so leave this empty in normal use (default: empty = off).
+        # owner_addresses: ["you@example.com"]
+
+        # General writing rules (tab "Writing rules"); the plugin's safety instructions still come first.
+        reply_style_notes: "Friendly and short."
+
+        # Rules per topic (tab "Topics"). Only the ones that fit a mail reach the agent. Other keys:
+        # order_status_unpaid, order_status_late, return_exchange, damaged_wrong, size_fit, cancel_change,
+        # product_question, other.
+        topic_rules:
+          order_status_unshipped: "Say that the item is made to order."
+          order_status_shipped: "Include the tracking link."
+          payment: "Name the payment methods from the shop facts."
+        # Calendar days until an order counts as late (empty: no check).
+        order_deadlines:
+          ship_days: 10
+          transit_days: 14
+
+        # Own rules (tab "Topics"). A keyword matches at the start of a word in subject or text.
+        custom_rules:
+          - id: "0123456789ab"
+            name: "Gift wrapping"
+            keywords: ["gift"]
+            text: "Say that gift wrapping is not available."
+            enabled: true
+
+        # Signature (tab "Signature"). The logo is uploaded or loaded there and kept in the plugin's data folder.
+        signature:
+          enabled: false
+          text: "Kind regards, Your Shop"
+          logo_width: 160
+          logo_url: "https://shop.example.com"
+
+        # Automation: switch it on in the setup page, which also creates the Hermes job for it.
+        automation:
+          enabled: false
+          minutes: 15  # 5, 10, 15, 30 or 60
+        # Model for automatic replies (empty: the model Hermes uses).
+        writer:
+          provider: ""
+          model: ""
+
+        # How order numbers look in your shop (Shopify default: #1001).
+        order_numbers:
+          prefix: "#"
+          min_digits: 3
+          max_digits: 7
+
+        classifier:
+          # Extra keywords per category (plain words, not regular expressions) with a weight.
+          keywords:
+            order_status: {"sendungsstatus": 3}
+            size_fit: {"oversize": 2}
+          # Senders that are never customers (substring of the address).
+          not_customer_senders: ["@notifications.example.com", "newsletter@"]
+
+        # Store a copy of sent replies in the Sent folder (default: per provider; Gmail does it itself).
+        # save_sent_copy: true
+
+        # Shopify Admin API version (default: the version this release was tested with).
+        # shopify_api_version: "2026-10"
