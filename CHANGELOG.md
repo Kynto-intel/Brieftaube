@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.1.0
+
+### Added
+- **Test mode with your admin address.** A mail from an address listed in the setup is recognised as a test: the order
+  it names is used like the sender's own and the reply reads like the one to the real customer. The draft is marked
+  as a test and can only be sent to that admin address.
+- **Write again**: a new version of a draft right from the page, with an optional hint such as "shorter". The earlier
+  text stays available. Works without the automation and also for discarded drafts.
+- **Delete drafts** for good, one by one or all of a list, after a confirmation.
+- A click on the text opens the draft for editing, Ctrl + Enter saves.
+
+### Changed
+- "Suggest a reply" in the mailbox writes right away, also while the automation is off, and shows the draft.
+- The setting `owner_addresses` is now the list of admin addresses. Its meaning stays, but drafts for these mails can
+  no longer be sent to anyone else.
+
 ## 3.0.0
 
 First public release.

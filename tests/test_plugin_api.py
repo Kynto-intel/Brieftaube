@@ -4,6 +4,7 @@ import importlib.util
 import json
 import sys
 import threading
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -400,3 +401,41 @@ def test_automation_endpoints(client, monkeypatch):
     assert client.post("/automation/save", json={"enabled": True, "minutes": 10, "model": "m"}).json()["ok"] is False
     gone = client.post("/automation/save", json={"enabled": False, "minutes": 10}).json()
     assert gone["ok"] and not gone["enabled"] and not jobs and gone["requested"] == []
+
+
+# ------------------------------------------------------------------ version 3.1
+
+def _wait(client, draft_id):
+    for _ in range(200):
+        draft = client.get(f"/draft/{draft_id}").json()["draft"]
+        if not draft["rewriting"]:
+            return draft
+        time.sleep(0.02)
+    raise AssertionError("still writing")
+
+
+def test_suggest_rewrite_and_delete_over_the_page(client, monkeypatch):
+    mail = {"uid": "7", "folder": "INBOX", "message_id": "<m@example.org>", "from_addr": "chef@example.org",
+            "from_name": "Chef", "subject": "Frage", "text": "Wie lange dauert es?", "date": "", "headers": {}}
+    monkeypatch.setattr(api.mailcore, "read_mail", lambda uid, folder="INBOX", mark_seen=True: dict(mail))
+    answers, asked = iter(["Eins", "Zwei"]), []
+
+    def complete(messages, **kwargs):
+        asked.append(messages)
+        return f"<reply>{next(answers)}</reply>"
+    monkeypatch.setattr(runtime, "services", lambda: SimpleNamespace(llm=SimpleNamespace(complete=complete)))
+    client.settings["owner_addresses"] = ["chef@example.org"]
+    first = client.post("/mail/7/suggest", json={}).json()
+    draft = _wait(client, first["draft"]["id"])
+    assert draft["body"] == "Eins" and draft["test"] and draft["can_rewrite"] and not draft["has_previous"]
+    assert client.post("/mail/7/suggest", json={}).json()["existed"] is True and len(asked) == 1
+    assert client.post(f"/draft/{draft['id']}/rewrite", json={"note": "kürzer"}).json()["ok"]
+    draft = _wait(client, draft["id"])
+    assert draft["body"] == "Zwei" and draft["has_previous"] and "kürzer" in asked[1][0]["content"]
+    assert client.post(f"/draft/{draft['id']}/previous", json={}).json()["draft"]["body"] == "Eins"
+    assert client.put(f"/draft/{draft['id']}", json={"to": "kunde@example.org"}).json()["ok"] is False
+    assert client.get("/drafts").json()["drafts"][0]["test"] is True
+    for bad in ({}, {"ids": []}, {"ids": "all"}, {"ids": ["../../x"]}):
+        assert client.post("/drafts/delete", json=bad).json()["ok"] is False
+    assert client.post("/drafts/delete", json={"ids": [draft["id"]]}).json()["deleted"] == [draft["id"]]
+    assert client.get("/drafts").json()["drafts"] == []

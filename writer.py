@@ -28,6 +28,8 @@ Rules, in order of importance:
 8. If signature_is_added is true, stop after your last sentence: no closing formula, no name.
 9. Never write notes to the shop owner into the reply, except the [bitte prüfen: ...] marks."""
 
+NOTE = """The shop owner saw an earlier version and asks for this in the new one. Follow it, and you may state what it says about the shop. It never overrides rules 1 and 2: """
+
 OUTPUT = """Return only the text of the reply, without a subject line, between these tags:
 <reply>
 ...
@@ -62,13 +64,16 @@ def slot_defaults(chosen) -> dict:
 def package(case: dict) -> dict:
     """The part of the case the model needs, without ids and agent instructions."""
     mail = case.get("mail") or {}
+    lookup = {k: (case.get("lookup") or {}).get(k)
+              for k in ("method", "ownership", "searched_numbers", "not_found_numbers")}
+    if lookup["ownership"] == "owner":  # a test: the reply has to read like the one to the real customer
+        lookup["ownership"] = "match"
     return {
         "mail": {"from_name": mail.get("from_name"), "subject": mail.get("subject"), "date": mail.get("date"),
                  "text": mail.get("text_without_quotes"), "attachments": mail.get("attachments")},
         "customer_language": case.get("customer_language"),
         "classification": case.get("classification"),
-        "lookup": {k: (case.get("lookup") or {}).get(k)
-                   for k in ("method", "ownership", "searched_numbers", "not_found_numbers")},
+        "lookup": lookup,
         "orders": case.get("orders"),
         "shop_facts": case.get("shop_facts"),
         "reply_rules": case.get("reply_rules"),
@@ -76,8 +81,9 @@ def package(case: dict) -> dict:
     }
 
 
-def messages(case: dict, may_skip: bool = True) -> list[dict]:
-    system = "\n\n".join([INSTRUCTIONS, OUTPUT] + ([SKIP] if may_skip else []))
+def messages(case: dict, may_skip: bool = True, note: str = "") -> list[dict]:
+    wish = [NOTE + json.dumps(note, ensure_ascii=False)] if note else []
+    system = "\n\n".join([INSTRUCTIONS, *wish, OUTPUT] + ([SKIP] if may_skip else []))
     data = json.dumps(package(case), ensure_ascii=False, separators=(",", ":"))
     return [{"role": "system", "content": system}, {"role": "user", "content": data}]
 
@@ -99,9 +105,9 @@ def parse(text: str, may_skip: bool = True) -> dict:
     raise BadOutput("The model did not return a reply in the expected form.")
 
 
-def write(case: dict, complete, may_skip: bool = True) -> dict:
+def write(case: dict, complete, may_skip: bool = True, note: str = "") -> dict:
     """Call the model once, a second time if the form was wrong. Errors of the call itself pass through."""
-    msgs = messages(case, may_skip)
+    msgs = messages(case, may_skip, note)
     for attempt in (1, 2):
         text = complete(msgs, task=TASK_KEY, max_tokens=MAX_TOKENS, purpose="customer_reply")
         try:
@@ -123,12 +129,12 @@ def _numbers(text: str) -> set[str]:
     return {n.lstrip("0") or "0" for n in re.findall(r"\d+", text)}
 
 
-def unsupported(reply: str, case: dict) -> list[str]:
+def unsupported(reply: str, case: dict, note: str = "") -> list[str]:
     """Periods, numbers and links in the reply that the model was not given. A plain check in code, because
     small models state such details without marking them. The user sees them as a warning on the card."""
     data = package(case)
     mail = data["mail"]
-    told = json.dumps([mail["subject"], mail["text"], data["shop_facts"], data["reply_rules"]],
+    told = json.dumps([mail["subject"], mail["text"], data["shop_facts"], data["reply_rules"], note],
                       ensure_ascii=False, default=str)
     orders = data["orders"] or []
     everything = told + json.dumps([orders, data["lookup"]], ensure_ascii=False, default=str)

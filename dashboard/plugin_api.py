@@ -42,6 +42,7 @@ drafts = importlib.import_module(f"{_PKG}.drafts")
 replies = importlib.import_module(f"{_PKG}.replies")
 shopify_client = importlib.import_module(f"{_PKG}.shopify_client")
 automation = importlib.import_module(f"{_PKG}.automation")
+rewrite = importlib.import_module(f"{_PKG}.rewrite")
 logo = importlib.import_module(f"{_PKG}.logo")
 
 _routes = APIRouter()
@@ -615,7 +616,8 @@ def _needs_check(draft: dict) -> bool:
 def _draft_rows() -> dict:
     rows = [{**{k: d.get(k) for k in ("id", "status", "to", "subject", "created_at", "updated_at", "sent_at")},
              "category": (d.get("case_summary") or {}).get("category"), "auto": d.get("origin") == "auto",
-             "error": bool(d.get("error")), "needs_check": _needs_check(d)} for d in _store().list()]
+             "test": bool(drafts.test_recipient(d)), "rewriting": drafts.is_rewriting(d),
+             "error": bool(d.get("error") or drafts.rewrite_error(d)), "needs_check": _needs_check(d)} for d in _store().list()]
     return {"ok": True, "drafts": rows}
 
 
@@ -633,6 +635,11 @@ def _public(draft: dict) -> dict:
     out = {k: draft.get(k) for k in keys}
     out["needs_check"] = draft.get("status") == "draft" and _needs_check(draft)
     out["source"] = draft.get("source")
+    out["test"] = bool(drafts.test_recipient(draft))
+    out["rewriting"] = drafts.is_rewriting(draft)
+    out["rewrite_error"] = drafts.rewrite_error(draft)
+    out["can_rewrite"] = draft.get("status") in ("draft", "discarded") and bool((draft.get("source") or {}).get("uid"))
+    out["has_previous"] = draft.get("status") == "draft" and bool(draft.get("previous_body"))
     if draft.get("status") == "sent":
         out["signature"] = draft.get("signature")  # what really went out: {text, logo: bool}
     else:
@@ -662,6 +669,50 @@ async def put_draft(draft_id: str, body: dict):
 async def post_discard(draft_id: str):
     try:
         return await _run(lambda: _public(_store().discard(draft_id)))
+    except Exception as e:
+        return _fail(e)
+
+
+@_routes.post("/drafts/delete")
+async def post_drafts_delete(body: dict):
+    """Delete exactly the drafts the user confirmed (``ids``), so one that arrives meanwhile is not lost."""
+    try:
+        ids = (body or {}).get("ids")
+        if not isinstance(ids, list) or not ids or not all(drafts.valid_id(x) for x in ids):
+            raise ValueError("ids: a list of draft ids is needed")
+        return {"ok": True, **await _run(lambda: _store().delete(ids))}
+    except Exception as e:
+        return _fail(e)
+
+
+def _complete(*args, **kwargs):
+    return runtime.services().llm.complete(*args, **kwargs)
+
+
+@_routes.post("/draft/{draft_id}/rewrite")
+async def post_rewrite(draft_id: str, body: dict | None = None):
+    """Start a new version and return at once; the page asks for the draft until ``rewriting`` is false."""
+    try:
+        return await _run(lambda: _public(rewrite.start(draft_id, (body or {}).get("note"), complete=_complete)))
+    except Exception as e:
+        return _fail(e)
+
+
+@_routes.post("/draft/{draft_id}/previous")
+async def post_previous(draft_id: str):
+    try:
+        return await _run(lambda: _public(_store().swap_previous(draft_id)))
+    except Exception as e:
+        return _fail(e)
+
+
+@_routes.post("/mail/{uid}/suggest")
+async def post_suggest(uid: str, folder: str = "INBOX"):
+    """Write the first draft for one mail, or return the one it already has."""
+    try:
+        return await _run(lambda: _public(rewrite.suggest(uid, folder, complete=_complete)))
+    except drafts.DraftExists as e:
+        return {**_public(e.draft), "existed": True} if not e.draft.get("deleted") else _fail(e)
     except Exception as e:
         return _fail(e)
 

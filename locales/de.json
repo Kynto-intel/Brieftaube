@@ -65,7 +65,6 @@
     "unknown": "Unbekannt",
     "not_set_up": "Das Postfach ist noch nicht eingerichtet. Öffne den Reiter Einrichtung.",
     "suggest": "Antwort vorschlagen",
-    "suggest_started": "Ist angefragt. Der Entwurf erscheint in etwa ein bis drei Minuten im Reiter Entwürfe.",
     "suggest_exists": "Für diese Mail gibt es schon einen Entwurf. Du findest ihn im Reiter Entwürfe."
   },
   "setup": {
@@ -123,12 +122,12 @@
     "suggest_add": "+ {name} ({orders} Bestellungen)",
     "suggest_needs_shop": "Richte zuerst Shopify ein und speichere es, dann gibt es einen Vorschlag.",
     "facts_saved": "Gespeichert. Die KI nutzt es ab der nächsten Antwort.",
-    "owner_title": "Test mit deiner eigenen Adresse",
-    "owner_intro": "Normalerweise nutzt Brieftaube eine Bestellung nur, wenn sie zur Adresse des Absenders gehört. Für Mails von den Adressen hier fällt diese Prüfung weg, damit du mit jeder Bestellnummer testen kannst. Leer heißt: Ausnahme aus.",
-    "owner_label": "Deine eigenen Adressen (eine pro Zeile)",
-    "owner_warning": "Ein Absender lässt sich fälschen. Leere das Feld wieder, wenn du mit dem Testen fertig bist.",
-    "owner_saved_on": "Gespeichert. Die Ausnahme ist an.",
-    "owner_saved_off": "Gespeichert. Die Ausnahme ist aus."
+    "owner_title": "Testmodus mit deiner Admin-Mail",
+    "owner_intro": "Schreib von einer dieser Adressen an deinen Shop und nenne die Nummer einer echten Bestellung. Brieftaube erkennt den Test, nutzt die Bestellung und schreibt die Antwort so, als wärst du der Kunde. Diese Antwort kann nur an deine Admin-Adresse gehen, nie an den echten Kunden. Leer heißt: Testmodus aus.",
+    "owner_label": "Deine Admin-Adressen (eine pro Zeile)",
+    "owner_warning": "Trag nur Adressen ein, die dir allein gehören. Sie bekommen auf Nachfrage die Daten jeder Bestellung.",
+    "owner_saved_on": "Gespeichert. Der Testmodus ist an.",
+    "owner_saved_off": "Gespeichert. Der Testmodus ist aus."
   },
   "card": {
     "title": "E-Mail-Entwurf",
@@ -164,14 +163,13 @@
     "lookup_none": "nichts gefunden",
     "lookup_unavailable": "Shopify nicht eingerichtet",
     "none": "keine",
-    "mismatch_warning": "Achtung: Bestellung {numbers} gehört zu einer anderen E-Mail-Adresse als der Absender. Es wurden keine Bestelldaten verwendet. Du entscheidest.",
+    "mismatch_warning": "Achtung: Bestellung {numbers} gehört zu einer anderen E-Mail-Adresse als der Absender. Es wurden keine Bestelldaten verwendet. Du entscheidest. War das ein Test von dir? Dann trag deine Adresse in der Einrichtung als Admin-Mail ein und lass die Antwort neu schreiben.",
     "unverified_warning": "Achtung: Bestellung {numbers} konnte dem Absender nicht zugeordnet werden. Es wurden keine Bestelldaten verwendet. Du entscheidest.",
     "not_found": "In Shopify nicht gefunden: {numbers}",
     "klarna": "Frage zu Klarna",
     "legacy": "Ältere Entwurfskarte: nur lesbar. Lass dir einen neuen Entwurf erstellen, um ihn zu senden.",
     "stuck_sending": "Der Versand wurde gestartet, aber nicht bestätigt. Prüfe zuerst den Ordner Gesendet.",
     "last_error": "Letzter Versuch fehlgeschlagen: {error}",
-    "owner_warning": "Test mit deiner eigenen Adresse: Bestellung {numbers} gehört zu einem anderen Kunden. Die Prüfung wurde übersprungen, die Antwort kann echte Bestelldaten enthalten.",
     "signature": "Diese Signatur wird beim Senden angehängt:",
     "signature_sent": "Gesendet mit dieser Signatur:",
     "signature_logo": "Dazu das Logo.",
@@ -180,7 +178,21 @@
     "signature_changed": "Nicht gesendet: Die Signatur wurde inzwischen geändert. Prüf die neue Fassung und sende noch einmal.",
     "custom_rules": "Eigene Regeln",
     "needs_check": "In der Antwort fehlt noch eine Angabe. Suche die Stelle „[bitte prüfen“, trage sie über Bearbeiten ein und speichere. Erst dann kannst du senden.",
-    "unsupported": "Bitte prüfen, das steht weder in der Mail noch in der Bestellung oder deinen Angaben: {list}"
+    "unsupported": "Bitte prüfen, das steht weder in der Mail noch in der Bestellung oder deinen Angaben: {list}",
+    "test": "Test",
+    "test_note": "Diese Mail kommt von deiner Admin-Adresse. Die Antwort ist so geschrieben, als wärst du der Kunde, und kann nur an {to} gehen.",
+    "rewrite": "Neu schreiben",
+    "rewrite_now": "Jetzt neu schreiben",
+    "rewriting_short": "Wird geschrieben…",
+    "rewriting": "Eine neue Fassung wird geschrieben. Das dauert meist unter einer Minute, bei langsamen Modellen länger. Bis dahin bleibt der alte Text stehen.",
+    "writing": "Die Antwort wird geschrieben. Das dauert meist unter einer Minute, bei langsamen Modellen länger.",
+    "rewrite_failed": "Neu schreiben hat nicht geklappt: {error}",
+    "previous": "Andere Fassung",
+    "previous_notice": "Die andere Fassung ist wieder da. Mit demselben Knopf wechselst du zurück.",
+    "wish": "Was soll anders werden? (freiwillig)",
+    "wish_example": "z. B. kürzer und lockerer",
+    "save_hint": "Strg + Enter speichert.",
+    "click_to_edit": "Zum Bearbeiten klicken"
   },
   "categories": {
     "order_status": "Wo ist meine Bestellung",
@@ -296,7 +308,15 @@
     "toast_title": "Brieftaube",
     "toast_one": "Ein neuer Antwortentwurf wartet auf dich.",
     "toast_many": "{count} neue Antwortentwürfe warten auf dich.",
-    "toast_view": "Ansehen"
+    "toast_view": "Ansehen",
+    "delete": "Endgültig löschen",
+    "delete_all": "Alle löschen ({count})",
+    "delete_label": "Entwurf an {to} löschen",
+    "delete_ask_one": "Diesen Entwurf endgültig löschen? Das lässt sich nicht rückgängig machen.",
+    "delete_ask_many": "Alle {count} Entwürfe endgültig löschen? Das lässt sich nicht rückgängig machen.",
+    "deleted_one": "Entwurf gelöscht.",
+    "deleted_many": "{count} Entwürfe gelöscht.",
+    "delete_kept": "Was gerade gesendet wird, ist noch da."
   },
   "auto": {
     "title": "Automatik",

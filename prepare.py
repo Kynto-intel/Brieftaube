@@ -10,6 +10,13 @@ def shopify():
     return shopify_client.from_env(runtime.env_value, api_version=runtime.setting("shopify_api_version"))
 
 
+def require_order_data(ready: dict) -> None:
+    """Without order data the reply would be wrong, so better none yet."""
+    problem = ready["setup_error"] or (ready["case"].get("lookup") or {}).get("error")
+    if problem:
+        raise shopify_client.ShopifyError("Shopify: " + str(problem))
+
+
 def prepare(mail: dict, folder: str, store, shopify_factory=shopify) -> dict:
     """{case_id, case, existing, setup_error}. ``existing``: status of a draft this mail already has."""
     settings = runtime.settings()

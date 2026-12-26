@@ -30,6 +30,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "answered_ok": "Originalmail als beantwortet markiert.",
       "body": "Nachricht",
       "cancel": "Abbrechen",
+      "click_to_edit": "Zum Bearbeiten klicken",
       "concern": "Anliegen",
       "confirm_send": "Bestätigen & senden",
       "custom_rules": "Eigene Regeln",
@@ -49,14 +50,21 @@ const LOCALES = /* LOCALES:BEGIN */{
       "lookup_none": "nichts gefunden",
       "lookup_order_number": "per Bestellnummer",
       "lookup_unavailable": "Shopify nicht eingerichtet",
-      "mismatch_warning": "Achtung: Bestellung {numbers} gehört zu einer anderen E-Mail-Adresse als der Absender. Es wurden keine Bestelldaten verwendet. Du entscheidest.",
+      "mismatch_warning": "Achtung: Bestellung {numbers} gehört zu einer anderen E-Mail-Adresse als der Absender. Es wurden keine Bestelldaten verwendet. Du entscheidest. War das ein Test von dir? Dann trag deine Adresse in der Einrichtung als Admin-Mail ein und lass die Antwort neu schreiben.",
       "needs_check": "In der Antwort fehlt noch eine Angabe. Suche die Stelle „[bitte prüfen“, trage sie über Bearbeiten ein und speichere. Erst dann kannst du senden.",
       "none": "keine",
       "not_found": "In Shopify nicht gefunden: {numbers}",
       "order": "Bestellung",
-      "owner_warning": "Test mit deiner eigenen Adresse: Bestellung {numbers} gehört zu einem anderen Kunden. Die Prüfung wurde übersprungen, die Antwort kann echte Bestelldaten enthalten.",
+      "previous": "Andere Fassung",
+      "previous_notice": "Die andere Fassung ist wieder da. Mit demselben Knopf wechselst du zurück.",
       "review": "Vor dem Senden prüfen",
+      "rewrite": "Neu schreiben",
+      "rewrite_failed": "Neu schreiben hat nicht geklappt: {error}",
+      "rewrite_now": "Jetzt neu schreiben",
+      "rewriting": "Eine neue Fassung wird geschrieben. Das dauert meist unter einer Minute, bei langsamen Modellen länger. Bis dahin bleibt der alte Text stehen.",
+      "rewriting_short": "Wird geschrieben…",
       "save_edits": "Änderungen speichern",
+      "save_hint": "Strg + Enter speichert.",
       "saved_notice": "Änderungen gespeichert. Prüfe den Entwurf vor dem Senden.",
       "sending": "Wird gesendet…",
       "sent_copy_failed": "Nicht in Gesendet abgelegt: {error}",
@@ -72,10 +80,15 @@ const LOCALES = /* LOCALES:BEGIN */{
       "status_sent": "Gesendet",
       "stuck_sending": "Der Versand wurde gestartet, aber nicht bestätigt. Prüfe zuerst den Ordner Gesendet.",
       "subject": "Betreff",
+      "test": "Test",
+      "test_note": "Diese Mail kommt von deiner Admin-Adresse. Die Antwort ist so geschrieben, als wärst du der Kunde, und kann nur an {to} gehen.",
       "title": "E-Mail-Entwurf",
       "to": "An",
       "unsupported": "Bitte prüfen, das steht weder in der Mail noch in der Bestellung oder deinen Angaben: {list}",
-      "unverified_warning": "Achtung: Bestellung {numbers} konnte dem Absender nicht zugeordnet werden. Es wurden keine Bestelldaten verwendet. Du entscheidest."
+      "unverified_warning": "Achtung: Bestellung {numbers} konnte dem Absender nicht zugeordnet werden. Es wurden keine Bestelldaten verwendet. Du entscheidest.",
+      "wish": "Was soll anders werden? (freiwillig)",
+      "wish_example": "z. B. kürzer und lockerer",
+      "writing": "Die Antwort wird geschrieben. Das dauert meist unter einer Minute, bei langsamen Modellen länger."
     },
     "categories": {
       "cancel_change": "Stornieren / Ändern",
@@ -91,6 +104,14 @@ const LOCALES = /* LOCALES:BEGIN */{
     "drafts": {
       "auto": "automatisch",
       "check": "Angabe fehlt",
+      "delete": "Endgültig löschen",
+      "delete_all": "Alle löschen ({count})",
+      "delete_ask_many": "Alle {count} Entwürfe endgültig löschen? Das lässt sich nicht rückgängig machen.",
+      "delete_ask_one": "Diesen Entwurf endgültig löschen? Das lässt sich nicht rückgängig machen.",
+      "delete_kept": "Was gerade gesendet wird, ist noch da.",
+      "delete_label": "Entwurf an {to} löschen",
+      "deleted_many": "{count} Entwürfe gelöscht.",
+      "deleted_one": "Entwurf gelöscht.",
       "discarded": "Verworfen",
       "empty_discarded": "Nichts verworfen.",
       "empty_log": "Noch keine Einträge.",
@@ -165,7 +186,6 @@ const LOCALES = /* LOCALES:BEGIN */{
       "subject": "Betreff",
       "suggest": "Antwort vorschlagen",
       "suggest_exists": "Für diese Mail gibt es schon einen Entwurf. Du findest ihn im Reiter Entwürfe.",
-      "suggest_started": "Ist angefragt. Der Entwurf erscheint in etwa ein bis drei Minuten im Reiter Entwürfe.",
       "summary": "{total} Mails in {folder}",
       "to": "Empfänger",
       "trash_label": "Mail von {sender} in den Papierkorb verschieben",
@@ -246,12 +266,12 @@ const LOCALES = /* LOCALES:BEGIN */{
       "mail_title": "Mailkonto",
       "not_offered": "Zahlungsarten, die du nicht anbietest (z. B. Klarna)",
       "outlook_note": "Outlook und Microsoft 365 brauchen eine OAuth-Anmeldung und werden noch nicht unterstützt.",
-      "owner_intro": "Normalerweise nutzt Brieftaube eine Bestellung nur, wenn sie zur Adresse des Absenders gehört. Für Mails von den Adressen hier fällt diese Prüfung weg, damit du mit jeder Bestellnummer testen kannst. Leer heißt: Ausnahme aus.",
-      "owner_label": "Deine eigenen Adressen (eine pro Zeile)",
-      "owner_saved_off": "Gespeichert. Die Ausnahme ist aus.",
-      "owner_saved_on": "Gespeichert. Die Ausnahme ist an.",
-      "owner_title": "Test mit deiner eigenen Adresse",
-      "owner_warning": "Ein Absender lässt sich fälschen. Leere das Feld wieder, wenn du mit dem Testen fertig bist.",
+      "owner_intro": "Schreib von einer dieser Adressen an deinen Shop und nenne die Nummer einer echten Bestellung. Brieftaube erkennt den Test, nutzt die Bestellung und schreibt die Antwort so, als wärst du der Kunde. Diese Antwort kann nur an deine Admin-Adresse gehen, nie an den echten Kunden. Leer heißt: Testmodus aus.",
+      "owner_label": "Deine Admin-Adressen (eine pro Zeile)",
+      "owner_saved_off": "Gespeichert. Der Testmodus ist aus.",
+      "owner_saved_on": "Gespeichert. Der Testmodus ist an.",
+      "owner_title": "Testmodus mit deiner Admin-Mail",
+      "owner_warning": "Trag nur Adressen ein, die dir allein gehören. Sie bekommen auf Nachfrage die Daten jeder Bestellung.",
       "password": "Passwort",
       "password_saved": "Gespeichert. Leer lassen, um es zu behalten.",
       "payment_methods": "Zahlungsarten, die du anbietest",
@@ -349,6 +369,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "answered_ok": "Original mail marked as answered.",
       "body": "Message",
       "cancel": "Cancel",
+      "click_to_edit": "Click to edit",
       "concern": "Concern",
       "confirm_send": "Confirm & send",
       "custom_rules": "Own rules",
@@ -368,14 +389,21 @@ const LOCALES = /* LOCALES:BEGIN */{
       "lookup_none": "nothing found",
       "lookup_order_number": "by order number",
       "lookup_unavailable": "Shopify not set up",
-      "mismatch_warning": "Warning: order {numbers} belongs to a different e-mail address than the sender. No order data was used. You decide.",
+      "mismatch_warning": "Warning: order {numbers} belongs to a different e-mail address than the sender. No order data was used. You decide. Was this a test of yours? Then enter your address as admin address in the setup and have the reply written again.",
       "needs_check": "A detail is still missing in this reply. Find “[bitte prüfen” or “[please check”, fill it in with Edit and save. You can send after that.",
       "none": "none",
       "not_found": "Not found in Shopify: {numbers}",
       "order": "Order",
-      "owner_warning": "Test with your own address: order {numbers} belongs to another customer. The check was skipped and the reply may contain real order data.",
+      "previous": "Other version",
+      "previous_notice": "The other version is back. The same button switches again.",
       "review": "Check before sending",
+      "rewrite": "Write again",
+      "rewrite_failed": "Writing again did not work: {error}",
+      "rewrite_now": "Write again now",
+      "rewriting": "A new version is being written. This usually takes less than a minute, longer with slow models. The old text stays until then.",
+      "rewriting_short": "Writing…",
       "save_edits": "Save changes",
+      "save_hint": "Ctrl + Enter saves.",
       "saved_notice": "Changes saved. Check the draft before sending.",
       "sending": "Sending…",
       "sent_copy_failed": "Not stored in Sent: {error}",
@@ -391,10 +419,15 @@ const LOCALES = /* LOCALES:BEGIN */{
       "status_sent": "Sent",
       "stuck_sending": "Sending started but was not confirmed. Check the Sent folder before doing anything else.",
       "subject": "Subject",
+      "test": "Test",
+      "test_note": "This mail comes from your admin address. The reply is written as if you were the customer and can only go to {to}.",
       "title": "Mail draft",
       "to": "To",
       "unsupported": "Please check, this is not in the mail, the order or your details: {list}",
-      "unverified_warning": "Warning: order {numbers} could not be matched to the sender. No order data was used. You decide."
+      "unverified_warning": "Warning: order {numbers} could not be matched to the sender. No order data was used. You decide.",
+      "wish": "What should be different? (optional)",
+      "wish_example": "e.g. shorter and more casual",
+      "writing": "The reply is being written. This usually takes less than a minute, longer with slow models."
     },
     "categories": {
       "cancel_change": "Cancel / change",
@@ -410,6 +443,14 @@ const LOCALES = /* LOCALES:BEGIN */{
     "drafts": {
       "auto": "automatic",
       "check": "detail missing",
+      "delete": "Delete for good",
+      "delete_all": "Delete all ({count})",
+      "delete_ask_many": "Delete all {count} drafts for good? This cannot be undone.",
+      "delete_ask_one": "Delete this draft for good? This cannot be undone.",
+      "delete_kept": "What is being sent right now is still there.",
+      "delete_label": "Delete draft to {to}",
+      "deleted_many": "{count} drafts deleted.",
+      "deleted_one": "Draft deleted.",
       "discarded": "Discarded",
       "empty_discarded": "Nothing discarded.",
       "empty_log": "No entries yet.",
@@ -484,7 +525,6 @@ const LOCALES = /* LOCALES:BEGIN */{
       "subject": "Subject",
       "suggest": "Suggest a reply",
       "suggest_exists": "There already is a draft for this mail. You find it in the Drafts tab.",
-      "suggest_started": "Requested. The draft appears in the Drafts tab in about one to three minutes.",
       "summary": "{total} mails in {folder}",
       "to": "Recipient",
       "trash_label": "Move the mail from {sender} to the trash",
@@ -565,12 +605,12 @@ const LOCALES = /* LOCALES:BEGIN */{
       "mail_title": "Mail account",
       "not_offered": "Payment methods you do not offer (e.g. Klarna)",
       "outlook_note": "Outlook and Microsoft 365 need OAuth sign-in and are not supported yet.",
-      "owner_intro": "Brieftaube normally uses an order only if it belongs to the sender's address. For mails from the addresses listed here this check is skipped, so you can test with any order number. Empty means: exception off.",
-      "owner_label": "Your own addresses (one per line)",
-      "owner_saved_off": "Saved. The exception is off.",
-      "owner_saved_on": "Saved. The exception is on.",
-      "owner_title": "Test with your own address",
-      "owner_warning": "A sender address can be forged. Clear this field again when you have finished testing.",
+      "owner_intro": "Write to your shop from one of these addresses and name the number of a real order. Brieftaube recognises the test, uses the order and writes the reply as if you were the customer. That reply can only go to your admin address, never to the real customer. Empty means: test mode off.",
+      "owner_label": "Your admin addresses (one per line)",
+      "owner_saved_off": "Saved. Test mode is off.",
+      "owner_saved_on": "Saved. Test mode is on.",
+      "owner_title": "Test mode with your admin address",
+      "owner_warning": "Enter only addresses that belong to you alone. They get the data of any order they ask about.",
       "password": "Password",
       "password_saved": "Saved. Leave empty to keep it.",
       "payment_methods": "Payment methods you offer",
@@ -679,11 +719,15 @@ const CARD_CSS = `
 .bt-card-warning{margin:0 0 10px;padding:8px 10px;border:1px solid var(--ui-accent-secondary);border-radius:6px;font-size:12px;font-weight:600}
 .bt-card-meta{margin:5px 0;color:var(--ui-text-secondary);font-size:12px}
 .bt-card-body{max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;line-height:1.5}
+.bt-editable{cursor:text;border-radius:6px}
+.bt-editable:hover{background:var(--ui-control-hover-background)}
+.bt-test{margin-left:8px;border:1px solid currentColor;border-radius:999px;padding:1px 7px;font-size:11px}
 .bt-card-fields{display:grid;gap:8px}
 .bt-card-fields label{display:grid;gap:4px;color:var(--ui-text-secondary);font-size:12px}
 .bt-input{box-sizing:border-box;width:100%;border:1px solid var(--ui-stroke-secondary);border-radius:6px;background:var(--ui-bg-elevated);color:var(--ui-text-primary);padding:8px;font:inherit}
 .bt-input:focus{border-color:var(--ui-accent-secondary);outline:2px solid color-mix(in srgb,var(--ui-accent-secondary) 22%,transparent)}
 textarea.bt-input{min-height:160px;resize:vertical}
+textarea.bt-edit{min-height:300px;line-height:1.5}
 .bt-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .bt-button{border:1px solid var(--ui-stroke-secondary);border-radius:6px;background:var(--ui-bg-secondary);color:var(--ui-text-primary);padding:7px 11px;cursor:pointer;font:inherit}
 .bt-button:hover{background:var(--ui-control-hover-background)}
@@ -729,7 +773,7 @@ function LegacyDraftCard({ encoded }) {
 }
 
 function CaseFacts({ summary, t }) {
-  if (!summary) return null
+  if (!summary?.method) return null
   const methodKey = {
     order_number: 'card.lookup_order_number',
     email: 'card.lookup_email',
@@ -750,8 +794,6 @@ function CaseFacts({ summary, t }) {
     ),
     withheld && h('div', { className: 'bt-card-warning', role: 'alert' },
       t(summary.ownership === 'unverified' ? 'card.unverified_warning' : 'card.mismatch_warning', { numbers: withheld })),
-    summary.ownership === 'owner' && h('div', { className: 'bt-card-warning', role: 'alert' },
-      t('card.owner_warning', { numbers: orders })),
     (summary.late_orders || []).map(o => h('div', { key: o.name, className: 'bt-card-warning', role: 'alert' },
       t(o.stage === 'shipped' ? 'card.late_transit' : 'card.late_unshipped', { number: o.name, days: o.days }))),
     notFound && h('div', { className: 'bt-card-meta' }, t('card.not_found', { numbers: notFound }))
@@ -793,6 +835,7 @@ function DraftCard({ id, rest, onDraft }) {
   const [form, setForm] = useState(null)
   const [busy, setBusy] = useState('')
   const [notice, setNotice] = useState({ text: '', error: false })
+  const [wish, setWish] = useState(null) // hint for a new version; null: field closed
   // State updates are async: two clicks in one tick would both pass a `busy` check.
   const inFlight = useRef(false)
 
@@ -806,6 +849,18 @@ function DraftCard({ id, rest, onDraft }) {
     return () => { active = false }
   }, [id, rest])
   useEffect(() => { if (draft) onDraft?.(draft) }, [draft, onDraft])
+  // A new version is written in the background: ask until it is there. Every answer is a new object, so
+  // this effect runs again after each one.
+  useEffect(() => {
+    if (!draft?.rewriting) return
+    let active = true
+    const timer = setTimeout(() => rest(`/draft/${id}`).then(result => {
+      if (!active) return
+      if (result?.ok) setDraft(result.draft)
+      else setLoadError(result?.error || t('card.load_failed'))
+    }).catch(() => { if (active) setDraft({ ...draft }) }), 2000)
+    return () => { active = false; clearTimeout(timer) }
+  }, [draft, id, rest])
 
   if (loadError) return h('section', { className: 'bt-card', role: 'alert' }, h('style', null, CARD_CSS), t('card.load_failed'), h('div', { className: 'bt-notice' }, loadError))
   if (!draft) return h('section', { className: 'bt-card' }, h('style', null, CARD_CSS), t('card.loading'))
@@ -847,44 +902,74 @@ function DraftCard({ id, rest, onDraft }) {
     setNotice({ text: t('card.discarded_notice'), error: false })
   })
 
+  const rewrite = () => call('rewrite', `/draft/${id}/rewrite`, { method: 'POST', body: { note: wish || '' } }, () => setWish(null))
+  const previous = () => call('previous', `/draft/${id}/previous`, { method: 'POST', body: {} }, () => {
+    setNotice({ text: t('card.previous_notice'), error: false })
+  })
+  const edit = () => {
+    setForm({ to: draft.to, subject: draft.subject, body: draft.body })
+    setWish(null)
+    setEditing(true)
+  }
+
   const statusLabel = {
     draft: t('card.review'), sending: t('card.status_sending'), sent: t('card.status_sent'), discarded: t('card.status_discarded')
   }[draft.status] || draft.status
-  const open = draft.status === 'draft'
+  const open = draft.status === 'draft' && !draft.rewriting
+  const empty = !draft.body.trim()
   const unsupported = (draft.case_summary?.unsupported || []).filter(x => draft.body.includes(x))
 
   return h('section', { className: 'bt-card' },
     h('style', null, CARD_CSS),
-    h('div', { className: 'bt-card-title' }, h('span', null, t('card.title')), h('span', null, statusLabel)),
+    h('div', { className: 'bt-card-title' }, h('span', null, t('card.title'), draft.test && h('span', { className: 'bt-test' }, t('card.test'))), h('span', null, draft.rewriting ? t('card.rewriting_short') : statusLabel)),
+    draft.test && draft.status !== 'sent' && h('div', { className: 'bt-card-meta' }, t('card.test_note', { to: draft.to })),
     h(CaseFacts, { summary: draft.case_summary, t }),
     editing
       ? h('div', { className: 'bt-card-fields' },
-        h('label', null, t('card.to'), h('input', { className: 'bt-input', type: 'email', value: form.to, onChange: e => setForm({ ...form, to: e.target.value }) })),
+        h('label', null, t('card.to'), h('input', { className: 'bt-input', type: 'email', value: form.to, disabled: !!draft.test, onChange: e => setForm({ ...form, to: e.target.value }) })),
         h('label', null, t('card.subject'), h('input', { className: 'bt-input', value: form.subject, onChange: e => setForm({ ...form, subject: e.target.value }) })),
-        h('label', null, t('card.body'), h('textarea', { className: 'bt-input', value: form.body, onChange: e => setForm({ ...form, body: e.target.value }) })))
+        h('label', null, t('card.body'), h('textarea', {
+          className: 'bt-input bt-edit', autoFocus: true, value: form.body, onChange: e => setForm({ ...form, body: e.target.value }),
+          onKeyDown: e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save() } }
+        })),
+        h('div', { className: 'bt-card-meta' }, t('card.save_hint')))
       : h('div', null,
         h('div', { className: 'bt-card-meta' }, `${t('card.to')}: ${draft.to}`),
         h('div', { className: 'bt-card-meta' }, `${t('card.subject')}: ${draft.subject}`),
-        h('pre', { className: 'bt-card-body' }, draft.body)),
+        !empty && h('pre', { className: `bt-card-body${open ? ' bt-editable' : ''}`, title: open ? t('card.click_to_edit') : undefined, onClick: open ? () => { if (!String(window.getSelection?.() || '')) edit() } : undefined }, draft.body)),
+    draft.rewriting && h('div', { className: 'bt-notice', role: 'status' }, t(empty ? 'card.writing' : 'card.rewriting')),
     draft.signature && (draft.signature.enabled || draft.status === 'sent') && h('div', null,
       h('div', { className: 'bt-card-meta' }, t(draft.status === 'sent' ? 'card.signature_sent' : 'card.signature')),
       h(SignatureBlock, { signature: draft.signature, t })),
     draft.status === 'sending' && h('div', { className: 'bt-notice', 'data-error': true, role: 'alert' }, t('card.stuck_sending')),
     open && draft.error && !notice.text && h('div', { className: 'bt-notice', 'data-error': true }, t('card.last_error', { error: draft.error })),
+    open && !busy && draft.rewrite_error && h('div', { className: 'bt-notice', 'data-error': true, role: 'alert' }, t('card.rewrite_failed', { error: draft.rewrite_error })),
     // Only what is still in the text: after an edit the warning goes away by itself.
     open && unsupported.length > 0 && h('div', { className: 'bt-card-warning', style: { margin: '10px 0 0' }, role: 'alert' }, t('card.unsupported', { list: unsupported.join(', ') })),
     open && draft.needs_check && h('div', { className: 'bt-card-warning', style: { margin: '10px 0 0' }, role: 'alert' }, t('card.needs_check')),
     notice.text && h('div', { className: 'bt-notice', 'data-error': notice.error, role: notice.error ? 'alert' : 'status' }, notice.text),
-    open && h('div', { className: 'bt-actions' },
+    !editing && wish !== null && h('div', { className: 'bt-card-fields', style: { marginTop: 12 } },
+      h('label', null, t('card.wish'), h('input', {
+        className: 'bt-input', autoFocus: true, maxLength: 500, placeholder: t('card.wish_example'), value: wish, onChange: e => setWish(e.target.value),
+        onKeyDown: e => { if (e.key === 'Enter') { e.preventDefault(); rewrite() } }
+      }))),
+    !editing && wish !== null && h('div', { className: 'bt-actions' },
+      h('button', { className: 'bt-button', disabled: !!busy, onClick: () => setWish(null) }, t('card.cancel')),
+      h('button', { className: 'bt-button bt-primary', disabled: !!busy, onClick: rewrite }, t('card.rewrite_now'))),
+    draft.status === 'discarded' && draft.can_rewrite && wish === null && !draft.rewriting && h('div', { className: 'bt-actions' },
+      h('button', { className: 'bt-button', disabled: !!busy, onClick: () => setWish('') }, t('card.rewrite'))),
+    open && (editing || wish === null) && h('div', { className: 'bt-actions' },
       editing
         ? [
           h('button', { key: 'cancel', className: 'bt-button', disabled: !!busy, onClick: () => { setEditing(false); setNotice({ text: '', error: false }) } }, t('card.cancel')),
           h('button', { key: 'save', className: 'bt-button bt-primary', disabled: !!busy, onClick: save }, t('card.save_edits'))
         ]
         : [
-          h('button', { key: 'edit', className: 'bt-button', disabled: !!busy, onClick: () => { setForm({ to: draft.to, subject: draft.subject, body: draft.body }); setEditing(true) } }, t('card.edit')),
+          h('button', { key: 'edit', className: 'bt-button', disabled: !!busy, onClick: edit }, t('card.edit')),
+          draft.can_rewrite && h('button', { key: 'rewrite', className: 'bt-button', disabled: !!busy, onClick: () => { setNotice({ text: '', error: false }); setWish('') } }, t('card.rewrite')),
+          draft.has_previous && h('button', { key: 'previous', className: 'bt-button', disabled: !!busy, onClick: previous }, t('card.previous')),
           h('button', { key: 'discard', className: 'bt-button', disabled: !!busy, onClick: discard }, t('card.discard')),
-          h('button', { key: 'send', className: 'bt-button bt-primary', disabled: !!busy || !!draft.needs_check, onClick: send }, busy === 'send' ? t('card.sending') : t('card.confirm_send'))
+          h('button', { key: 'send', className: 'bt-button bt-primary', disabled: !!busy || !!draft.needs_check || empty, onClick: send }, busy === 'send' ? t('card.sending') : t('card.confirm_send'))
         ])
   )
 }
@@ -952,6 +1037,8 @@ const PAGE_CSS = `
 .bt-drafts[hidden]{display:none}
 .bt-drafts .bt-layout{grid-template-columns:minmax(260px,360px) minmax(0,1fr)}
 .bt-filters{display:flex;flex-wrap:wrap;gap:4px;padding:8px;border-bottom:1px solid var(--ui-stroke-secondary);background:var(--ui-bg-chrome)}
+.bt-delete{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--ui-stroke-secondary);font-size:12px}
+.bt-delete span{flex:1 1 100%}
 .bt-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 .bt-log{border-bottom:1px solid var(--ui-stroke-quaternary);padding:10px 12px;font-size:12px}
 .bt-log .bt-actions{margin-top:6px}
@@ -1076,12 +1163,14 @@ function MailboxView({ rest, t, onSetup }) {
     })
   }
 
+  // Writes right away, also while the automation is off, and shows the draft being written.
   const suggest = async mail => {
     setBusy(true)
     setNotice('')
     try {
-      const result = await rest('/automation/run', { method: 'POST', body: { uid: mail.uid, folder } })
-      setNotice(result?.ok ? t('mailbox.suggest_started') : automationError(result?.error, t))
+      const result = await rest(`/mail/${encodeURIComponent(mail.uid)}/suggest?folder=${encodeURIComponent(folder)}`, { method: 'POST', body: {} })
+      if (!result?.ok) throw new Error(result?.error || '?')
+      openDraft(result.draft.id, result.draft.status)
     } catch (error) {
       setNotice(automationError(error?.message, t))
     } finally {
@@ -1669,8 +1758,8 @@ const LOG_OUTCOMES = { drafted: 'drafts.outcome_drafted', exists: 'drafts.outcom
 // "View" in the app's message sets the target; the page picks it up, open or not.
 const jump = { target: null, listener: null }
 
-function openDraft(id) {
-  jump.target = { id: id || '' }
+function openDraft(id, status) {
+  jump.target = { id: id || '', status }
   host.navigate('/brieftaube')
   jump.listener?.()
 }
@@ -1720,6 +1809,7 @@ function DraftsView({ rest, t, active, onSetup, target }) {
   const [source, setSource] = useState(null)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const [asking, setAsking] = useState(null) // ids waiting for "Delete for good"
 
   // Keeps the old list while loading and never touches the open card, so edits survive.
   const load = useCallback(async () => {
@@ -1740,14 +1830,15 @@ function DraftsView({ rest, t, active, onSetup, target }) {
   }, [active, load])
   useEffect(() => {
     if (!target) return
-    setFilter('open')
+    setFilter(target.status === 'sent' ? 'sent' : 'open')
     if (target.id) { setSelected(target.id); setSource(null) }
   }, [target])
 
   const status = useRef('')
   const onDraft = useCallback(draft => {
     setSource(current => (current?.uid === draft.source?.uid && current?.folder === draft.source?.folder ? current : draft.source || null))
-    const state = `${draft.id}/${draft.status}/${draft.updated_at}`
+    const state = `${draft.id}/${draft.status}/${draft.updated_at}/${draft.rewriting}`
+    if (draft.status !== 'discarded') setFilter(current => (current === 'discarded' ? 'open' : current)) // written again
     if (status.current !== state) { status.current = state; load() }
   }, [load])
 
@@ -1764,6 +1855,22 @@ function DraftsView({ rest, t, active, onSetup, target }) {
     }
   }
 
+  const remove = async ids => {
+    setBusy(true); setNotice('')
+    try {
+      const r = await rest('/drafts/delete', { method: 'POST', body: { ids } })
+      if (!r?.ok) throw new Error(r?.error || '?')
+      if (r.deleted.includes(selected)) { setSelected(''); setSource(null) }
+      setNotice([t(r.deleted.length === 1 ? 'drafts.deleted_one' : 'drafts.deleted_many', { count: r.deleted.length }), r.kept.length ? t('drafts.delete_kept') : ''].filter(Boolean).join(' '))
+    } catch (e) {
+      setNotice(e?.message || '?')
+    } finally {
+      setAsking(null)
+      setBusy(false)
+      load()
+    }
+  }
+
   const list = (rows || []).filter(d => DRAFT_FILTERS[filter]?.includes(d.status))
   const count = key => (rows || []).filter(d => DRAFT_FILTERS[key].includes(d.status)).length
   const log = auto?.log || []
@@ -1774,8 +1881,16 @@ function DraftsView({ rest, t, active, onSetup, target }) {
     h('div', { className: 'bt-layout' },
       h('section', { className: 'bt-list' },
         h('div', { className: 'bt-filters' },
-          ['open', 'sent', 'discarded', 'log'].map(key => h('button', { key, className: 'bt-tab', 'data-active': filter === key, onClick: () => setFilter(key) },
+          ['open', 'sent', 'discarded', 'log'].map(key => h('button', { key, className: 'bt-tab', 'data-active': filter === key, onClick: () => { setFilter(key); setAsking(null) } },
             key === 'open' && rows ? `${t('drafts.open')} (${count('open')})` : t(`drafts.${key}`)))),
+        filter !== 'log' && list.length > 0 && h('div', { className: 'bt-delete' },
+          asking
+            ? [
+              h('span', { key: 'ask', role: 'alert' }, t(asking.length === 1 ? 'drafts.delete_ask_one' : 'drafts.delete_ask_many', { count: asking.length })),
+              h('button', { key: 'no', className: 'bt-button', disabled: busy, onClick: () => setAsking(null) }, t('card.cancel')),
+              h('button', { key: 'yes', className: 'bt-button bt-primary', disabled: busy, onClick: () => remove(asking) }, t('drafts.delete'))
+            ]
+            : h('button', { className: 'bt-button', disabled: busy, onClick: () => setAsking(list.map(d => d.id)) }, t('drafts.delete_all', { count: list.length }))),
         h('div', { className: 'bt-scroll' },
           !rows && !error && h('div', { className: 'bt-empty' }, t('setup.loading')),
           filter !== 'log' && rows && list.length === 0 && h('div', { className: 'bt-empty' }, t(`drafts.empty_${filter}`)),
@@ -1786,8 +1901,14 @@ function DraftsView({ rest, t, active, onSetup, target }) {
               h('div', { className: 'bt-date' }, dateLabel(d.sent_at || d.created_at)),
               h('div', { className: 'bt-tags' },
                 d.category && h('span', { className: 'bt-count' }, t(`categories.${d.category}`)),
+                d.test && h('span', { className: 'bt-count', style: { color: 'var(--ui-accent-secondary)' } }, t('card.test')),
+                d.rewriting && h('span', { className: 'bt-count' }, t('card.rewriting_short')),
                 d.auto && h('span', { className: 'bt-count' }, t('drafts.auto')),
-                d.status === 'draft' && d.needs_check && h('span', { className: 'bt-count', style: { color: 'var(--ui-accent-secondary)' } }, t('drafts.check')))))),
+                d.status === 'draft' && d.needs_check && h('span', { className: 'bt-count', style: { color: 'var(--ui-accent-secondary)' } }, t('drafts.check')))),
+            h('button', {
+              className: 'bt-mail-delete', type: 'button', title: t('drafts.delete'), 'aria-label': t('drafts.delete_label', { to: d.to }),
+              disabled: busy || (d.status === 'sending'), onClick: () => setAsking([d.id])
+            }, h('span', { className: 'codicon codicon-trash', 'aria-hidden': true })))),
           filter === 'log' && log.length === 0 && h('div', { className: 'bt-empty' }, t('drafts.empty_log')),
           filter === 'log' && log.map(entry => h('div', { key: `${entry.folder}/${entry.uid}`, className: 'bt-log' },
             h('div', { className: 'bt-mail-top' }, h('span', null, entry.from), h('span', { className: 'bt-count' }, t(LOG_OUTCOMES[entry.outcome] || 'drafts.outcome_failed'))),

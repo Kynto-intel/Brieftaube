@@ -65,7 +65,6 @@
     "unknown": "Unknown",
     "not_set_up": "The mailbox is not set up yet. Open the Setup tab.",
     "suggest": "Suggest a reply",
-    "suggest_started": "Requested. The draft appears in the Drafts tab in about one to three minutes.",
     "suggest_exists": "There already is a draft for this mail. You find it in the Drafts tab."
   },
   "setup": {
@@ -123,12 +122,12 @@
     "suggest_add": "+ {name} ({orders} orders)",
     "suggest_needs_shop": "Set up and save Shopify first to get a suggestion.",
     "facts_saved": "Saved. The agent uses it from the next reply on.",
-    "owner_title": "Test with your own address",
-    "owner_intro": "Brieftaube normally uses an order only if it belongs to the sender's address. For mails from the addresses listed here this check is skipped, so you can test with any order number. Empty means: exception off.",
-    "owner_label": "Your own addresses (one per line)",
-    "owner_warning": "A sender address can be forged. Clear this field again when you have finished testing.",
-    "owner_saved_on": "Saved. The exception is on.",
-    "owner_saved_off": "Saved. The exception is off."
+    "owner_title": "Test mode with your admin address",
+    "owner_intro": "Write to your shop from one of these addresses and name the number of a real order. Brieftaube recognises the test, uses the order and writes the reply as if you were the customer. That reply can only go to your admin address, never to the real customer. Empty means: test mode off.",
+    "owner_label": "Your admin addresses (one per line)",
+    "owner_warning": "Enter only addresses that belong to you alone. They get the data of any order they ask about.",
+    "owner_saved_on": "Saved. Test mode is on.",
+    "owner_saved_off": "Saved. Test mode is off."
   },
   "card": {
     "title": "Mail draft",
@@ -164,14 +163,13 @@
     "lookup_none": "nothing found",
     "lookup_unavailable": "Shopify not set up",
     "none": "none",
-    "mismatch_warning": "Warning: order {numbers} belongs to a different e-mail address than the sender. No order data was used. You decide.",
+    "mismatch_warning": "Warning: order {numbers} belongs to a different e-mail address than the sender. No order data was used. You decide. Was this a test of yours? Then enter your address as admin address in the setup and have the reply written again.",
     "unverified_warning": "Warning: order {numbers} could not be matched to the sender. No order data was used. You decide.",
     "not_found": "Not found in Shopify: {numbers}",
     "klarna": "Klarna question",
     "legacy": "Older draft card: read only. Ask for a new draft to send it.",
     "stuck_sending": "Sending started but was not confirmed. Check the Sent folder before doing anything else.",
     "last_error": "Last attempt failed: {error}",
-    "owner_warning": "Test with your own address: order {numbers} belongs to another customer. The check was skipped and the reply may contain real order data.",
     "signature": "This signature is appended on sending:",
     "signature_sent": "Sent with this signature:",
     "signature_logo": "Plus the logo.",
@@ -180,7 +178,21 @@
     "signature_changed": "Not sent: the signature was changed in the meantime. Check the new version and send again.",
     "custom_rules": "Own rules",
     "needs_check": "A detail is still missing in this reply. Find “[bitte prüfen” or “[please check”, fill it in with Edit and save. You can send after that.",
-    "unsupported": "Please check, this is not in the mail, the order or your details: {list}"
+    "unsupported": "Please check, this is not in the mail, the order or your details: {list}",
+    "test": "Test",
+    "test_note": "This mail comes from your admin address. The reply is written as if you were the customer and can only go to {to}.",
+    "rewrite": "Write again",
+    "rewrite_now": "Write again now",
+    "rewriting_short": "Writing…",
+    "rewriting": "A new version is being written. This usually takes less than a minute, longer with slow models. The old text stays until then.",
+    "writing": "The reply is being written. This usually takes less than a minute, longer with slow models.",
+    "rewrite_failed": "Writing again did not work: {error}",
+    "previous": "Other version",
+    "previous_notice": "The other version is back. The same button switches again.",
+    "wish": "What should be different? (optional)",
+    "wish_example": "e.g. shorter and more casual",
+    "save_hint": "Ctrl + Enter saves.",
+    "click_to_edit": "Click to edit"
   },
   "categories": {
     "order_status": "Where is my order",
@@ -296,7 +308,15 @@
     "toast_title": "Brieftaube",
     "toast_one": "A new reply draft is waiting for you.",
     "toast_many": "{count} new reply drafts are waiting for you.",
-    "toast_view": "View"
+    "toast_view": "View",
+    "delete": "Delete for good",
+    "delete_all": "Delete all ({count})",
+    "delete_label": "Delete draft to {to}",
+    "delete_ask_one": "Delete this draft for good? This cannot be undone.",
+    "delete_ask_many": "Delete all {count} drafts for good? This cannot be undone.",
+    "deleted_one": "Draft deleted.",
+    "deleted_many": "{count} drafts deleted.",
+    "delete_kept": "What is being sent right now is still there."
   },
   "auto": {
     "title": "Automation",

@@ -101,9 +101,7 @@ def handle_mail(mail: dict, folder: str, complete, store, shopify_factory, reque
         return {"outcome": "skipped", "reason": "own_address"}
     if case["classification"]["primary"] == "not_customer" and not requested:
         return {"outcome": "skipped", "reason": "newsletter_or_system"}
-    problem = ready["setup_error"] or (case.get("lookup") or {}).get("error")
-    if problem:  # without order data the reply would be wrong, so better none yet
-        raise AutomationError("Shopify: " + str(problem))
+    prepare.require_order_data(ready)
     out = writer.write(case, complete, may_skip=not requested)
     if "skip" in out:
         return {"outcome": "skipped", "reason": out["skip"]}

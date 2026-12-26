@@ -1,5 +1,5 @@
 name: brieftaube
-version: 3.0.0
+version: 3.1.0
 requires_hermes: ">=1.1.0"
 description: "Customer mail assistant for shops, as a Hermes Agent plugin. Reads any IMAP mailbox, classifies customer mails, looks up the matching Shopify order (read only) and prepares reply drafts that are sent only after you click Confirm & send."
 license: MIT

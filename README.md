@@ -36,8 +36,9 @@ only) and hands the agent a ready case. The agent only writes the reply text. No
 - **Automation (optional).** Checks the mailbox on a schedule and prepares drafts with a model you choose. No new
   mail, no model call. It never sends.
 - **Signature with logo**, appended by the plugin, not by the agent, and shown before you send.
-- **Safe drafts.** Drafts are stored on your machine. The chat only carries a short id. A draft can be edited or
-  discarded and is sent at most once, only after your click.
+- **Safe drafts.** Drafts are stored on your machine. The chat only carries a short id. A draft can be edited,
+  written again (with a hint such as "shorter"), discarded or deleted, and is sent at most once, only after your click.
+- **Test mode.** Mails from your own admin address work with any real order, and the reply can only go back to you.
 - **Pages** for mailbox, drafts, writing rules, topics, signature and setup in the Hermes desktop app, in English and German.
 
 Built on the public Hermes plugin SDK, no extra dependencies. Needs Hermes 1.1.0 or newer.
@@ -106,12 +107,18 @@ and caches it in the plugin's data folder. There is no refresh token to manage.
 If Shopify does not return customer e-mail addresses, Brieftaube cannot verify who an order belongs to. It then
 withholds the order details (`ownership: "unverified"`) and tells the agent why.
 
-## Testing with your own address
+## Test mode: try it with your real orders
 
-Brieftaube uses an order only if it belongs to the sender's address. To test with any order number, open
-**Brieftaube → Setup → Test with your own address** and enter your address. For mails from it the check is skipped,
-unless Reply-To points to a different address; the draft card then shows a warning. A sender address can be forged,
-so clear the field when you have finished testing. It is empty (off) by default.
+Normally Brieftaube uses an order only if it belongs to the sender's address, so your own tests would only get the
+reply for a stranger. Open **Brieftaube → Setup → Test mode with your admin address** and enter the address you test
+from. Then write to your shop from it and name the number of a real order:
+
+- The order is used as if it were yours, and the reply reads like the one the real customer would get.
+- The draft is marked **Test** and can only be sent to that admin address, never to the customer.
+- If Reply-To points to a different address, the mail is not treated as a test.
+
+Enter only addresses that belong to you alone: they get the data of any order they ask about. The list is empty (off)
+by default.
 
 ## Payment methods and shop facts
 
@@ -176,8 +183,12 @@ A typical request: *"Handle the new customer mails."* The agent calls `brieftaub
 - Only the order fields needed for a reply reach the agent: no street address, no phone number.
 - Passwords, client secrets and tokens are never returned by the plugin's API or written to logs (Shopify token
   patterns are registered for redaction).
-- With the automation, the mail text and the order fields needed for the reply go to the provider you choose there.
-- Drafts and cases are stored in the plugin's data folder and deleted 14 days after they were sent or discarded.
+- With the automation, "Suggest a reply" and "Write again", the mail text and the order fields needed for the reply
+  go to the provider chosen in the setup (by default the one Hermes uses). A changed choice counts for the last two
+  after a restart of Hermes.
+- Drafts and cases are stored in the plugin's data folder and deleted 14 days after they were sent or discarded. You
+  can delete drafts earlier. Of a sent one, an entry without text and address stays until then, so its mail still
+  counts as answered.
 - Shopify is used read only.
 - No telemetry and no usage reports.
 
@@ -188,7 +199,7 @@ A typical request: *"Handle the new customer mails."* The agent calls `brieftaub
 | Your mail server (IMAP, SMTP) | Reading mails, checking for new ones, sending after your click |
 | Your Shopify shop | Only if set up: looking up orders, payment method suggestions |
 | The address you enter for the logo | Only when you load the logo from there |
-| Your model provider in Hermes | Writing replies, in the chat or with the automation |
+| Your model provider in Hermes | Writing replies, in the chat, on the page or with the automation |
 
 ### What it stores
 

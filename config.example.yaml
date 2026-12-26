@@ -13,8 +13,8 @@ plugins:
           extra_facts:
             - "Every item is made to order."
 
-        # Your own addresses for testing. Mails from them skip the check whether an order belongs to the
-        # sender. A sender can be forged, so leave this empty in normal use (default: empty = off).
+        # Admin addresses for tests. Mails from them may use any order, and the reply can only go back to them.
+        # Enter only addresses that belong to you alone (default: empty = off).
         # owner_addresses: ["you@example.com"]
 
         # General writing rules (tab "Writing rules"); the plugin's safety instructions still come first.

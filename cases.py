@@ -22,9 +22,10 @@ INSTRUCTIONS = [
     "already gave it. Ask the customer to reply from the e-mail address used for the order, or to "
     "tell which e-mail address was used for it. Tell the user (the shop owner) that the order could "
     "not be matched to the sender and that they must decide.",
-    "If lookup.ownership is 'owner', the sender is one of the shop owner's own test addresses and the "
-    "ownership check was skipped: answer normally with the order data, and tell the user that the order "
-    "belongs to another customer and this is a test.",
+    "If 'test' is true, the mail comes from the shop owner's own admin address and is a test: treat the order "
+    "as the sender's own (also if lookup.ownership is 'owner') and write the draft exactly as for the real "
+    "customer. Never mention in the draft that it is a test or that the order belongs to someone else. Tell the "
+    "user in the chat that this is a test and that the draft can only be sent to that admin address.",
     "If sub_intents contains 'payment.klarna' and Klarna is listed in "
     "shop_facts.payment_methods_not_offered, say that Klarna is currently not offered and list "
     "shop_facts.payment_methods.",
@@ -74,6 +75,13 @@ def owner_exception(mail: dict, settings: dict) -> tuple[bool, str | None]:
     return True, None
 
 
+def test_mark(mail: dict, settings: dict) -> dict:
+    """For the draft of a test mail: the mark and the only address it may go to. Empty for a customer mail."""
+    if not owner_exception(mail, settings or {})[0]:
+        return {}
+    return {"test": True, "test_to": orders.sender_address(mail.get("from_addr") or "")}
+
+
 def build_case(mail: dict, settings: dict, shopify, signature: bool = False) -> dict:
     """Case package for one parsed mail (see mailcore.parse_message). ``shopify`` may be None.
     ``signature``: a signature is set up and will be appended on sending."""
@@ -104,6 +112,7 @@ def build_case(mail: dict, settings: dict, shopify, signature: bool = False) -> 
     if lookup.get("method") == "unavailable":
         notes.append("Shopify is not set up: no order data available.")
     return {
+        **test_mark(mail, settings),
         "mail": {
             "uid": mail.get("uid"),
             "folder": mail.get("folder") or "INBOX",
@@ -157,6 +166,8 @@ def case_summary(case: dict) -> dict:
         late = [{"name": o.get("name"), "stage": o.get("stage"), "days": o.get("days_in_stage")}
                 for o in replies.focus_orders(case.get("orders"), lookup.get("method") or "") if o.get("late")]
     return {
+        "test": bool(case.get("test")),
+        "test_to": case.get("test_to") or "",
         "late_orders": late,
         "custom_rules": list((case.get("reply_rules") or {}).get("custom") or {}),
         "category": (case.get("classification") or {}).get("primary"),

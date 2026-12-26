@@ -3,6 +3,7 @@
 A draft moves draft -> sending -> sent, or draft -> discarded. Only a draft in status "draft" can
 be sent, and the switch to "sending" happens under a lock (thread lock plus an exclusive lock file
 for other processes), so a draft is never sent twice. ``create_unique`` keeps one draft per mail.
+A test draft (``case_summary.test``) can only go to the admin address the test mail came from.
 """
 
 from __future__ import annotations
@@ -19,6 +20,8 @@ from pathlib import Path
 STATUSES = ("draft", "sending", "sent", "discarded")
 RETENTION_DAYS = 14
 MAX_BODY = 50_000
+# A new version that takes longer than this was cut off, for example by a restart of Hermes.
+REWRITE_STALE = 10 * 60
 _ID_RE = re.compile(r"^[0-9a-f]{32}$")
 _LOCK = threading.RLock()
 
@@ -68,6 +71,35 @@ def file_lock(path: Path, stale: float = 120, wait: float = 10):
 
 def new_id() -> str:
     return uuid.uuid4().hex
+
+
+def is_rewriting(draft: dict) -> bool:
+    state = draft.get("rewrite") or {}
+    return state.get("state") == "running" and _now() - (state.get("started_ts") or 0) < REWRITE_STALE
+
+
+def rewrite_error(draft: dict) -> str:
+    state = draft.get("rewrite") or {}
+    if not state or is_rewriting(draft):
+        return ""
+    return state.get("error") or "It was interrupted."
+
+
+def test_recipient(draft: dict) -> str:
+    """The only address a test draft may go to; empty for a normal draft."""
+    summary = draft.get("case_summary") or {}
+    return str(summary.get("test_to") or "") if summary.get("test") else ""
+
+
+def _check_recipient(draft: dict, to: str) -> None:
+    summary = draft.get("case_summary") or {}
+    if summary.get("test") and (not test_recipient(draft) or to.strip().casefold() != test_recipient(draft).casefold()):
+        raise DraftError(f"This is a test draft. It can only go to your admin address {test_recipient(draft)}.")
+
+
+def _check_idle(draft: dict) -> None:
+    if is_rewriting(draft):
+        raise DraftError("A new version is being written. Wait until it is done.")
 
 
 def valid_id(value) -> bool:
@@ -199,7 +231,7 @@ class Store:
         with _LOCK, self._file_lock("create"):
             known = self._same_mail(to=to, subject=subject, source=fields.get("source"),
                                     in_reply_to=str(fields.get("in_reply_to") or ""))
-            sending = [d for d in known if d["status"] == "sending"]
+            sending = [d for d in known if d["status"] == "sending" or is_rewriting(d)]
             if sending:
                 raise DraftExists(sending[0])
             if known and not replace_existing:
@@ -213,11 +245,11 @@ class Store:
 
     def list(self) -> list[dict]:
         """All drafts, newest first."""
-        return sorted(self._all_drafts(), key=lambda d: d.get("created_ts") or 0, reverse=True)
+        return sorted((d for d in self._all_drafts() if not d.get("deleted")), key=lambda d: d.get("created_ts") or 0, reverse=True)
 
     def get(self, draft_id: str) -> dict:
         draft = self._read(self._path(self.drafts_dir, draft_id))
-        if draft is None:
+        if draft is None or draft.get("deleted"):
             raise DraftError("Draft not found.")
         return draft
 
@@ -233,7 +265,9 @@ class Store:
             draft = self.get(draft_id)
             if draft["status"] != "draft":
                 raise DraftError(f"Draft cannot be edited (status: {draft['status']}).")
+            _check_idle(draft)
             if to is not None:
+                _check_recipient(draft, str(to))
                 draft["to"] = str(to).strip()
             if subject is not None:
                 draft["subject"] = str(subject).strip()
@@ -249,7 +283,83 @@ class Store:
             draft = self.get(draft_id)
             if draft["status"] != "draft":
                 raise DraftError(f"Draft cannot be discarded (status: {draft['status']}).")
+            _check_idle(draft)
             draft["status"] = "discarded"
+            return self._save(draft)
+
+    def delete(self, draft_ids) -> dict:
+        """Delete drafts for good. Of a sent one only an empty entry stays until the normal cleanup, so its
+        mail still counts as answered. A draft that is being sent stays. Returns {"deleted", "kept"}."""
+        deleted, kept = [], []
+        for draft_id in draft_ids:
+            path = self._path(self.drafts_dir, draft_id)
+            with _LOCK, self._file_lock(draft_id):
+                draft = self._read(path)
+                if draft is None or draft.get("deleted"):
+                    continue
+                if draft["status"] == "sending" and _now() - (draft.get("updated_ts") or 0) < REWRITE_STALE:
+                    kept.append(draft_id)
+                    continue
+                if draft["status"] in ("sent", "sending"):  # an unconfirmed one may have gone out
+                    self._save({k: draft.get(k) for k in ("id", "in_reply_to", "source", "created_ts")}
+                               | {"status": "sent", "deleted": True})
+                else:
+                    path.unlink(missing_ok=True)
+                deleted.append(draft_id)
+        return {"deleted": deleted, "kept": kept}
+
+    # ------------------------------------------------------------ a new version
+    def begin_rewrite(self, draft_id: str) -> dict:
+        """Mark a draft as being written again. A discarded one is open again from here on."""
+        with _LOCK, self._file_lock("create"), self._file_lock(draft_id):
+            draft = self.get(draft_id)
+            if draft["status"] not in ("draft", "discarded"):
+                raise DraftError(f"Draft cannot be written again (status: {draft['status']}).")
+            _check_idle(draft)
+            if not (draft.get("source") or {}).get("uid"):
+                raise DraftError("This draft does not answer a mail, so there is nothing to write it from.")
+            others = [d for d in self._same_mail(to=draft["to"], subject=draft["subject"], source=draft["source"],
+                                                 in_reply_to=draft.get("in_reply_to") or "") if d["id"] != draft_id]
+            if draft["status"] == "discarded" and others:
+                raise DraftExists(others[0])
+            draft["status"] = "draft"
+            draft["error"] = ""
+            draft["rewrite"] = {"state": "running", "token": new_id(), "started_ts": _now()}
+            return self._save(draft)
+
+    def _own_rewrite(self, draft_id: str, token: str) -> dict | None:
+        """The draft, if this run still owns it (not deleted, not started again in the meantime)."""
+        draft = self._read(self._path(self.drafts_dir, draft_id))
+        if not draft or draft.get("status") != "draft" or (draft.get("rewrite") or {}).get("token") != token:
+            return None
+        return draft
+
+    def finish_rewrite(self, draft_id: str, token: str, *, body: str, case_id: str, case_summary: dict) -> dict | None:
+        with _LOCK, self._file_lock(draft_id):
+            draft = self._own_rewrite(draft_id, token)
+            if draft is None:
+                return None
+            if draft["body"].strip():
+                draft["previous_body"] = draft["body"]
+            draft.update(body=body, case_id=case_id, case_summary=case_summary, rewrite=None)
+            draft["to"] = test_recipient(draft) or draft["to"]
+            return self._save(draft)
+
+    def fail_rewrite(self, draft_id: str, token: str, error: str) -> None:
+        with _LOCK, self._file_lock(draft_id):
+            draft = self._own_rewrite(draft_id, token)
+            if draft is not None:
+                draft["rewrite"] = {"state": "failed", "error": str(error)[:300]}
+                self._save(draft)
+
+    def swap_previous(self, draft_id: str) -> dict:
+        """Back to the text before the last new version; calling it again returns to the new one."""
+        with _LOCK, self._file_lock(draft_id):
+            draft = self.get(draft_id)
+            if draft["status"] != "draft" or not draft.get("previous_body"):
+                raise DraftError("There is no earlier version.")
+            _check_idle(draft)
+            draft["body"], draft["previous_body"] = draft["previous_body"], draft["body"]
             return self._save(draft)
 
     def begin_send(self, draft_id: str) -> dict:
@@ -258,6 +368,10 @@ class Store:
             draft = self.get(draft_id)
             if draft["status"] != "draft":
                 raise DraftError(f"Draft cannot be sent (status: {draft['status']}).")
+            _check_idle(draft)
+            _check_recipient(draft, draft["to"])
+            if not draft["body"].strip():
+                raise DraftError("The draft has no text yet.")
             draft["status"] = "sending"
             draft["error"] = ""
             return self._save(draft)
