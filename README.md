@@ -210,17 +210,6 @@ A typical request: *"Handle the new customer mails."* The agent calls `brieftaub
 - Drafts, cases, logo, the automation's history and the short-lived Shopify token: in the plugin's data folder.
 - Only with the automation: a scheduled Hermes job and `brieftaube_check.py` in the profile's `scripts` folder.
 
-## Development
-
-The tests use synthetic data and no network. They need the Hermes SDK, so run them with the Python of your Hermes
-installation and its folder on `PYTHONPATH`:
-
-```bash
-PYTHONPATH=/path/to/hermes-agent /path/to/hermes-python -m pytest tests
-hermes plugins validate . --require-sdk
-python scripts/sync_locales.py  # after editing locales/*.json (the desktop loads only desktop/plugin.js)
-```
-
 ## Built with AI
 
 Yes, all of it: the code, the tests and this documentation were written by AI coding agents such as Claude Code. A human
@@ -240,8 +229,9 @@ Brieftaube handles your mailbox and customer data, so look at the code before yo
 
 ## Contributing
 
-Issues and pull requests are welcome. Please never post real customer mails, order data, passwords or tokens, not
-even in screenshots or logs. For a change in behaviour, add a test.
+Issues and pull requests are welcome, also with the help of AI. [CONTRIBUTING.md](CONTRIBUTING.md) says how to hand in a
+change and how to run the tests, [AGENTS.md](AGENTS.md) is the page for your coding agent. Please never post real
+customer mails, order data, passwords or tokens, not even in screenshots or logs.
 
 ## Roadmap
 
