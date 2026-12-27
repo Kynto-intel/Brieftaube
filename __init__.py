@@ -4,9 +4,9 @@ Declares the agent tools, the command of the scheduled job and the model slot fo
 desktop backend lives in dashboard/plugin_api.py, the desktop UI in desktop/plugin.js.
 """
 
-from hermes_sdk import CliContext, CliResult, Plugin, SetupContext, ToolCall
+from hermes_sdk import CliArgument, CliContext, CliResult, Plugin, SetupContext, ToolCall
 
-from . import automation, params, runtime, tools, writer
+from . import automation, model, params, runtime, tools, writer
 
 plugin = Plugin()
 
@@ -94,15 +94,22 @@ def brieftaube_mail_status(ctx: ToolCall) -> str:
 @plugin.cli_command("brieftaube check", "Look for new customer mails and store reply drafts (sends nothing)")
 def brieftaube_check(ctx: CliContext, args) -> CliResult | None:
     """Silent when all is well: whatever is printed ends up in the output of the scheduled job."""
-    with runtime.using(ctx.services) as services:
-        problem = automation.cli_run(services.llm.complete)
+    with runtime.using(ctx.services):
+        problem = automation.cli_run(model.complete)
     return CliResult("Brieftaube: " + problem, 1) if problem else None
+
+
+@plugin.cli_command(model.COMMAND, "Used by the Brieftaube page: one model call",
+                    arguments=(CliArgument("call", "id of the prepared call"),))
+def brieftaube_complete(ctx: CliContext, args) -> CliResult:
+    with runtime.using(ctx.services) as services:
+        return CliResult(model.answer(str(args["call"]), services.llm.complete))
 
 
 @plugin.setup
 def setup(ctx: SetupContext) -> None:
     """The model slot for the replies depends on the profile: it takes the model chosen on the Brieftaube
-    page, empty means the model Hermes uses. The scheduled job is a new process and always reads it fresh."""
+    page, empty means the model Hermes uses. Hermes reads this once per process, see model.py."""
     with runtime.using(ctx.services):
         defaults = writer.slot_defaults(runtime.setting("writer"))
     plugin.auxiliary_task(writer.TASK_KEY, display_name="Brieftaube", defaults=defaults,

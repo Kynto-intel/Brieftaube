@@ -51,7 +51,7 @@ plugins:
         automation:
           enabled: false
           minutes: 15  # 5, 10, 15, 30 or 60
-        # Model for automatic replies (empty: the model Hermes uses).
+        # Model for the drafts of the page and the automation (empty: the model Hermes uses). Enter both or neither.
         writer:
           provider: ""
           model: ""

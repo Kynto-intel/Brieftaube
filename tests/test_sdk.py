@@ -8,7 +8,7 @@ from hermes_sdk.testing import FakeServices, TestHost
 from hermes_sdk.tools import ArgumentError
 
 import brieftaube
-from brieftaube import automation, mailcore, runtime, tools, writer
+from brieftaube import automation, mailcore, model, runtime, tools, writer
 
 
 @pytest.fixture
@@ -71,8 +71,23 @@ def test_check_command_is_silent_unless_something_failed(host, monkeypatch):
     from types import SimpleNamespace
 
     ctx = SimpleNamespace(services=host.services.to_services())
-    monkeypatch.setattr(automation, "check", lambda complete: {"error": ""})
+    used = []
+    monkeypatch.setattr(automation, "check", lambda complete: used.append(complete) or {"error": ""})
     assert command.callback(ctx, {}) is None
+    assert used == [model.complete]  # one process per mail, or the second failed one goes to the main model
     monkeypatch.setattr(automation, "check", lambda complete: {"error": "login failed"})
     result = command.callback(ctx, {})
     assert (result.text, result.status) == ("Brieftaube: login failed", 1)
+
+
+def test_page_command_makes_one_model_call(host):
+    from types import SimpleNamespace
+
+    (command,) = [e for e in brieftaube.plugin.extensions if e.name == model.COMMAND]
+    services = SimpleNamespace(llm=SimpleNamespace(complete=lambda messages, **options: messages[0] + options["task"]))
+    printed = {}
+
+    def run(call_id):
+        printed["result"] = command.callback(SimpleNamespace(services=services), {"call": call_id})
+        return printed["result"].text
+    assert model.complete(["Hi "], run=run, task="there") == "Hi there" and printed["result"].status == 0

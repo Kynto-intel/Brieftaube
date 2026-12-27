@@ -8,18 +8,11 @@ const DEV_DASHBOARD_URL = 'https://dev.shopify.com/dashboard'
 const LOCALES = /* LOCALES:BEGIN */{
   "de": {
     "auto": {
-      "default_model": "Wie in Hermes eingestellt",
       "enabled": "Neue Mails automatisch vorbereiten",
       "intro": "Brieftaube schaut selbst ins Postfach und schreibt für neue Kundenmails einen Entwurf. Gesendet wird nie automatisch, das machst immer du.",
       "minutes": "Nachsehen alle",
       "minutes_option": "{count} Minuten",
-      "model": "Modell",
-      "model_intro": "Das Modell bekommt nur die Mail, die gefundene Bestellung und deine passenden Regeln. Deshalb reicht auch ein kleineres. Die Mail geht dabei an den Anbieter, den du hier wählst.",
-      "model_title": "Modell für die Antworten",
-      "models_failed": "Die Modellliste konnte nicht geladen werden: {error}",
-      "models_loading": "Modelle werden geladen…",
       "old_job": "Wenn du noch einen älteren Hermes-Auftrag für Mailentwürfe hast, schalte ihn aus. Sonst arbeiten beide.",
-      "provider": "Anbieter",
       "saved_off": "Gespeichert. Die Automatik ist aus.",
       "saved_on": "Gespeichert. Die Automatik ist an.",
       "start_hint": "Es zählen nur Mails, die nach dem Einschalten ankommen. Ältere Mails bleiben unberührt.",
@@ -194,6 +187,30 @@ const LOCALES = /* LOCALES:BEGIN */{
       "unread": "{count} ungelesen",
       "unread_only": "Ungelesen"
     },
+    "model": {
+      "default_model": "Wie in Hermes eingestellt",
+      "failed": "Die Modellliste konnte nicht geladen werden: {error}",
+      "hermes_first": "Die Wahl gilt sofort. Nur wenn du in den Hermes-Einstellungen selbst ein Modell für „Brieftaube“ gewählt hast, geht das vor.",
+      "intro": "Dieses Modell schreibt die Entwürfe in Brieftaube, auf der Seite und in der Automatik. Es bekommt nur die Mail, die gefundene Bestellung und deine passenden Regeln. Im Chat schreibt weiter das Modell des Chats.",
+      "loading": "Modelle werden geladen…",
+      "local": "Läuft auf diesem Rechner. Die Mail verlässt ihn zum Schreiben nicht.",
+      "main": "Es schreibt das Hauptmodell von Hermes. Antwortet es nicht, darf Hermes sein Ersatzmodell nehmen. Die Mail geht dann auch an dessen Anbieter.",
+      "missing": "Diesen Anbieter findet Hermes gerade nicht. Prüfe ihn in den Hermes-Einstellungen oder wähle einen anderen.",
+      "model": "Modell",
+      "no_fallback": "Antwortet das Modell nicht, bekommst du eine Meldung. An ein anderes Modell geht die Mail nicht.",
+      "provider": "Anbieter",
+      "remote": "Die Mail verlässt diesen Rechner und geht zum Schreiben an {provider}.",
+      "sample_language": "de",
+      "save_first": "Zum Testen erst speichern.",
+      "saved": "Gespeichert. Gilt ab der nächsten Antwort.",
+      "test": "Modell testen",
+      "test_failed": "Nach {seconds} Sekunden ohne Antwort: {error}",
+      "test_hint": "Der Test schickt eine erfundene Kundenmail mit deinen Shop-Angaben und Regeln. Es entsteht kein Entwurf.",
+      "test_mail": "Erfundene Mail",
+      "test_reply": "Antwort nach {seconds} Sekunden",
+      "testing": "Modell schreibt…",
+      "title": "KI-Modell"
+    },
     "nav": {
       "label": "Brieftaube"
     },
@@ -347,18 +364,11 @@ const LOCALES = /* LOCALES:BEGIN */{
   },
   "en": {
     "auto": {
-      "default_model": "As set in Hermes",
       "enabled": "Prepare new mails automatically",
       "intro": "Brieftaube checks the mailbox itself and writes a draft for new customer mails. Nothing is ever sent automatically, that is always up to you.",
       "minutes": "Check every",
       "minutes_option": "{count} minutes",
-      "model": "Model",
-      "model_intro": "The model only gets the mail, the order that was found and your matching rules, so a smaller one is enough. The mail is sent to the provider you choose here.",
-      "model_title": "Model for the replies",
-      "models_failed": "The model list could not be loaded: {error}",
-      "models_loading": "Loading models…",
       "old_job": "If you still have an older Hermes job for mail drafts, switch it off. Otherwise both will work.",
-      "provider": "Provider",
       "saved_off": "Saved. The automation is off.",
       "saved_on": "Saved. The automation is on.",
       "start_hint": "Only mails that arrive after switching on count. Older mails stay untouched.",
@@ -532,6 +542,30 @@ const LOCALES = /* LOCALES:BEGIN */{
       "unknown": "Unknown",
       "unread": "{count} unread",
       "unread_only": "Unread"
+    },
+    "model": {
+      "default_model": "As set in Hermes",
+      "failed": "The model list could not be loaded: {error}",
+      "hermes_first": "The choice counts right away. Only a model you picked for \"Brieftaube\" in the Hermes settings themselves goes first.",
+      "intro": "This model writes the drafts in Brieftaube, on the page and in the automation. It only gets the mail, the order that was found and your matching rules. In the chat, the model of the chat keeps writing.",
+      "loading": "Loading models…",
+      "local": "Runs on this computer. The mail does not leave it for writing.",
+      "main": "The main model of Hermes writes. If it does not answer, Hermes may use its fallback model. The mail then goes to that provider too.",
+      "missing": "Hermes cannot find this provider right now. Check it in the Hermes settings or choose another one.",
+      "model": "Model",
+      "no_fallback": "If the model does not answer, you get a message. The mail does not go to another model.",
+      "provider": "Provider",
+      "remote": "The mail leaves this computer and is sent to {provider} for writing.",
+      "sample_language": "en",
+      "save_first": "Save first to test.",
+      "saved": "Saved. Counts from the next reply on.",
+      "test": "Test the model",
+      "test_failed": "No reply after {seconds} seconds: {error}",
+      "test_hint": "The test sends an invented customer mail with your shop details and rules. It creates no draft.",
+      "test_mail": "Invented mail",
+      "test_reply": "Reply after {seconds} seconds",
+      "testing": "The model is writing…",
+      "title": "AI model"
     },
     "nav": {
       "label": "Brieftaube"
@@ -1284,10 +1318,90 @@ function Result({ result }) {
   return h('div', { className: 'bt-result', 'data-ok': !!result.ok, role: result.ok ? 'status' : 'alert' }, result.lines.map((line, i) => h('div', { key: i }, line)))
 }
 
-// Which mails are prepared, how often, and by which model.
+// Which model writes, where the mail goes for that, and a try-out with an invented mail.
+function ModelSection({ rest, t }) {
+  const stored = useResource(rest, '/model', 0)
+  const list = useResource(rest, '/model/options', 0)
+  const [form, setForm] = useState(null)
+  const [current, setCurrent] = useState(null)
+  const [test, setTest] = useState(null)
+  const { save, button, result, clear } = useSave(rest, t)
+  const running = test?.state === 'running'
+  useEffect(() => {  // once for a test that was started before, then again and again while one runs
+    let active = true
+    const ask = () => rest('/model/test').then(r => { if (active && r?.ok) setTest(r) }).catch(() => {})
+    if (!running) ask()
+    const timer = running && setInterval(ask, 1500)
+    return () => { active = false; clearInterval(timer) }
+  }, [rest, running])
+  const title = h('h2', null, t('model.title'))
+  if (!stored.data || stored.error) {
+    return h('section', { className: 'bt-span' }, title,
+      h('div', { className: 'bt-empty', role: stored.error ? 'alert' : 'status' }, stored.error || t('setup.loading')))
+  }
+  const saved = current || { provider: stored.data.provider, model: stored.data.model }
+  const value = form || saved
+  const same = other => other.provider === value.provider && other.model === value.model
+  const set = change => { setForm({ ...value, ...change }); clear() }
+  const providers = list.data?.providers || []
+  const found = providers.find(p => p.slug === value.provider)
+  // The stored choice stays selectable even if the list does not contain it (or could not be loaded).
+  const shown = !value.provider || found ? providers : [{ slug: value.provider, name: value.provider, models: [] }, ...providers]
+  const known = found?.models || []
+  const models = !value.model || known.includes(value.model) ? known : [value.model, ...known]
+  const main = list.data?.main?.model
+  const place = !value.provider ? t('model.main')
+    : found?.local.includes(value.model) ? t('model.local')
+      : t('model.remote', { provider: found?.name || value.provider })
+  const startTest = async () => {
+    setTest({ ...saved, state: 'running' })
+    try {
+      const r = await rest('/model/test', { method: 'POST', body: { language: t('model.sample_language') } })
+      if (r?.ok) setTest(r)
+      else throw new Error(r?.error || '?')
+    } catch (error) {
+      setTest({ ...saved, state: 'not_started', error: error?.message || '?' })
+    }
+  }
+  return h('section', { className: 'bt-span' }, title,
+    h('p', null, t('model.intro')),
+    h('div', { className: 'bt-grid' },
+      h(Field, { label: t('model.provider') },
+        h('select', {
+          className: 'bt-input', 'data-model': 'provider', value: value.provider,
+          onChange: e => set({ provider: e.target.value, model: providers.find(p => p.slug === e.target.value)?.models[0] || '' })
+        },
+        h('option', { value: '' }, main ? `${t('model.default_model')} (${main})` : t('model.default_model')),
+        shown.map(p => h('option', { key: p.slug, value: p.slug }, p.name)))),
+      value.provider && h(Field, { label: t('model.model') },
+        h('select', { className: 'bt-input', 'data-model': 'model', value: value.model, onChange: e => set({ model: e.target.value }) },
+          models.map(m => h('option', { key: m, value: m }, m))))),
+    list.loading && h('p', { className: 'bt-muted' }, t('model.loading')),
+    list.error && h('p', { className: 'bt-muted', role: 'alert' }, t('model.failed', { error: list.error })),
+    value.provider && list.data && !list.error && !found && h('div', { className: 'bt-card-warning', role: 'alert' }, t('model.missing')),
+    (!value.provider || found) && h('p', { 'data-model': 'place' }, place, value.provider && ' ', value.provider && t('model.no_fallback')),
+    h('p', { className: 'bt-muted' }, t('model.hermes_first')),
+    h('div', { className: 'bt-actions' },
+      button(async () => {
+        const r = await save('/model/save', value, t('model.saved'))
+        if (r) { setCurrent({ provider: r.provider, model: r.model }); setForm(null) }
+      }),
+      h('button', { className: 'bt-button', disabled: running || !same(saved), onClick: startTest }, t(running ? 'model.testing' : 'model.test'))),
+    h('p', { className: 'bt-muted' }, t(same(saved) ? 'model.test_hint' : 'model.save_first')),
+    h(Result, { result }),
+    test?.error && same(test) && h('div', { className: 'bt-result', 'data-ok': false, role: 'alert' },
+      test.state === 'failed' ? t('model.test_failed', { seconds: test.seconds, error: test.error }) : test.error),
+    test?.state === 'done' && same(test) && h('div', { className: 'bt-result', role: 'status' },
+      h('div', { className: 'bt-section-title', style: { paddingLeft: 0 } }, t('model.test_mail')),
+      h('div', { className: 'bt-card-body bt-muted' }, test.mail),
+      h('div', { className: 'bt-section-title', style: { marginTop: 10, paddingLeft: 0 } }, t('model.test_reply', { seconds: test.seconds })),
+      h('div', { className: 'bt-card-body', 'data-model': 'reply' }, test.reply),
+      test.unsupported?.length > 0 && h('div', { className: 'bt-card-warning', role: 'alert' }, t('card.unsupported', { list: test.unsupported.join(', ') }))))
+}
+
+// Which mails are prepared and how often.
 function AutomationSection({ rest, t }) {
   const stored = useResource(rest, '/automation', 0)
-  const list = useResource(rest, '/automation/models', 0)
   const [form, setForm] = useState(null)
   const { save, button, result, clear } = useSave(rest, t)
   const title = h('h2', null, t('auto.title'))
@@ -1295,14 +1409,8 @@ function AutomationSection({ rest, t }) {
     return h('section', { className: 'bt-span' }, title,
       h('div', { className: 'bt-empty', role: stored.error ? 'alert' : 'status' }, stored.error || t('setup.loading')))
   }
-  const value = form || { enabled: stored.data.enabled, minutes: stored.data.minutes, provider: stored.data.provider, model: stored.data.model }
+  const value = form || { enabled: stored.data.enabled, minutes: stored.data.minutes }
   const set = change => { setForm({ ...value, ...change }); clear() }
-  const providers = list.data?.providers || []
-  // The stored choice stays selectable even if the list does not contain it (or could not be loaded).
-  const shown = !value.provider || providers.some(p => p.slug === value.provider) ? providers : [{ slug: value.provider, name: value.provider, models: [] }, ...providers]
-  const known = shown.find(p => p.slug === value.provider)?.models || []
-  const models = !value.model || known.includes(value.model) ? known : [value.model, ...known]
-  const main = list.data?.main?.model
   return h('section', { className: 'bt-span' }, title,
     h('p', null, t('auto.intro')),
     h('label', { className: 'bt-check' },
@@ -1312,25 +1420,10 @@ function AutomationSection({ rest, t }) {
       h(Field, { label: t('auto.minutes') },
         h('select', { className: 'bt-input', 'data-auto': 'minutes', value: value.minutes, onChange: e => set({ minutes: Number(e.target.value) }) },
           stored.data.choices.map(n => h('option', { key: n, value: n }, t('auto.minutes_option', { count: n })))))),
-    h('div', { className: 'bt-section-title', style: { marginTop: 14, paddingLeft: 0 } }, t('auto.model_title')),
-    h('p', null, t('auto.model_intro')),
-    h('div', { className: 'bt-grid' },
-      h(Field, { label: t('auto.provider') },
-        h('select', {
-          className: 'bt-input', 'data-auto': 'provider', value: value.provider,
-          onChange: e => set({ provider: e.target.value, model: providers.find(p => p.slug === e.target.value)?.models[0] || '' })
-        },
-        h('option', { value: '' }, main ? `${t('auto.default_model')} (${main})` : t('auto.default_model')),
-        shown.map(p => h('option', { key: p.slug, value: p.slug }, p.name)))),
-      value.provider && h(Field, { label: t('auto.model') },
-        h('select', { className: 'bt-input', 'data-auto': 'model', value: value.model, onChange: e => set({ model: e.target.value }) },
-          models.map(m => h('option', { key: m, value: m }, m))))),
-    list.loading && h('p', { className: 'bt-muted' }, t('auto.models_loading')),
-    list.error && h('p', { className: 'bt-muted', role: 'alert' }, t('auto.models_failed', { error: list.error })),
     h('p', { className: 'bt-muted' }, t('auto.old_job')),
     h('div', { className: 'bt-actions' }, button(async () => {
       const r = await save('/automation/save', value, t(value.enabled ? 'auto.saved_on' : 'auto.saved_off'))
-      if (r) setForm({ enabled: r.enabled, minutes: r.minutes, provider: r.provider, model: r.model })
+      if (r) setForm({ enabled: r.enabled, minutes: r.minutes })
     })),
     h(Result, { result }))
 }
@@ -1491,6 +1584,7 @@ function SetupView({ rest, os, t }) {
         h('button', { className: 'bt-button', disabled: !!busy, onClick: testShop }, busy === 'shop-test' ? t('setup.testing') : t('setup.shop_test')),
         h('button', { className: 'bt-button bt-primary', disabled: !!busy, onClick: saveShop }, busy === 'shop-save' ? t('setup.saving') : t('setup.save'))),
       h(Result, { result: shopResult })),
+    h(ModelSection, { rest, t }),
     h(AutomationSection, { rest, t }),
     h('section', { className: 'bt-span' },
       h('h2', null, t('setup.facts_title')),

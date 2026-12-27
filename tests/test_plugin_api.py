@@ -393,14 +393,33 @@ def test_automation_endpoints(client, monkeypatch):
     off = client.get("/automation").json()
     assert off["ok"] and not off["enabled"] and not off["job_active"]
     assert client.post("/automation/run", json={}).json()["ok"] is False
-    on = client.post("/automation/save", json={"enabled": True, "minutes": 10, "provider": "p", "model": "m/x:free"}).json()
-    assert on["ok"] and on["job_active"] and on["minutes"] == 10 and on["model"] == "m/x:free"
+    on = client.post("/automation/save", json={"enabled": True, "minutes": 10}).json()
+    assert on["ok"] and on["job_active"] and on["minutes"] == 10 and "writer" not in client.settings
     asked = client.post("/automation/run", json={"uid": "7"}).json()
     assert asked["ok"] and asked["requested"] == ["7"] and jobs["j1"].ran
     assert client.post("/automation/save", json={"enabled": True, "minutes": 7}).json()["ok"] is False
-    assert client.post("/automation/save", json={"enabled": True, "minutes": 10, "model": "m"}).json()["ok"] is False
     gone = client.post("/automation/save", json={"enabled": False, "minutes": 10}).json()
     assert gone["ok"] and not gone["enabled"] and not jobs and gone["requested"] == []
+
+
+def test_model_endpoints(client, monkeypatch):
+    assert client.get("/model").json() == {"ok": True, "provider": "", "model": ""}
+    assert client.post("/model/save", json={"provider": "p"}).json()["ok"] is False
+    assert client.post("/model/save", json={"provider": "p", "model": "m"}).json() == {"ok": True, "provider": "p", "model": "m"}
+    assert client.get("/model").json()["model"] == "m" and client.settings["writer"] == {"provider": "p", "model": "m"}
+    monkeypatch.setattr(api.model, "options", lambda: {"providers": [], "main": {}})
+    assert client.get("/model/options").json() == {"ok": True, "providers": [], "main": {}}
+    monkeypatch.setattr(api.model, "complete", lambda messages, **options: "<reply>Hallo Kim</reply>")
+    api.model._tests.clear()
+    assert client.get("/model/test").json() == {"ok": True, "state": "none"}
+    assert client.post("/model/test", json={"language": "de"}).json()["ok"]
+    for _ in range(200):
+        test = client.get("/model/test").json()
+        if test["state"] != "running":
+            break
+        time.sleep(0.02)
+    assert test["state"] == "done" and test["reply"] == "Hallo Kim" and test["provider"] == "p"
+    assert client.get("/drafts").json()["drafts"] == []
 
 
 # ------------------------------------------------------------------ version 3.1
@@ -423,7 +442,7 @@ def test_suggest_rewrite_and_delete_over_the_page(client, monkeypatch):
     def complete(messages, **kwargs):
         asked.append(messages)
         return f"<reply>{next(answers)}</reply>"
-    monkeypatch.setattr(runtime, "services", lambda: SimpleNamespace(llm=SimpleNamespace(complete=complete)))
+    monkeypatch.setattr(api.model, "complete", complete)
     client.settings["owner_addresses"] = ["chef@example.org"]
     first = client.post("/mail/7/suggest", json={}).json()
     draft = _wait(client, first["draft"]["id"])

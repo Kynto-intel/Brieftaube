@@ -30,6 +30,7 @@ If a task seems to need one of these, stop and ask the person you work for.
 | `orders.py`, `shopify_client.py` | Finding the order, read-only Shopify client |
 | `cases.py`, `prepare.py` | Everything the model gets for one mail |
 | `writer.py`, `rewrite.py` | The model call that writes a reply |
+| `model.py` | Choice of the model, its try-out and the separate process for each call |
 | `drafts.py` | Draft storage, status changes and locks |
 | `replies.py`, `logo.py` | Writing rules, signature, logo |
 | `automation.py` | The scheduled check |
@@ -41,8 +42,8 @@ If a task seems to need one of these, stop and ask the person you work for.
 ## Rules for changes
 
 - **Test first.** For a bug, write a test that fails, then fix it. Never weaken or delete a test to get it to pass.
-- **Hermes only through `hermes_sdk`.** The one known exception is the cron tool in `dashboard/plugin_api.py`. Do not
-  add another, and never change Hermes itself.
+- **Hermes only through `hermes_sdk`.** The one known exception is the cron tool in `dashboard/plugin_api.py`.
+  `model.py` and the scheduled job only start commands of this plugin (`hermes brieftaube ...`). Do not add another, and never change Hermes itself.
 - **No new dependencies.** The standard library and what Hermes brings along are enough.
 - **Texts of the page** go into both `locales/en.json` and `locales/de.json`. Then run
   `python scripts/sync_locales.py`. Never edit the block between the `LOCALES` markers in `desktop/plugin.js` by hand.

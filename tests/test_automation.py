@@ -267,5 +267,6 @@ def test_draft_carries_the_warning(on):
 def test_model_slot_follows_the_choice_on_the_page():
     assert writer.slot_defaults(None) == {"timeout": 180}
     assert writer.slot_defaults({"provider": "", "model": ""}) == {"timeout": 180}
-    assert writer.slot_defaults({"provider": "p", "model": "m"}) == {"timeout": 180, "provider": "p", "model": "m"}
+    chosen = writer.slot_defaults({"provider": "p", "model": "m"})
+    assert (chosen["provider"], chosen["model"], chosen["timeout"]) == ("p", "m", 180) and "extra_body" not in chosen
     assert writer.slot_defaults({"provider": "ollama", "model": "m"})["extra_body"] == {"reasoning_effort": "none"}

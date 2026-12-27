@@ -1,7 +1,7 @@
 """The automatic run: look for new mails, write a draft for each customer mail, never send anything.
 
-A Hermes job without AI (created by the page, dashboard/plugin_api.py) starts ``hermes brieftaube check`` every few minutes. Nothing new means no model
-call. Only mails that arrive after switching the automation on are handled (``min_uid``).
+A Hermes job without AI (created by the page, dashboard/plugin_api.py) starts ``hermes brieftaube check`` every few
+minutes. Nothing new means no model call. Only mails that arrive after switching the automation on are handled (``min_uid``).
 
 State (``plugin-data/.../automation/state.json``): mailbox position, open tries, the last results and
 the last run. The page and the run both write it, so every change happens under a short lock.
@@ -217,27 +217,13 @@ def _advance(state: dict, position: dict) -> None:
 
 # ------------------------------------------------------------------------- switch and job
 
-def clean_model(payload: dict) -> dict:
-    """{"provider", "model"}; both empty means: the model Hermes uses."""
-    out = {}
-    for key in ("provider", "model"):
-        value = str(payload.get(key) or "").strip()
-        if len(value) > 200 or any(c.isspace() or ord(c) < 32 for c in value):
-            raise AutomationError(f"{key}: not a valid name")
-        out[key] = value
-    if bool(out["provider"]) != bool(out["model"]):
-        raise AutomationError("Choose provider and model, or neither.")
-    return out
-
-
 def save(payload: dict, jobs, mail=mailcore) -> dict:
-    """Store switch, interval and model. Switching on marks the newest mail as the starting point.
+    """Store switch and interval. Switching on marks the newest mail as the starting point.
     ``jobs``: the scheduled job of this profile (get, ensure, remove, run)."""
     minutes = payload.get("minutes")
     if minutes not in MINUTES or isinstance(minutes, bool):
         raise AutomationError("minutes: one of " + ", ".join(map(str, MINUTES)))
     enabled = payload.get("enabled") is True
-    model = clean_model(payload)
     before, state = config(), read_state()
     if enabled:
         if not before["enabled"] or state.get("min_uid") is None:
@@ -248,7 +234,6 @@ def save(payload: dict, jobs, mail=mailcore) -> dict:
     else:
         jobs.remove(state.get("job_id") or "")
         update_state(lambda s: s.update({"job_id": "", "requests": []}))
-    runtime.save_setting("writer", model)
     runtime.save_setting("automation", {"enabled": enabled, "minutes": minutes})
     return status(jobs)
 
@@ -259,13 +244,10 @@ def status(jobs) -> dict:
         job = jobs.get(state.get("job_id") or "")
     except Exception:
         job = None
-    stored = runtime.setting("writer")
-    stored = stored if isinstance(stored, dict) else {}
     return {
         **cfg, "choices": list(MINUTES), "running": running(),
         "job_active": bool(job and job.state not in ("paused", "completed")),
         "next_run_at": job.next_run_at if job else None,
-        "provider": str(stored.get("provider") or ""), "model": str(stored.get("model") or ""),
         "last_run": state.get("last_run"), "log": state.get("log") or [],
         "requested": [str(r.get("uid")) for r in state.get("requests") or []],
     }

@@ -45,6 +45,13 @@ _THINK = re.compile(r"<think(?:ing)?>.*?</think(?:ing)?>", re.S | re.I)
 _SUBJECT = re.compile(r"^\s*(?:betreff|subject)\s*:[^\n]*\n+", re.I)
 
 
+# Hermes passes a failed call on: to the routes in ``fallback_chain``, then to its main model. A customer mail must
+# only go to the model the user chose, so the chain leads nowhere (port 0 never answers). Two entries, because
+# Hermes uses one up when the chosen provider has no key. Holds for one call per process, see model.py.
+NO_FALLBACK = [{"provider": "custom", "model": "none", "base_url": f"http://127.0.0.1:0/{name}/v1", "api_key": "none"}
+               for name in ("stop", "stop-again")]
+
+
 class BadOutput(Exception):
     """The model answered, but not with a usable reply."""
 
@@ -54,7 +61,8 @@ def slot_defaults(chosen) -> dict:
     chosen = chosen if isinstance(chosen, dict) else {}
     defaults: dict = {"timeout": 180}
     if chosen.get("provider") and chosen.get("model"):
-        defaults.update(provider=str(chosen["provider"]), model=str(chosen["model"]))
+        defaults.update(provider=str(chosen["provider"]), model=str(chosen["model"]),
+                        fallback_chain=[dict(entry) for entry in NO_FALLBACK])
         if "ollama" in str(chosen["provider"]).lower():
             # Local thinking models need minutes per mail on a normal PC and run into the timeout.
             defaults["extra_body"] = {"reasoning_effort": "none"}

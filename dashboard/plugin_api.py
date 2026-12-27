@@ -43,6 +43,7 @@ replies = importlib.import_module(f"{_PKG}.replies")
 shopify_client = importlib.import_module(f"{_PKG}.shopify_client")
 automation = importlib.import_module(f"{_PKG}.automation")
 rewrite = importlib.import_module(f"{_PKG}.rewrite")
+model = importlib.import_module(f"{_PKG}.model")
 logo = importlib.import_module(f"{_PKG}.logo")
 
 _routes = APIRouter()
@@ -561,30 +562,10 @@ class HermesJobs:
         self._native("run", job_id=job_id)
 
 
-def _models() -> dict:
-    """Providers that are set up in this profile, with their models, from Hermes' own list."""
-    facts = runtime.services().models
-    rows = []
-    for row in facts.providers():
-        models = [m for m in facts.models(row.id) if m]
-        if models:
-            rows.append({"slug": row.id, "name": row.label or row.id, "models": models})
-    main = facts.route()
-    return {"ok": True, "providers": rows, "main": {"provider": main.provider, "model": main.model}}
-
-
 @_routes.get("/automation")
 async def get_automation():
     try:
         return {"ok": True, **await _run(automation.status, HermesJobs())}
-    except Exception as e:
-        return _fail(e)
-
-
-@_routes.get("/automation/models")
-async def get_automation_models():
-    try:
-        return await _run(_models)
     except Exception as e:
         return _fail(e)
 
@@ -603,6 +584,49 @@ async def post_automation_run(body: dict):
     try:
         payload = body or {}
         return {"ok": True, **await _run(automation.request, HermesJobs(), payload.get("uid"), payload.get("folder") or "INBOX")}
+    except Exception as e:
+        return _fail(e)
+
+
+# ---------------------------------------------------------------------------------- model
+
+@_routes.get("/model")
+async def get_model():
+    try:
+        return {"ok": True, **await _run(model.chosen)}
+    except Exception as e:
+        return _fail(e)
+
+
+@_routes.get("/model/options")
+async def get_model_options():
+    try:
+        return {"ok": True, **await _run(model.options)}
+    except Exception as e:
+        return _fail(e)
+
+
+@_routes.post("/model/save")
+async def post_model_save(body: dict):
+    try:
+        return {"ok": True, **await _run(model.save, body or {})}
+    except Exception as e:
+        return _fail(e)
+
+
+@_routes.post("/model/test")
+async def post_model_test(body: dict | None = None):
+    """Let the chosen model answer an invented mail; the page asks for the result until it is there."""
+    try:
+        return {"ok": True, **await _run(model.start_test, str((body or {}).get("language") or "en"))}
+    except Exception as e:
+        return _fail(e)
+
+
+@_routes.get("/model/test")
+async def get_model_test():
+    try:
+        return {"ok": True, **await _run(model.test_state)}
     except Exception as e:
         return _fail(e)
 
@@ -685,15 +709,11 @@ async def post_drafts_delete(body: dict):
         return _fail(e)
 
 
-def _complete(*args, **kwargs):
-    return runtime.services().llm.complete(*args, **kwargs)
-
-
 @_routes.post("/draft/{draft_id}/rewrite")
 async def post_rewrite(draft_id: str, body: dict | None = None):
     """Start a new version and return at once; the page asks for the draft until ``rewriting`` is false."""
     try:
-        return await _run(lambda: _public(rewrite.start(draft_id, (body or {}).get("note"), complete=_complete)))
+        return await _run(lambda: _public(rewrite.start(draft_id, (body or {}).get("note"), complete=model.complete)))
     except Exception as e:
         return _fail(e)
 
@@ -710,7 +730,7 @@ async def post_previous(draft_id: str):
 async def post_suggest(uid: str, folder: str = "INBOX"):
     """Write the first draft for one mail, or return the one it already has."""
     try:
-        return await _run(lambda: _public(rewrite.suggest(uid, folder, complete=_complete)))
+        return await _run(lambda: _public(rewrite.suggest(uid, folder, complete=model.complete)))
     except drafts.DraftExists as e:
         return {**_public(e.draft), "existed": True} if not e.draft.get("deleted") else _fail(e)
     except Exception as e:

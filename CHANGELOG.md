@@ -2,7 +2,17 @@
 
 ## Unreleased
 
+### Added
+- **AI model** has its own section in the setup. It says whether a model runs on this computer or where the mail goes, and
+  "Test the model" lets it answer an invented customer mail.
+
+### Changed
+- A new choice of the model counts right away, also for "Suggest a reply" and "Write again". No restart of Hermes needed.
+  Every reply is now written in a Hermes process of its own, which takes a few seconds longer.
+
 ### Fixed
+- **A mail could go to another model than the chosen one.** If the chosen model was overloaded, too slow or unreachable,
+  Hermes handed the mail to its main model without a word. Now you get an error instead.
 - On Windows, saving a draft could fail with "access denied" while the page was reading it. A new version from "Write
   again" could be lost that way. The plugin now tries again for a moment.
 

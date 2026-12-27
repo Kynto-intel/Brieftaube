@@ -35,8 +35,10 @@ Built with AI, and open about it: see [Built with AI](#built-with-ai).
 - **Your rules.** General writing rules and rules per topic, edited in the app. The agent only gets the rules that fit
   the mail; "where is my order" is split by the state of the order (unpaid, not shipped, shipped, late).
 - **Your own rules.** Add rules with keywords for anything the topics do not cover.
-- **Automation (optional).** Checks the mailbox on a schedule and prepares drafts with a model you choose. No new
-  mail, no model call. It never sends.
+- **Your choice of AI model** for the drafts, separate from the model of the chat, with a button to try it out. The page
+  tells you whether it runs on your computer or where the mail goes.
+- **Automation (optional).** Checks the mailbox on a schedule and prepares drafts. No new mail, no model call. It never
+  sends.
 - **Signature with logo**, appended by the plugin, not by the agent, and shown before you send.
 - **Safe drafts.** Drafts are stored on your machine. The chat only carries a short id. A draft can be edited,
   written again (with a hint such as "shorter"), discarded or deleted, and is sent at most once, only after your click.
@@ -145,10 +147,24 @@ plugins:
           payment_methods_not_offered: ["Klarna"]
 ```
 
+## AI model
+
+**Setup > AI model** sets which model writes the drafts for the automation, "Suggest a reply" and "Write again". The list
+comes from Hermes, so set up a provider there first. A local model, for example through Ollama, works too. In the chat,
+the model of the chat keeps writing.
+
+- **Test the model** sends an invented customer mail with your shop facts and rules and shows the reply and how long it
+  took. It creates no draft.
+- A new choice counts right away. For that, every reply is written in a new Hermes process, which adds a few seconds.
+- If the model you chose does not answer, you get an error. The mail is not handed to another model, unlike the usual
+  behaviour of Hermes. Without a choice the main model of Hermes writes, and its fallback models may step in.
+- If you set a model for "Brieftaube" in the settings of Hermes itself (`auxiliary.brieftaube_reply` in `config.yaml`),
+  that one is used and the page does not know about it. The same goes for a `fallback_chain` you enter there.
+
 ## Automation
 
-Switch it on in **Setup > Automation** and choose how often to check and which model writes. Only mails that arrive
-after that are handled. The plugin then creates a Hermes job without an agent (`Brieftaube: Mails prüfen`) and a small
+Switch it on in **Setup > Automation** and choose how often to check. Only mails that arrive after that are handled. The
+plugin then creates a Hermes job without an agent (`Brieftaube: Mails prüfen`) and a small
 script in the profile's `scripts` folder; switching the automation off removes the job. The job needs the Hermes
 gateway to be running. The SDK can only schedule jobs that start an agent, so the plugin creates and starts this one
 with the cron tool of Hermes.
@@ -186,8 +202,8 @@ A typical request: *"Handle the new customer mails."* The agent calls `brieftaub
 - Passwords, client secrets and tokens are never returned by the plugin's API or written to logs (Shopify token
   patterns are registered for redaction).
 - With the automation, "Suggest a reply" and "Write again", the mail text and the order fields needed for the reply
-  go to the provider chosen in the setup (by default the one Hermes uses). A changed choice counts for the last two
-  after a restart of Hermes.
+  go to the provider chosen in the setup (by default the one Hermes uses), see [AI model](#ai-model). "Test the model"
+  sends an invented mail with your shop facts and rules there.
 - Drafts and cases are stored in the plugin's data folder and deleted 14 days after they were sent or discarded. You
   can delete drafts earlier. Of a sent one, an entry without text and address stays until then, so its mail still
   counts as answered.
@@ -208,6 +224,7 @@ A typical request: *"Handle the new customer mails."* The agent calls `brieftaub
 - Mailbox password and Shopify client secret: in the profile's `.env`, written by Hermes.
 - Settings: in the profile's `config.yaml`.
 - Drafts, cases, logo, the automation's history and the short-lived Shopify token: in the plugin's data folder.
+- While a reply is written: the request to the model, in a file in the data folder that is deleted right after reading.
 - Only with the automation: a scheduled Hermes job and `brieftaube_check.py` in the profile's `scripts` folder.
 
 ## Built with AI
