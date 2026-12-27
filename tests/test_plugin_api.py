@@ -501,3 +501,17 @@ def test_update_while_hermes_runs_loads_everything_anew(tmp_path):
     finally:
         for key in [k for k in sys.modules if k.startswith(name)]:
             del sys.modules[key]
+
+
+def test_mail_privacy_leaves_the_mail_unread(client, monkeypatch):
+    asked = []
+
+    def read_mail(uid, folder="INBOX", mark_seen=True, include_html=False):
+        asked.append(mark_seen)
+        return {"uid": uid, "folder": folder, "subject": "Größe", "text": "Welche Größe passt?", "message_id": "<7@e>",
+                "from_name": "Kim", "from_addr": "kim@example.com", "headers": {}, "attachments": []}
+    monkeypatch.setattr(api.mailcore, "read_mail", read_mail)
+    info = client.get("/mail/7/privacy").json()
+    assert info["ok"] and asked == [False]
+    assert info["sorting"]["primary"] == "size_fit" and info["log"]["calls"] == []
+    assert "kim@example.com" not in info["data"] and info["shop"]["method"] == "unavailable"

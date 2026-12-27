@@ -208,6 +208,11 @@ A typical request: *"Handle the new customer mails."* The agent calls `brieftaub
 - With the automation, "Suggest a reply" and "Write again", the mail text and the order fields needed for the reply
   go to the provider chosen in the setup (by default the one Hermes uses), see [AI model](#ai-model). "Test the model"
   sends an invented mail with your shop facts and rules there.
+- **See it for each mail:** "Privacy" above the subject unfolds how the mail was sorted, what was loaded from where, the
+  exact data the model gets and what it does not get. It is built by the same code as a real request and calls no model,
+  but looks up the order in Shopify. It also lists the times the mail already went to a model.
+- In the chat the model of the chat gets more: also the sender's address, and with lists the sender and subject of
+  several mails.
 - Drafts and cases are stored in the plugin's data folder and deleted 14 days after they were sent or discarded. You
   can delete drafts earlier. Of a sent one, an entry without text and address stays until then, so its mail still
   counts as answered.
@@ -229,6 +234,8 @@ A typical request: *"Handle the new customer mails."* The agent calls `brieftaub
 - Settings: in the profile's `config.yaml`.
 - Drafts, cases, logo, the automation's history and the short-lived Shopify token: in the plugin's data folder.
 - While a reply is written: the request to the model, in a file in the data folder that is deleted right after reading.
+- The log of model requests (`privacy.json` in the data folder): time, model and fingerprints, no content and no address.
+  Entries are deleted after a year.
 - Only with the automation: a scheduled Hermes job and `brieftaube_check.py` in the profile's `scripts` folder.
 
 ## Built with AI

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from . import cases, drafts, mailcore, prepare, runtime, shopify_client
+from . import cases, drafts, mailcore, prepare, privacy, runtime, shopify_client
 
 
 def _out(data: dict) -> str:
@@ -58,6 +58,7 @@ def read_mail(args: dict, **kwargs) -> str:
             parts.append("Attachments: " + ", ".join(
                 f"{a['name']} ({a['type']}, {a['size']} bytes)" for a in res["attachments"]))
         parts += ["", text]
+        privacy.record(res, "chat")
         return _out({"result": "\n".join(parts), "uid": res["uid"], "folder": res["folder"]})
     except Exception as e:
         return _err(e)
@@ -107,6 +108,7 @@ def prepare_reply(args: dict, **kwargs) -> str:
         if ready["existing"]:
             case["notes"].append(f"A draft for this mail already exists (status: {ready['existing']}). Do not "
                                  "create another one unless the user asks (then use replace_existing=true).")
+        privacy.record(mail, "chat")
         return _out({"case_id": ready["case_id"], **case})
     except Exception as e:
         return _err(e)

@@ -45,6 +45,7 @@ shopify_client = importlib.import_module(f"{_PKG}.shopify_client")
 automation = importlib.import_module(f"{_PKG}.automation")
 rewrite = importlib.import_module(f"{_PKG}.rewrite")
 model = importlib.import_module(f"{_PKG}.model")
+privacy = importlib.import_module(f"{_PKG}.privacy")
 logo = importlib.import_module(f"{_PKG}.logo")
 
 _routes = APIRouter()
@@ -124,6 +125,19 @@ async def get_mails(folder: str = "INBOX", limit: int = 30, offset: int = 0, unr
 async def get_mail(uid: str, folder: str = "INBOX", mark_seen: bool = True):
     try:
         return await _run(mailcore.read_mail, uid, folder, mark_seen, True)
+    except Exception as e:
+        return _fail(e)
+
+
+def _privacy(uid: str, folder: str) -> dict:
+    return {"ok": True, **privacy.describe(mailcore.read_mail(uid, folder, mark_seen=False))}
+
+
+@_routes.get("/mail/{uid}/privacy")
+async def get_mail_privacy(uid: str, folder: str = "INBOX"):
+    """What the plugin does with this mail and what a model gets. Asks Shopify, but no model."""
+    try:
+        return await _run(_privacy, uid, folder)
     except Exception as e:
         return _fail(e)
 

@@ -220,6 +220,82 @@ const LOCALES = /* LOCALES:BEGIN */{
     "page": {
       "title": "Brieftaube"
     },
+    "privacy": {
+      "address_inside": "Achtung: Die Mailadresse des Absenders steht in den Daten und geht deshalb mit ({address}).",
+      "also": "Außerdem",
+      "attachments": "Anhänge",
+      "attachments_what": "nur die Namen: {list}",
+      "away": "verlässt diesen Rechner",
+      "changed": "mit einem anderen Stand der Daten als unten",
+      "chat": "Im Chat gilt das nicht: Lässt du dort eine Mail lesen oder beantworten, bekommt das Modell des Chats auch die Absenderadresse, und bei Listen Absender und Betreff mehrerer Mails. Das Protokoll merkt sich gelesene und vorbereitete Mails, Listen nicht.",
+      "concern": "Anliegen",
+      "date": "Datum",
+      "empty": "leer",
+      "exact": "Genaue Daten ansehen ({count} Zeichen)",
+      "exact_note": "Das ist der ganze Inhalt der Anfrage, nur mit Zeilenumbrüchen. Ein Hinweis bei „Neu schreiben“ kommt noch dazu.",
+      "failed": "Das konnte nicht zusammengestellt werden: {error}",
+      "fetched": "Geholte Daten",
+      "found": "Gefunden",
+      "found_none": "keine Bestellung",
+      "gets": "Das bekommt die KI",
+      "gets_when": "Erst wenn eine Antwort geschrieben wird. Das Ansehen hier schickt nichts an eine KI.",
+      "here": "auf diesem Rechner",
+      "instructions": "Feste Anweisungen ansehen",
+      "loading": "Wird zusammengestellt…",
+      "log": "Bisher an eine KI gegangen",
+      "log_none": "Noch nicht. Das Protokoll läuft seit {date}, frühere Anfragen stehen nicht darin.",
+      "mail_server": "Mailserver",
+      "mail_server_what": "{host}: die ganze Mail mit Anhängen. Die Anhänge werden nicht ausgewertet.",
+      "main_model": "Hauptmodell von Hermes",
+      "model": "Modell",
+      "no_words": "keinem bekannten Wort",
+      "not": "Das bekommt sie nicht",
+      "not_address": "Mailadresse des Absenders ({address})",
+      "not_attachments": "Inhalt der Anhänge",
+      "not_order": "Die Mailadresse aus der Bestellung",
+      "not_quotes": "Den zitierten älteren Verlauf unter der Mail",
+      "not_secrets": "Passwörter und Zugangsdaten",
+      "not_withheld": "Die Daten der Bestellung {numbers}. Sie erfährt nur, dass die Nummer nicht zum Absender passt",
+      "orders": "Bestellung",
+      "orders_none": "keine Bestelldaten",
+      "orders_what": "{names} mit Datum, Zahlung, Betrag, Artikeln, Versand mit Sendungsnummer, Erstattungen und Lieferland",
+      "plugin_adds": "Vom Plugin",
+      "plugin_adds_what": "Sprache, Einordnung und Ergebnis der Bestellsuche",
+      "reason_auto_submitted": "automatisch verschickt",
+      "reason_configured_sender": "Absender steht in deiner Ausschlussliste",
+      "reason_list_header": "Kennzeichen eines Newsletters",
+      "reason_precedence_bulk": "Massenmail",
+      "reason_system_sender": "Absender ist eine Systemadresse",
+      "same": "genau die Daten von unten",
+      "sender_name": "Name",
+      "shop": "Shopify",
+      "shop_both": "{shop}: gesucht nach {numbers}, dann nach der Absenderadresse",
+      "shop_email": "{shop}: gesucht nach der Absenderadresse",
+      "shop_error": "Shopify meldet einen Fehler: {error} Solange das so ist, schreibt das Plugin keine Antwort und die KI bekommt nichts.",
+      "shop_number": "{shop}: gesucht nach {numbers}",
+      "shop_off": "nicht eingerichtet, nichts abgefragt",
+      "shop_skipped": "nicht gefragt, weil es keine Kundenmail ist",
+      "shop_what": "Abgefragt werden Nummer, Datum, Zahlung, Betrag, Artikel, Versand mit Sendungsnummer, Lieferland, Erstattungen und die Mailadresse der Bestellung. Keine Straße, kein Telefon.",
+      "skipped": "Die Automatik lässt solche Mails aus. An die KI geht sie nur, wenn du selbst auf „Antwort vorschlagen“ klickst.",
+      "sorted": "So eingeordnet",
+      "sorted_note": "Das macht das Plugin selbst mit festen Wortlisten, ohne KI.",
+      "subject": "Betreff",
+      "sure": "Sicherheit",
+      "test": "Testmail: Die Prüfung, ob die Bestellung zum Absender gehört, wird übersprungen.",
+      "text": "Text",
+      "text_warning": "Nennt der Kunde im Text Adresse oder Telefon, geht das mit.",
+      "text_what": "{count} Zeichen, so wie der Kunde ihn geschrieben hat",
+      "title": "Datenschutz: Was passiert mit dieser Mail?",
+      "unknown_place": "Ort unbekannt",
+      "via_auto": "über die Automatik",
+      "via_chat": "im Chat, an das Modell des Chats",
+      "via_page": "über die Seite",
+      "with_hint": "mit deinem Hinweis",
+      "withheld": "{numbers} gefunden, aber zurückgehalten: gehört nicht nachweislich zum Absender",
+      "words": "Erkannt an",
+      "yours": "Von dir",
+      "yours_what": "Shop-Angaben und passende Schreibregeln ({count})"
+    },
     "replies": {
       "custom_add": "Regel hinzufügen",
       "custom_delete": "Regel löschen",
@@ -579,6 +655,82 @@ const LOCALES = /* LOCALES:BEGIN */{
     },
     "page": {
       "title": "Brieftaube"
+    },
+    "privacy": {
+      "address_inside": "Note: the sender's mail address is part of the data and therefore goes along ({address}).",
+      "also": "Also",
+      "attachments": "Attachments",
+      "attachments_what": "only the names: {list}",
+      "away": "leaves this computer",
+      "changed": "with an earlier state of the data below",
+      "chat": "This does not hold for the chat: if you have a mail read or answered there, the model of the chat also gets the sender's address, and with lists the sender and subject of several mails. The log notes mails that were read or prepared, but not lists.",
+      "concern": "Concern",
+      "date": "Date",
+      "empty": "empty",
+      "exact": "Show the exact data ({count} characters)",
+      "exact_note": "This is the whole content of the request, only with line breaks. A hint given with \"Write again\" is added to it.",
+      "failed": "This could not be put together: {error}",
+      "fetched": "Data it loads",
+      "found": "Found",
+      "found_none": "no order",
+      "gets": "What the AI gets",
+      "gets_when": "Only when a reply is written. Looking at this sends nothing to an AI.",
+      "here": "on this computer",
+      "instructions": "Show the fixed instructions",
+      "loading": "Putting it together…",
+      "log": "Sent to an AI so far",
+      "log_none": "Not yet. The log started on {date}, earlier requests are not in it.",
+      "mail_server": "Mail server",
+      "mail_server_what": "{host}: the whole mail with attachments. The attachments are not evaluated.",
+      "main_model": "main model of Hermes",
+      "model": "Model",
+      "no_words": "no known word",
+      "not": "What it does not get",
+      "not_address": "Mail address of the sender ({address})",
+      "not_attachments": "Content of the attachments",
+      "not_order": "The mail address of the order",
+      "not_quotes": "The quoted older conversation below the mail",
+      "not_secrets": "Passwords and credentials",
+      "not_withheld": "The data of order {numbers}. It only learns that the number does not match the sender",
+      "orders": "Order",
+      "orders_none": "no order data",
+      "orders_what": "{names} with date, payment, total, items, shipping with tracking number, refunds and country",
+      "plugin_adds": "From the plugin",
+      "plugin_adds_what": "language, sorting and result of the order search",
+      "reason_auto_submitted": "sent automatically",
+      "reason_configured_sender": "the sender is on your exclusion list",
+      "reason_list_header": "marks of a newsletter",
+      "reason_precedence_bulk": "bulk mail",
+      "reason_system_sender": "the sender is a system address",
+      "same": "exactly the data below",
+      "sender_name": "Name",
+      "shop": "Shopify",
+      "shop_both": "{shop}: searched for {numbers}, then for the sender's address",
+      "shop_email": "{shop}: searched for the sender's address",
+      "shop_error": "Shopify reports an error: {error} As long as that is so, the plugin writes no reply and the AI gets nothing.",
+      "shop_number": "{shop}: searched for {numbers}",
+      "shop_off": "not set up, nothing requested",
+      "shop_skipped": "not asked, because this is not a customer mail",
+      "shop_what": "Requested are number, date, payment, total, items, shipping with tracking number, country, refunds and the mail address of the order. No street, no phone number.",
+      "skipped": "The automation skips such mails. It only goes to the AI if you click \"Suggest a reply\" yourself.",
+      "sorted": "Sorted as",
+      "sorted_note": "The plugin does this itself with fixed word lists, without AI.",
+      "subject": "Subject",
+      "sure": "Certainty",
+      "test": "Test mail: the check whether the order belongs to the sender is skipped.",
+      "text": "Text",
+      "text_warning": "If the customer mentions an address or phone number in the text, it goes along.",
+      "text_what": "{count} characters, as the customer wrote it",
+      "title": "Privacy: what happens to this mail?",
+      "unknown_place": "place unknown",
+      "via_auto": "by the automation",
+      "via_chat": "in the chat, to the model of the chat",
+      "via_page": "from the page",
+      "with_hint": "with your hint",
+      "withheld": "{numbers} found but withheld: it does not provably belong to the sender",
+      "words": "Recognised by",
+      "yours": "From you",
+      "yours_what": "shop facts and matching writing rules ({count})"
     },
     "replies": {
       "custom_add": "Add rule",
@@ -1060,6 +1212,15 @@ const PAGE_CSS = `
 .bt-detail{min-width:0;min-height:0;overflow:auto;padding:20px}
 .bt-message h2{margin:0 0 8px;border-bottom:1px solid var(--ui-stroke-secondary);padding-bottom:10px;color:var(--ui-accent-secondary);font-size:18px}
 .bt-message pre,.bt-reply-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;line-height:1.55}
+.bt-privacy{margin-bottom:14px;border:1px solid var(--ui-stroke-secondary);border-radius:6px;background:var(--ui-bg-card);font-size:12px;line-height:1.5}
+.bt-privacy summary{padding:8px 10px;color:var(--ui-text-secondary);cursor:pointer}
+.bt-privacy>div{padding:0 12px 12px}
+.bt-privacy h3{margin:14px 0 6px;color:var(--ui-accent-secondary);font-size:12px;font-weight:650}
+.bt-privacy p{margin:4px 0}
+.bt-privacy ul{margin:4px 0;padding-left:18px}
+.bt-privacy dd{min-width:0;overflow-wrap:anywhere}
+.bt-privacy details{margin-top:8px;border:1px solid var(--ui-stroke-secondary);border-radius:6px}
+.bt-privacy details pre{max-height:320px;overflow:auto;margin:0;padding:8px 10px;border-top:1px solid var(--ui-stroke-secondary);font-family:monospace;font-size:11px}
 .bt-compose-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;min-height:0}
 .bt-compose{display:flex;flex-direction:column;gap:10px;min-width:0}
 .bt-compose-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -1131,6 +1292,89 @@ function automationError(message, t) {
   if (/automation is off/i.test(message || '')) return t('drafts.off')
   if (/already has a draft|draft for this mail already exists/i.test(message || '')) return t('mailbox.suggest_exists')
   return message || '?'
+}
+
+// What the plugin does with one mail and what a model gets. Loaded when opened, because it asks Shopify.
+function MailPrivacy({ mail, folder, rest, t }) {
+  const [open, setOpen] = useState(false)
+  const state = useResource(rest, open ? `/mail/${encodeURIComponent(mail.uid)}/privacy?folder=${encodeURIComponent(folder)}` : '', 0)
+  return h('details', { className: 'bt-privacy', open, onToggle: e => { if (e.target === e.currentTarget) setOpen(e.currentTarget.open) } },
+    h('summary', null, t('privacy.title')),
+    open && h('div', null,
+      state.loading && h('p', { className: 'bt-muted', role: 'status' }, t('privacy.loading')),
+      state.error && h('p', { role: 'alert' }, t('privacy.failed', { error: state.error })),
+      state.data && !state.error && h(PrivacyDetails, { info: state.data, t })))
+}
+
+function PrivacyDetails({ info, t }) {
+  const { log, sorting, shop, model } = info
+  const data = JSON.parse(info.data)
+  const list = values => (values || []).filter(Boolean).join(', ')
+  const facts = rows => h('dl', { className: 'bt-card-facts' }, rows.filter(Boolean).flatMap(([name, value]) => [
+    h('dt', { key: name }, t(`privacy.${name}`)), h('dd', { key: `${name}-value` }, value || t('privacy.empty'))]))
+  const writer = m => [m.main && t('privacy.main_model'), m.model && `${m.model} (${m.label || m.provider})`,
+    t(m.local === true ? 'privacy.here' : m.local === false ? 'privacy.away' : 'privacy.unknown_place')].filter(Boolean).join(', ')
+  const numbers = list(shop.searched_numbers)
+  const withheld = list(shop.withheld_numbers)
+  const asked = shop.method === 'unavailable' ? t('privacy.shop_off')
+    : shop.method === 'none' && sorting.primary === 'not_customer' ? t('privacy.shop_skipped')
+      : t(!numbers ? 'privacy.shop_email' : shop.method === 'email' ? 'privacy.shop_both' : 'privacy.shop_number', { shop: shop.domain, numbers })
+  const searched = ['order_number', 'email'].includes(shop.method)
+  const orders = list((data.orders || []).map(o => o.name))
+  const rules = data.reply_rules || {}
+  const ruleCount = (rules.general ? 1 : 0) + Object.keys(rules.topics || {}).length + Object.keys(rules.custom || {}).length
+  const count = info.data.length.toLocaleString()
+  return h('div', null,
+    h('h3', null, t('privacy.log')),
+    log.calls.length === 0
+      ? h('p', null, t('privacy.log_none', { date: dateLabel(log.since) }))
+      : h('ul', { 'data-privacy': 'log' }, log.calls.map((c, i) => h('li', { key: i }, [
+        dateLabel(c.at), t(`privacy.via_${c.via}`), c.via !== 'chat' && writer(c), c.hint && t('privacy.with_hint'),
+        c.same === true && t('privacy.same'), c.same === false && t('privacy.changed')].filter(Boolean).join(' · ')))),
+    h('h3', null, t('privacy.sorted')),
+    facts([
+      ['concern', t(`categories.${sorting.primary}`)],
+      sorting.secondary.length > 0 && ['also', list(sorting.secondary.map(c => t(`categories.${c}`)))],
+      sorting.primary !== 'other' && ['sure', `${Math.round(sorting.confidence * 100)} %`],
+      ['words', sorting.primary === 'not_customer' ? list(sorting.reasons.map(r => t(`privacy.reason_${r}`)))
+        : list([...new Set(sorting.words.map(w => `"${w[1]}"`))]) || t('privacy.no_words')]]),
+    h('p', { className: 'bt-muted' }, t('privacy.sorted_note')),
+    sorting.primary === 'not_customer' && h('p', null, t('privacy.skipped')),
+    h('h3', null, t('privacy.fetched')),
+    facts([
+      ['mail_server', t('privacy.mail_server_what', { host: info.mail_server })],
+      ['shop', asked],
+      searched && ['found', [orders, withheld && t('privacy.withheld', { numbers: withheld })].filter(Boolean).join(' · ') || t('privacy.found_none')]]),
+    searched && h('p', { className: 'bt-muted' }, t('privacy.shop_what')),
+    shop.ownership === 'owner' && h('p', null, t('privacy.test')),
+    shop.error && h('div', { className: 'bt-card-warning', role: 'alert' }, t('privacy.shop_error', { error: shop.error })),
+    h('h3', null, t('privacy.gets')),
+    h('p', { className: 'bt-muted' }, t('privacy.gets_when')),
+    facts([
+      ['model', writer(model)],
+      ['sender_name', data.mail.from_name],
+      ['subject', data.mail.subject],
+      ['date', dateLabel(data.mail.date)],
+      ['text', `${t('privacy.text_what', { count: (data.mail.text || '').length })}. ${t('privacy.text_warning')}`],
+      data.mail.attachments?.length > 0 && ['attachments', t('privacy.attachments_what', { list: list(data.mail.attachments) })],
+      ['orders', orders ? t('privacy.orders_what', { names: orders }) : t('privacy.orders_none')],
+      ['plugin_adds', t('privacy.plugin_adds_what')],
+      ['yours', t('privacy.yours_what', { count: ruleCount })]]),
+    model.main && h('p', null, t('model.main')),
+    info.address_in_data && h('div', { className: 'bt-card-warning', role: 'alert' }, t('privacy.address_inside', { address: info.address })),
+    h('details', null, h('summary', null, t('privacy.exact', { count })),
+      h('p', { className: 'bt-muted', style: { padding: '0 10px' } }, t('privacy.exact_note')),
+      h('pre', { 'data-privacy': 'data' }, JSON.stringify(data, null, 2))),
+    h('details', null, h('summary', null, t('privacy.instructions')), h('pre', null, info.instructions)),
+    h('h3', null, t('privacy.not')),
+    h('ul', null, [
+      !info.address_in_data && info.address && t('privacy.not_address', { address: info.address }),
+      data.mail.attachments?.length > 0 && t('privacy.not_attachments'),
+      info.quotes_removed && t('privacy.not_quotes'),
+      withheld && t('privacy.not_withheld', { numbers: withheld }),
+      searched && !info.address_in_data && t('privacy.not_order'),
+      t('privacy.not_secrets')].filter(Boolean).map(line => h('li', { key: line }, line))),
+    h('p', { className: 'bt-muted' }, t('privacy.chat')))
 }
 
 function MailboxView({ rest, t, onSetup }) {
@@ -1311,6 +1555,7 @@ function MailboxView({ rest, t, onSetup }) {
               ? h('div', { className: 'bt-empty' }, t('mailbox.loading_mail'))
               : selected && message.data && !message.error
                 ? h('article', { className: 'bt-message' },
+                  !['sent', 'drafts', 'trash'].includes(inboxRole?.role) && h(MailPrivacy, { key: `${folder}/${message.data.uid}`, mail: message.data, folder, rest, t }),
                   h('h2', null, message.data.subject || t('mailbox.no_subject')),
                   h('div', { className: 'bt-muted' }, `${message.data.from_name || ''} <${message.data.from_addr || ''}>`),
                   h('div', { className: 'bt-date' }, dateLabel(message.data.date)),

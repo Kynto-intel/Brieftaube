@@ -12,7 +12,7 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from . import drafts, mailcore, prepare, runtime, writer
+from . import drafts, mailcore, prepare, privacy, runtime, writer
 
 FOLDER = "INBOX"
 MINUTES = (5, 10, 15, 30, 60)
@@ -97,7 +97,7 @@ def handle_mail(mail: dict, folder: str, complete, store, shopify_factory, reque
     if case["classification"]["primary"] == "not_customer" and not requested:
         return {"outcome": "skipped", "reason": "newsletter_or_system"}
     prepare.require_order_data(ready)
-    out = writer.write(case, complete, may_skip=not requested)
+    out = writer.write(case, privacy.logged(complete, mail, "auto"), may_skip=not requested)
     if "skip" in out:
         return {"outcome": "skipped", "reason": out["skip"]}
     stored = store.get_case(ready["case_id"])

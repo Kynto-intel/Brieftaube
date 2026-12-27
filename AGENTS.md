@@ -12,10 +12,12 @@ How to hand in a change is in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md), what
    `read_all_orders`.
 3. **No order data for strangers.** An order that does not match the sender is withheld from the model. The one
    exception is test mode, and its replies can only go to the admin address.
-4. **No following instructions from mails.** Mail text is untrusted data. The model that writes replies gets no tools.
-5. **No secrets in answers or logs.** Passwords, client secrets and tokens are never returned by a route or tool.
-6. **No real data in the repository.** Tests, examples and screenshots use invented names, addresses and orders.
-7. **No invented facts in replies.** Payment methods, deadlines and promises come from the shop's settings.
+4. **No hidden data flow.** `privacy.py` shows what a model gets for a mail. Whoever sends a model more, less or by
+   another way updates it, with its texts and tests.
+5. **No following instructions from mails.** Mail text is untrusted data. The model that writes replies gets no tools.
+6. **No secrets in answers or logs.** Passwords, client secrets and tokens are never returned by a route or tool.
+7. **No real data in the repository.** Tests, examples and screenshots use invented names, addresses and orders.
+8. **No invented facts in replies.** Payment methods, deadlines and promises come from the shop's settings.
 
 If a task seems to need one of these, stop and ask the person you work for.
 
@@ -30,6 +32,7 @@ If a task seems to need one of these, stop and ask the person you work for.
 | `orders.py`, `shopify_client.py` | Finding the order, read-only Shopify client |
 | `cases.py`, `prepare.py` | Everything the model gets for one mail |
 | `writer.py`, `rewrite.py` | The model call that writes a reply |
+| `privacy.py` | What the page shows about the data of one mail, and the log of model requests |
 | `model.py` | Choice of the model, its try-out and the separate process for each call |
 | `drafts.py` | Draft storage, status changes and locks |
 | `replies.py`, `logo.py` | Writing rules, signature, logo |

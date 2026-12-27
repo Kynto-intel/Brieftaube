@@ -96,6 +96,22 @@ def options() -> dict:
     return {"providers": rows, "main": {"provider": main.provider, "model": main.model}}
 
 
+def destination() -> dict:
+    """Where a reply written now goes: provider, model and whether that is on this computer (None: not known)."""
+    pick, row = chosen(), None
+    main = not pick["model"]
+    try:
+        facts = runtime.services().models
+        if main:
+            route = facts.route()
+            pick = {"provider": str(route.provider or ""), "model": str(route.model or "")}
+        row = next((r for r in facts.providers() if r.id == pick["provider"]), None)
+    except Exception:  # the list of Hermes is only needed for the note about the place
+        pass
+    local = is_local(row.base_url) and not runs_elsewhere(pick["model"]) if row else None
+    return {**pick, "label": (row.label if row else "") or pick["provider"], "local": local, "main": main}
+
+
 # --------------------------------------------------------------------------------- calls
 
 def _folder() -> Path:

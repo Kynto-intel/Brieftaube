@@ -17,8 +17,8 @@ def require_order_data(ready: dict) -> None:
         raise shopify_client.ShopifyError("Shopify: " + str(problem))
 
 
-def prepare(mail: dict, folder: str, store, shopify_factory=shopify) -> dict:
-    """{case_id, case, existing, setup_error}. ``existing``: status of a draft this mail already has."""
+def build(mail: dict, shopify_factory=shopify) -> tuple[dict, str]:
+    """(case, setup_error) for one mail. Stores nothing."""
     settings = runtime.settings()
     client, setup_error = None, ""
     try:
@@ -29,6 +29,12 @@ def prepare(mail: dict, folder: str, store, shopify_factory=shopify) -> dict:
     case = cases.build_case(mail, settings, client, signature=signature["enabled"])
     if setup_error:
         case["notes"].append("Shopify setup error: " + setup_error)
+    return case, setup_error
+
+
+def prepare(mail: dict, folder: str, store, shopify_factory=shopify) -> dict:
+    """{case_id, case, existing, setup_error}. ``existing``: status of a draft this mail already has."""
+    case, setup_error = build(mail, shopify_factory)
     existing = store.source_status().get((str(mail.get("uid")), str(mail.get("folder") or folder)))
     store.cleanup()
     case_id = store.save_case({"reply": cases.reply_context(mail), "summary": cases.case_summary(case)})

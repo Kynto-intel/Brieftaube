@@ -5,6 +5,10 @@
 ### Added
 - **AI model** has its own section in the setup. It says whether a model runs on this computer or where the mail goes, and
   "Test the model" lets it answer an invented customer mail.
+- **Privacy details for each mail.** A section to unfold above the subject shows how the mail was sorted and by which
+  words, what is loaded from the mail server and Shopify, the exact data a model gets, on which computer it runs, and
+  what it does not get. Opening it calls no model.
+- A log of when a mail went to a model, and to which one. It holds no content and no address, and starts with this version.
 - The size of the logo in the signature can be set with a slider next to the preview, which shows the real size.
 
 ### Changed

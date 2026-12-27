@@ -136,7 +136,8 @@ def is_not_customer(headers: dict, from_addr: str, extra_senders=None) -> list[s
 
 def classify(subject: str, text: str, headers: dict | None = None, from_addr: str = "",
              settings: dict | None = None) -> dict:
-    """Classify one mail. Returns primary, secondary, confidence, matched_keywords, sub_intents."""
+    """Classify one mail. Returns primary, secondary, confidence, matched_keywords, sub_intents and
+    matched_words: [category, the words as they stand in the mail]."""
     settings = settings or {}
     cls_settings = settings.get("classifier") or {}
     subject = subject or ""
@@ -149,23 +150,21 @@ def classify(subject: str, text: str, headers: dict | None = None, from_addr: st
     if reasons:
         return {
             "primary": "not_customer", "secondary": [], "confidence": 0.9,
-            "matched_keywords": [], "sub_intents": sub_intents, "not_customer_reasons": reasons,
+            "matched_keywords": [], "matched_words": [], "sub_intents": sub_intents, "not_customer_reasons": reasons,
         }
 
     scores: dict[str, float] = {}
     matched: list[str] = []
+    words: list[list[str]] = []
     for category, patterns in _patterns(cls_settings.get("keywords")).items():
         score = 0.0
         for regex, weight, source in patterns:
-            hit = False
-            if regex.search(subject):
-                score += weight * 1.5
-                hit = True
-            if regex.search(text):
-                score += weight
-                hit = True
-            if hit:
+            in_subject, in_text = regex.search(subject), regex.search(text)
+            score += weight * 1.5 if in_subject else 0
+            score += weight if in_text else 0
+            if in_subject or in_text:
                 matched.append(f"{category}:{source}")
+                words.append([category, " ".join((in_subject or in_text).group(0).split())])
         if score:
             scores[category] = score
     if "payment.klarna" in sub_intents:
@@ -175,7 +174,7 @@ def classify(subject: str, text: str, headers: dict | None = None, from_addr: st
     if not ranked or ranked[0][1] < THRESHOLD:
         return {
             "primary": "other", "secondary": [], "confidence": 0.3,
-            "matched_keywords": matched[:15], "sub_intents": sub_intents,
+            "matched_keywords": matched[:15], "matched_words": words[:15], "sub_intents": sub_intents,
         }
     primary, top = ranked[0]
     secondary = [cat for cat, score in ranked[1:] if score >= max(THRESHOLD, top * 0.5)]
@@ -183,5 +182,5 @@ def classify(subject: str, text: str, headers: dict | None = None, from_addr: st
     confidence = round(min(0.95, max(0.35, top / total if total else 0.0)), 2)
     return {
         "primary": primary, "secondary": secondary[:3], "confidence": confidence,
-        "matched_keywords": matched[:15], "sub_intents": sub_intents,
+        "matched_keywords": matched[:15], "matched_words": words[:15], "sub_intents": sub_intents,
     }

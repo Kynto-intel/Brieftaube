@@ -9,7 +9,7 @@ from __future__ import annotations
 import contextvars
 import threading
 
-from . import cases, drafts, mailcore, prepare, runtime, writer
+from . import cases, drafts, mailcore, prepare, privacy, runtime, writer
 
 MAX_NOTE = 500
 
@@ -55,7 +55,7 @@ def _write(store, draft, token, note, complete, mail, shopify_factory) -> None:
     ready = prepare.prepare(original, source.get("folder") or "INBOX", store, shopify_factory)
     prepare.require_order_data(ready)
     case = ready["case"]
-    out = writer.write(case, complete, may_skip=False, note=note)
+    out = writer.write(case, privacy.logged(complete, original, "page", note), may_skip=False, note=note)
     summary = {**cases.case_summary(case), "unsupported": writer.unsupported(out, case, note)}
     store.finish_rewrite(draft["id"], token, body=out["reply"], subject=out["subject"], case_id=ready["case_id"], case_summary=summary)
 
