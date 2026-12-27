@@ -52,6 +52,8 @@ If a task seems to need one of these, stop and ask the person you work for.
 - **No new dependencies.** The standard library and what Hermes brings along are enough.
 - **Texts of the page** go into both `locales/en.json` and `locales/de.json`. Then run
   `python scripts/sync_locales.py`. Never edit the block between the `LOCALES` markers in `desktop/plugin.js` by hand.
+- **Python files in the main folder** changed? Run `python scripts/sync_revision.py`. It updates `dashboard/revision.py`,
+  otherwise a running Hermes keeps using the old code after an update. A test checks this.
 - **German texts** use no dashes (`–`, `—`). A test checks this.
 - **Every setting** is listed in `config.example.yaml`.
 - **Docs belong to the change:** README for what users see, and an entry in `CHANGELOG.md`. Leave the version number

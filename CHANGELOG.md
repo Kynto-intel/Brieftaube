@@ -27,6 +27,9 @@
   Every reply is now written in a Hermes process of its own, which takes a few seconds longer.
 
 ### Fixed
+- **Updates that seemed to do nothing.** A running Hermes only loads a plugin again if a file in `dashboard/` changed, so
+  most changes only worked after a restart. Now each change of the code is noticed for the page. The automation and the
+  tools in the chat still need the restart.
 - **Wrong name in the greeting.** The model got the name of the sender's mail account, so a test mail was always answered
   with the shop owner's name. The plugin now takes the name written in the mail, else the one of the order, and only then
   the sender's name, but never in a test mail. For the name of the order, the Shopify app needs the field **Name** under

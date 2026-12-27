@@ -97,6 +97,7 @@ Now run the checks in the plugin folder:
 ```bash
 python -m pytest tests
 python scripts/sync_locales.py --check
+python scripts/sync_revision.py --check
 python -m hermes_cli.main plugins validate . --require-sdk
 ```
 
