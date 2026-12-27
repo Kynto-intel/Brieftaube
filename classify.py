@@ -5,7 +5,7 @@ starts). Matches in the subject count 1.5 times. Settings can add patterns:
 
     classifier:
       keywords:
-        order_status: {"sendungsverfolgung": 3}
+        order_status: ["wo steckt", {"sendungsverfolgung": 3}]   # with or without a weight
       not_customer_senders: ["newsletter@", "@notifications.example.com"]
 """
 
@@ -95,20 +95,92 @@ def _compile(table: dict[str, dict[str, float]]) -> dict[str, list[tuple[re.Patt
 _COMPILED = _compile(KEYWORDS)
 
 
-def _patterns(extra: dict | None):
-    if not extra:
-        return _COMPILED
-    merged = {cat: dict(words) for cat, words in KEYWORDS.items()}
-    for cat, words in extra.items():
-        if cat not in merged or not isinstance(words, dict):
-            continue
-        for word, weight in words.items():
+OWN_WEIGHT = 4.0  # like the clearest built-in words: one is enough
+
+
+def _weighted(words) -> dict[str, float]:
+    """{word: weight} of one category in the settings: a list of words and {word: weight}, or one such object."""
+    out: dict[str, float] = {}
+    for entry in words if isinstance(words, list) else [words]:
+        for word, weight in entry.items() if isinstance(entry, dict) else [(entry, OWN_WEIGHT)]:
             try:
-                # Settings hold plain words, not regular expressions.
-                merged[cat][re.escape(str(word).lower())] = float(weight)
+                if isinstance(word, (str, int)) and str(word).strip():
+                    out[str(word).strip().lower()] = float(weight)
             except (TypeError, ValueError):
                 continue
+    return out
+
+
+def _patterns(extra: dict | None):
+    if not isinstance(extra, dict) or not extra:
+        return _COMPILED
+    merged = {cat: dict(words) for cat, words in KEYWORDS.items()}
+    for cat in merged:
+        # Settings hold plain words, not regular expressions.
+        merged[cat].update({re.escape(word): weight for word, weight in _weighted(extra.get(cat)).items()})
     return _compile(merged)
+
+
+# ------------------------------------------------------------------- words of the shop owner
+
+SENDERS = "not_customer_senders"
+WORDS_MAX = 50
+WORD_LENGTH = (3, 60)
+
+
+class WordError(ValueError):
+    """A word from the form is not acceptable."""
+
+
+def known_words() -> dict:
+    """The built-in words that are plain words, for the page. The others are patterns."""
+    return {cat: [w for w in words if re.fullmatch(r"[\w -]+", w)] for cat, words in KEYWORDS.items()}
+
+
+def _stored(settings: dict) -> tuple[dict, dict, list]:
+    """(classifier setting, {category: {word: weight}}, its senders)."""
+    setting = settings.get("classifier")
+    setting = setting if isinstance(setting, dict) else {}
+    words = setting.get("keywords")
+    words = words if isinstance(words, dict) else {}
+    senders = setting.get(SENDERS)
+    return setting, {cat: _weighted(words.get(cat)) for cat in KEYWORDS}, senders if isinstance(senders, list) else []
+
+
+def own_words(settings: dict) -> dict:
+    """{category: [word], not_customer_senders: [part of an address]} from the settings."""
+    _, words, senders = _stored(settings)
+    return {**{cat: list(words[cat]) for cat in KEYWORDS}, SENDERS: [str(s) for s in senders]}
+
+
+def _word_list(value, field: str) -> list[str]:
+    raw = value if isinstance(value, list) else re.split(r"[,;\n]", str(value or ""))
+    words = list(dict.fromkeys(w for w in (" ".join(str(x or "").split()).lower() for x in raw) if w))
+    low, high = WORD_LENGTH
+    bad = next((w for w in words if not low <= len(w) <= high), None)
+    if bad:
+        raise WordError(f"{field}: {low} to {high} characters each, not: {bad[:high]}")
+    if len(words) > WORDS_MAX:
+        raise WordError(f"{field}: at most {WORDS_MAX} words")
+    return words
+
+
+def clean_words(value, settings: dict) -> dict:
+    """The new ``classifier`` setting from the form. A weight set in config.yaml stays with its word.
+
+    Lists, not {word: weight}: Hermes merges objects into the stored ones, so a deleted word would come back."""
+    if not isinstance(value, dict):
+        raise WordError("keywords: expected an object")
+    setting, old, _ = _stored(settings)
+    keywords = {}
+    for cat in KEYWORDS:
+        keywords[cat] = [w if old[cat].get(w, OWN_WEIGHT) == OWN_WEIGHT else {w: old[cat][w]}
+                         for w in _word_list(value.get(cat), cat)]
+    senders = _word_list(value.get(SENDERS), SENDERS)
+    vague = next((s for s in senders if "@" not in s and "." not in s), None)
+    if vague:
+        raise WordError(f"{SENDERS}: an address or a part of one with @ or a dot, not: {vague}")
+    return {**setting, "keywords": keywords, SENDERS: senders}
 
 
 def is_not_customer(headers: dict, from_addr: str, extra_senders=None) -> list[str]:

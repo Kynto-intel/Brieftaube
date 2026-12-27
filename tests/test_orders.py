@@ -138,3 +138,28 @@ def test_minimize_drops_address_and_phone():
     assert "Musterweg" not in flat and "+49" not in flat and "kunde@example.org" not in flat
     assert m["shipping_country"] == "DE" and m["total"] == {"amount": "39.90", "currency": "EUR"}
     assert m["fulfillments"][0]["tracking"][0]["company"] == "DHL"
+
+
+def _foreign_order():
+    return FakeClient(by_name={"#1234": order("#1234", email="muell@example.net")})
+
+
+def test_number_and_address_of_the_order_together_count():
+    named = orders.named_addresses("Bestellt mit Muell@Example.net.", "kunde@example.org")
+    res = orders.lookup(["#1234"], "kunde@example.org", _foreign_order(), named=named)
+    assert res["ownership"] == "named" and [o["name"] for o in res["orders"]] == ["#1234"] and not res["withheld_numbers"]
+
+
+@pytest.mark.parametrize("text", ["Bestellt mit andere@example.net", "xmuell@example.net", "muell@example.net.evil.example",
+                                  " ".join(f"m{i}@example.net" for i in range(5)) + " muell@example.net"])
+def test_wrong_or_guessed_addresses_do_not_count(text):
+    res = orders.lookup(["#1234"], "k@example.org", _foreign_order(), named=orders.named_addresses(text, "k@example.org"))
+    assert res["ownership"] == "mismatch" and res["orders"] == []
+
+
+def test_confirmed_covers_only_the_named_order():
+    client = _foreign_order()
+    client.by_name["#1235"] = order("#1235", email="andere@example.net")
+    res = orders.lookup(["#1234", "#1235"], "kunde@example.org", client, confirmed=["#1234"])
+    assert res["ownership"] == "mismatch" and res["withheld_numbers"] == ["#1235"]
+    assert orders.lookup(["#1234"], "kunde@example.org", client, confirmed=["#1234"])["ownership"] == "confirmed"

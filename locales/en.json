@@ -166,8 +166,8 @@
     "lookup_none": "nothing found",
     "lookup_unavailable": "Shopify not set up",
     "none": "none",
-    "mismatch_warning": "Warning: order {numbers} belongs to a different e-mail address than the sender. No order data was used. You decide. Was this a test of yours? Then enter your address as admin address in the setup and have the reply written again.",
-    "unverified_warning": "Warning: order {numbers} could not be matched to the sender. No order data was used. You decide.",
+    "mismatch_warning": "Order {numbers} belongs to a different e-mail address. Many people order with a second address, but it may also be a stranger asking. So the AI uses no order data yet and kindly asks for the address of the order.",
+    "unverified_warning": "Order {numbers} could not be matched to the sender, because Shopify gives no e-mail address for it. So the AI uses no order data yet.",
     "not_found": "Not found in Shopify: {numbers}",
     "klarna": "Klarna question",
     "legacy": "Older draft card: read only. Ask for a new draft to send it.",
@@ -195,7 +195,11 @@
     "wish": "What should be different? (optional)",
     "wish_example": "e.g. shorter and more casual",
     "save_hint": "Ctrl + Enter saves.",
-    "click_to_edit": "Click to edit"
+    "click_to_edit": "Click to edit",
+    "assign_hint": "Do you know the person, or does the name in Shopify match? Then assign the order. The reply is written again with the order data, nothing is sent. If this was a test of yours, enter your address as admin address in the setup.",
+    "assign": "Belongs to this person",
+    "named": "The person writes from another address, but named the address of the order in the mail.",
+    "confirmed": "The order belongs to a different address. You assigned it to this person."
   },
   "categories": {
     "order_status": "Where is my order",
@@ -234,7 +238,7 @@
     "rule_product_question": "Product question",
     "rule_other": "Other",
     "custom_title": "Own rules",
-    "custom_intro": "For everything missing above. The rule applies when one of your keywords is in the subject or text of the mail. It is added to the rule of the topic.",
+    "custom_intro": "For everything missing above: a topic of your own with your own keywords. The rule applies if one of them is in the subject or text of the mail. It is added to the rule of the topic.",
     "custom_name": "Name",
     "custom_keywords": "Keywords, separated by commas",
     "custom_keywords_hint": "The start of a word counts: “gift” also finds “gifts”.",
@@ -243,7 +247,13 @@
     "custom_add": "Add rule",
     "custom_delete": "Delete rule",
     "custom_none": "You have no own rules yet.",
-    "custom_unsaved": "Not saved yet."
+    "custom_unsaved": "Not saved yet.",
+    "words_title": "Words for recognising topics",
+    "words_intro": "Brieftaube recognises the topic of a mail by these words, without AI. It already knows many. Enter what else your customers write, separated by commas.",
+    "words_hint": "The start of a word counts: \"parcel\" also finds \"parcels\". A word of your own counts strongly. If several topics fit, the one with the most matches wins. \"Privacy\" above each mail shows what it was recognised by.",
+    "words_known": "Already included, among others: {words}",
+    "words_senders": "Never a customer: senders the automation should skip",
+    "words_senders_hint": "An address or a part of one, for example \"@supplier.com\". Careful with \"@gmail.com\": that would also hit customers."
   },
   "signature": {
     "title": "Signature",
@@ -431,6 +441,9 @@
     "not_withheld": "The data of order {numbers}. It only learns that the number does not match the sender",
     "not_order": "The mail address of the order",
     "not_secrets": "Passwords and credentials",
-    "chat": "This does not hold for the chat: if you have a mail read or answered there, the model of the chat also gets the sender's address, and with lists the sender and subject of several mails. The log notes mails that were read or prepared, but not lists."
+    "chat": "This does not hold for the chat: if you have a mail read or answered there, the model of the chat also gets the sender's address, and with lists the sender and subject of several mails. The log notes mails that were read or prepared, but not lists.",
+    "named": "The order belongs to a different address. But both the number and the address of the order are in the mail, so it counts as their own.",
+    "confirmed": "The order belongs to a different address. You assigned it to this person.",
+    "own_rules": "Your own rules"
   }
 }

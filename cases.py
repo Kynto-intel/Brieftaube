@@ -19,9 +19,11 @@ INSTRUCTIONS = [
     "not be found and ask the customer to check it.",
     "If lookup.ownership is 'mismatch' or 'unverified', do not mention any order details and do not "
     "confirm or deny that the order exists. Do not ask for the order number again: the customer "
-    "already gave it. Ask the customer to reply from the e-mail address used for the order, or to "
-    "tell which e-mail address was used for it. Tell the user (the shop owner) that the order could "
+    "already gave it. Many people order with another e-mail address: ask kindly which one was used for the "
+    "order, it is enough to write it in the reply. Tell the user (the shop owner) that the order could "
     "not be matched to the sender and that they must decide.",
+    "If lookup.ownership is 'named' (the customer wrote the e-mail address of the order in the mail) or 'confirmed' "
+    "(the user assigned the order to this sender), use the order like the sender's own.",
     "If 'test' is true, the mail comes from the shop owner's own admin address and is a test: treat the order "
     "as the sender's own (also if lookup.ownership is 'owner') and write the draft exactly as for the real "
     "customer. Never mention in the draft that it is a test or that the order belongs to someone else. Tell the "
@@ -84,9 +86,10 @@ def test_mark(mail: dict, settings: dict) -> dict:
     return {"test": True, "test_to": orders.sender_address(mail.get("from_addr") or "")}
 
 
-def build_case(mail: dict, settings: dict, shopify, signature: bool = False) -> dict:
+def build_case(mail: dict, settings: dict, shopify, signature: bool = False, confirmed=()) -> dict:
     """Case package for one parsed mail (see mailcore.parse_message). ``shopify`` may be None.
-    ``signature``: a signature is set up and will be appended on sending."""
+    ``signature``: a signature is set up and will be appended on sending.
+    ``confirmed``: orders the shop owner has assigned to this sender."""
     settings = settings or {}
     full_text = mail.get("text") or ""
     text = textutil.strip_quotes(full_text)
@@ -95,12 +98,17 @@ def build_case(mail: dict, settings: dict, shopify, signature: bool = False) -> 
     subject = mail.get("subject") or ""
     classification = classify.classify(subject, text, mail.get("headers"), mail.get("from_addr"), settings)
     candidates = orders.extract_candidates(subject, text, settings)
+    # The customer often names the address in a second mail, with the order number only in the text quoted below.
+    named = orders.named_addresses(f"{subject}\n{full_text}", mail.get("from_addr") or "")
+    if named and not candidates:
+        candidates = orders.extract_candidates(subject, full_text, settings)
     trusted_owner, owner_note = owner_exception(mail, settings)
     if classification["primary"] == "not_customer":
         lookup = {"method": "none", "searched_numbers": [], "not_found_numbers": [],
                   "withheld_numbers": [], "ownership": "not_applicable", "orders": [], "error": None}
     else:
-        lookup = orders.lookup(candidates, mail.get("from_addr") or "", shopify, trusted_owner=trusted_owner)
+        lookup = orders.lookup(candidates, mail.get("from_addr") or "", shopify, trusted_owner=trusted_owner,
+                               named=named, confirmed=confirmed)
     deadlines = replies.order_deadlines(settings)
     found_orders = [{**o, **replies.order_stage(o, deadlines)} for o in lookup.pop("orders", [])]
     notes = [owner_note] if owner_note else []

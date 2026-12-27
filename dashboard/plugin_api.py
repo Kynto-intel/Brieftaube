@@ -41,6 +41,7 @@ providers = importlib.import_module(f"{_PKG}.providers")
 runtime = importlib.import_module(f"{_PKG}.runtime")
 drafts = importlib.import_module(f"{_PKG}.drafts")
 replies = importlib.import_module(f"{_PKG}.replies")
+classify = importlib.import_module(f"{_PKG}.classify")
 shopify_client = importlib.import_module(f"{_PKG}.shopify_client")
 automation = importlib.import_module(f"{_PKG}.automation")
 rewrite = importlib.import_module(f"{_PKG}.rewrite")
@@ -308,6 +309,8 @@ def _replies_state() -> dict:
         "general": general.strip() if isinstance(general, str) else "",
         "topic_rules": replies.topic_rules(settings),
         "custom_rules": replies.custom_rules(settings),
+        "keywords": classify.own_words(settings),
+        "known_words": classify.known_words(),
         "order_deadlines": replies.order_deadlines(settings),
         "signature": _signature_form(settings),
     }
@@ -342,6 +345,12 @@ def _save_custom(payload: dict) -> dict:
     rules = replies.clean_custom(payload.get("custom_rules"))
     runtime.save_setting("custom_rules", rules)
     return {"ok": True, "custom_rules": rules}
+
+
+def _save_keywords(payload: dict) -> dict:
+    setting = classify.clean_words(payload.get("keywords"), runtime.settings())
+    runtime.save_setting("classifier", setting)
+    return {"ok": True, "keywords": classify.own_words({"classifier": setting})}
 
 
 def _save_signature(payload: dict) -> dict:
@@ -385,6 +394,14 @@ async def post_topics_save(body: dict):
 async def post_custom_save(body: dict):
     try:
         return await _run(_save_custom, body or {})
+    except Exception as e:
+        return _fail(e)
+
+
+@_routes.post("/replies/keywords/save")
+async def post_keywords_save(body: dict):
+    try:
+        return await _run(_save_keywords, body or {})
     except Exception as e:
         return _fail(e)
 
@@ -724,11 +741,18 @@ async def post_drafts_delete(body: dict):
         return _fail(e)
 
 
+def _numbers(body: dict | None) -> list[str]:
+    """Withheld orders the user has just assigned to the customer; the draft decides which of them count."""
+    raw = (body or {}).get("confirm_orders")
+    return [str(n) for n in raw] if isinstance(raw, list) else []
+
+
 @_routes.post("/draft/{draft_id}/rewrite")
 async def post_rewrite(draft_id: str, body: dict | None = None):
     """Start a new version and return at once; the page asks for the draft until ``rewriting`` is false."""
     try:
-        return await _run(lambda: _public(rewrite.start(draft_id, (body or {}).get("note"), complete=model.complete)))
+        return await _run(lambda: _public(rewrite.start(
+            draft_id, (body or {}).get("note"), complete=model.complete, confirm=_numbers(body))))
     except Exception as e:
         return _fail(e)
 

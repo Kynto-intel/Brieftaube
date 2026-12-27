@@ -141,6 +141,11 @@ def _iso(ts: float) -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ts))
 
 
+def _sender(mail: dict) -> list[str]:
+    sender = str(mail.get("from_addr") or "").strip().casefold()
+    return [sender, str(mail.get("reply_to_addr") or "").strip().casefold() or sender]
+
+
 class Store:
     def __init__(self, root: Path):
         self.root = Path(root)
@@ -337,6 +342,23 @@ class Store:
         return {"deleted": deleted, "kept": kept}
 
     # ------------------------------------------------------------ a new version
+    def confirm_orders(self, draft_id: str, numbers, mail: dict) -> None:
+        """The shop owner says these withheld orders belong to the sender of this mail."""
+        with _LOCK, self._file_lock(draft_id):
+            draft = self.get(draft_id)
+            held = (draft.get("case_summary") or {}).get("withheld_numbers") or []
+            numbers = [n for n in held if n in (numbers or [])]
+            if numbers:
+                old = (draft.get("confirmed") or {}).get("orders") or []
+                draft["confirmed"] = {"sender": _sender(mail), "orders": [*old, *(n for n in numbers if n not in old)]}
+                self._save(draft)
+
+    def confirmed_orders(self, mail: dict) -> list[str]:
+        """Orders assigned to the sender of this mail, in this or an earlier draft. A different Reply-To does not
+        count: with a forged sender the answer would leave with someone else's order."""
+        found = [d["confirmed"] for d in self._all_drafts() if isinstance(d.get("confirmed"), dict)]
+        return [n for c in found if c.get("sender") == _sender(mail) for n in c.get("orders") or []]
+
     def begin_rewrite(self, draft_id: str) -> dict:
         """Mark a draft as being written again. A discarded one is open again from here on."""
         with _LOCK, self._file_lock("create"), self._file_lock(draft_id):

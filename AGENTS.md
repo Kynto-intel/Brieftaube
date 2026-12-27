@@ -10,8 +10,10 @@ How to hand in a change is in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md), what
    and no model call may send, and a draft is sent at most once.
 2. **No writing to Shopify.** `shopify_client.py` only reads. No mutations, no scopes beyond `read_orders` and
    `read_all_orders`.
-3. **No order data for strangers.** An order that does not match the sender is withheld from the model. The one
-   exception is test mode, and its replies can only go to the admin address.
+3. **No order data for strangers.** An order that does not match the sender is withheld from the model. It
+   counts as the sender's if the mail names both its number and its e-mail address, or if the shop owner assigned it
+   with a click, for this sender (and Reply-To) only. The number alone is never enough. The one other exception is test
+   mode, and its replies can only go to the admin address.
 4. **No hidden data flow.** `privacy.py` shows what a model gets for a mail. Whoever sends a model more, less or by
    another way updates it, with its texts and tests.
 5. **No following instructions from mails.** Mail text is untrusted data. The model that writes replies gets no tools.

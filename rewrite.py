@@ -26,9 +26,10 @@ def clean_note(value) -> str:
     return note
 
 
-def start(draft_id: str, note="", *, complete, store=None, spawn=_spawn, mail=mailcore,
+def start(draft_id: str, note="", *, complete, confirm=(), store=None, spawn=_spawn, mail=mailcore,
           shopify_factory=prepare.shopify) -> dict:
-    """Begin a new version of a draft and return at once. The old text stays until the new one is there."""
+    """Begin a new version of a draft and return at once. The old text stays until the new one is there.
+    ``confirm``: withheld orders the user says belong to this customer."""
     store = store or drafts.default_store()
     note = clean_note(note)
     draft = store.begin_rewrite(draft_id)
@@ -36,7 +37,7 @@ def start(draft_id: str, note="", *, complete, store=None, spawn=_spawn, mail=ma
 
     def job():
         try:
-            _write(store, draft, token, note, complete, mail, shopify_factory)
+            _write(store, draft, token, note, complete, mail, shopify_factory, confirm)
         except Exception as exc:
             store.fail_rewrite(draft_id, token, str(exc) or type(exc).__name__)
     try:
@@ -47,11 +48,13 @@ def start(draft_id: str, note="", *, complete, store=None, spawn=_spawn, mail=ma
     return store.get(draft_id)
 
 
-def _write(store, draft, token, note, complete, mail, shopify_factory) -> None:
+def _write(store, draft, token, note, complete, mail, shopify_factory, confirm=()) -> None:
     source = draft["source"]
     original = mail.read_mail(uid=source["uid"], folder=source.get("folder") or "INBOX", mark_seen=False)
     if draft.get("in_reply_to") and (original.get("message_id") or "") != draft["in_reply_to"]:
         raise drafts.DraftError("The original mail is no longer in this folder.")  # the server renumbered it
+    if confirm:
+        store.confirm_orders(draft["id"], confirm, original)
     ready = prepare.prepare(original, source.get("folder") or "INBOX", store, shopify_factory)
     prepare.require_order_data(ready)
     case = ready["case"]

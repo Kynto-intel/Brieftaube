@@ -43,6 +43,14 @@ def number_rules(settings: dict | None) -> dict:
     return {"prefix": prefix, "min_digits": min_d, "max_digits": max_d}
 
 
+_ADDRESS = re.compile(r"[\w.+%'-]+@[\w-]+(?:\.[\w-]+)+")
+MAX_NAMED = 5
+
+# Ownership of an order found by number, the most careful answer first.
+WITHHELD = ("mismatch", "unverified")
+SHOWN = ("owner", "confirmed", "named", "match")
+
+
 def extract_candidates(subject: str, text: str, settings: dict | None = None) -> list[str]:
     """Order names like ``#1234`` found in subject and text (max 3, subject first)."""
     rules = number_rules(settings)
@@ -150,11 +158,22 @@ def _note_field_errors(nodes: list, result: dict) -> None:
                 result["warnings"].append("email_field_not_available")
 
 
-def lookup(candidates: list[str], sender: str, client, trusted_owner: bool = False) -> dict:
+def named_addresses(text: str, sender: str = "") -> list[str]:
+    """Other e-mail addresses written in the mail. Empty for a long list: that is guessing, not a customer."""
+    own = sender_address(sender).casefold()
+    found = dict.fromkeys(a.casefold() for a in _ADDRESS.findall(text or ""))
+    found.pop(own, None)
+    return list(found) if len(found) <= MAX_NAMED else []
+
+
+def lookup(candidates: list[str], sender: str, client, trusted_owner: bool = False, named=(), confirmed=()) -> dict:
     """Run the lookup rules. ``client`` needs ``find_orders(query, first)`` or is None.
 
     ``trusted_owner`` (shop owner's own test address, see cases.owner_exception) keeps orders that
-    belong to other addresses instead of withholding them; their ownership is reported as ``owner``."""
+    belong to other addresses instead of withholding them; their ownership is reported as ``owner``.
+    ``named``: addresses written in the mail. An order the mail names by number and by its address counts as the
+    customer's (``named``): a stranger may guess a number, but not the address with it. ``confirmed``: order names
+    the shop owner has assigned to this sender (``confirmed``)."""
     result = {
         "method": "none",
         "searched_numbers": list(candidates or []),
@@ -181,32 +200,25 @@ def lookup(candidates: list[str], sender: str, client, trusted_owner: bool = Fal
                 result["not_found_numbers"].append(name)
         if real:
             result["method"] = "order_number"
-            states = []
+            states = set()
             for node in real:
                 emails = _order_emails(node)
-                if not emails and trusted_owner:
-                    states.append("owner")
-                    result["orders"].append(minimize(node))
-                elif not emails:
-                    states.append("unverified")
-                    result["withheld_numbers"].append(node.get("name"))
-                elif sender_cf and sender_cf in emails:
-                    states.append("match")
-                    result["orders"].append(minimize(node))
+                if sender_cf and sender_cf in emails:
+                    state = "match"
                 elif trusted_owner:
-                    states.append("owner")
-                    result["orders"].append(minimize(node))
+                    state = "owner"
+                elif node.get("name") in confirmed:
+                    state = "confirmed"
+                elif emails & set(named):
+                    state = "named"
                 else:
-                    states.append("mismatch")
+                    state = "mismatch" if emails else "unverified"
+                states.add(state)
+                if state in WITHHELD:
                     result["withheld_numbers"].append(node.get("name"))
-            if "mismatch" in states:
-                result["ownership"] = "mismatch"
-            elif "unverified" in states:
-                result["ownership"] = "unverified"
-            elif "owner" in states:
-                result["ownership"] = "owner"
-            else:
-                result["ownership"] = "match"
+                else:
+                    result["orders"].append(minimize(node))
+            result["ownership"] = next(s for s in (*WITHHELD, *SHOWN) if s in states)
             return result
         if not sender_cf:
             return result

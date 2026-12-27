@@ -30,10 +30,13 @@ Built with AI, and open about it: see [Built with AI](#built-with-ai).
   by number only. If none is found, the sender's last orders are looked up by e-mail address only. An order whose
   e-mail does not match the sender is **withheld** from the agent, so a stranger cannot get order details by
   naming someone else's order number.
+- **Ordered with another address?** Many people do. The reply then asks which address was used. Once the customer names
+  it together with the order number, the order counts as theirs. You can also assign it yourself with a click on the draft.
 - **Shop facts from your settings.** Payment methods (and methods you do *not* offer) come from your config, so
   the agent never guesses them.
 - **Your rules.** General writing rules and rules per topic, edited in the app. The agent only gets the rules that fit
   the mail; "where is my order" is split by the state of the order (unpaid, not shipped, shipped, late).
+- **Your own words.** Under "Topics" you add the words your customers use, per topic, and senders that are never customers.
 - **Your own rules.** Add rules with keywords for anything the topics do not cover.
 - **Your choice of AI model** for the drafts, separate from the model of the chat, with a button to try it out. The page
   tells you whether it runs on your computer or where the mail goes.

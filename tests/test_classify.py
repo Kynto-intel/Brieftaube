@@ -1,5 +1,6 @@
 import pytest
 
+from brieftaube import classify as words
 from brieftaube.classify import classify
 
 
@@ -74,3 +75,32 @@ def test_subject_weighs_more():
     b = classify("Paket", "Umtausch")
     assert a["primary"] == "return_exchange" and b["primary"] in ("return_exchange", "other")
     assert a["confidence"] >= b["confidence"]
+
+
+def test_own_words_with_and_without_weight():
+    settings = {"classifier": {"keywords": {"order_status": ["Wo steckt", {"päckchen": 3}], "payment": "kaputt", "nix": ["x"]}}}
+    assert classify("Frage", "Wo steckt das?", settings=settings)["primary"] == "order_status"
+    assert classify("Frage", "Mein Päckchen?", settings=settings)["matched_words"] == [["order_status", "Päckchen"]]
+
+
+def test_words_from_the_form():
+    stored = {"classifier": {"keywords": {"payment": {"skonto": 2, "weg": 3}}, "other_key": 1}}
+    new = words.clean_words({"payment": "Skonto, Straßengeld ,skonto\nzweites wort", "not_customer_senders": "@Lieferant.de"}, stored)
+    assert new["keywords"]["payment"] == [{"skonto": 2.0}, "straßengeld", "zweites wort"]
+    assert new["not_customer_senders"] == ["@lieferant.de"] and new["other_key"] == 1
+    assert words.own_words({"classifier": new})["payment"] == ["skonto", "straßengeld", "zweites wort"]
+    # Hermes merges objects into the stored ones: every value must be a list, or deleted words come back.
+    assert all(isinstance(v, list) for v in new["keywords"].values()) and set(new["keywords"]) == set(words.KEYWORDS)
+
+
+@pytest.mark.parametrize("bad", [{"payment": "ab"}, {"payment": "x" * 61}, {"payment": [f"wort{i}" for i in range(51)]},
+                                 {"not_customer_senders": "kunde"}, []])
+def test_bad_words_are_refused(bad):
+    with pytest.raises(words.WordError):
+        words.clean_words(bad, {})
+
+
+def test_broken_settings_do_not_break_the_page():
+    for broken in ({}, {"classifier": None}, {"classifier": {"keywords": ["x"], "not_customer_senders": "x"}}):
+        assert not any(words.own_words(broken).values())
+    assert "versand" in words.known_words()["order_status"]

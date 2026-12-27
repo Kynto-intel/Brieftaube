@@ -236,3 +236,51 @@ def test_deleting_while_writing_wins(store):
     store.delete([d["id"]])
     jobs[0]()
     assert store.list() == []
+
+
+# ------------------------------------------------------- ordered with another address
+
+def test_customer_names_the_address_in_a_second_mail(store):
+    text = "Das war kunde@example.net\n\nAm 12.03.2026 um 10:15 schrieb Shop:\n> Welche Adresse?\n>> " + ORDER
+    model = Model()
+    d = suggest(store, model, mail("Re: Ihre Frage", text))
+    sent = json.loads(model.calls[0][0][1]["content"])
+    assert sent["orders"][0]["name"] == "#1234" and sent["lookup"]["ownership"] == "match"
+    assert d["case_summary"]["ownership"] == "named"
+
+
+def test_address_alone_is_no_proof(store):
+    d = suggest(store, Model(), mail("Frage", "Meine Adresse ist kunde@example.net, wo bleibt es?"))
+    assert d["case_summary"]["orders"] == []
+
+
+def confirm(store, draft_id, model, m, numbers):
+    return rewrite.start(draft_id, complete=model, confirm=numbers, store=store, spawn=now, mail=Box(m), shopify_factory=shop)
+
+
+def test_owner_assigns_a_withheld_order(store):
+    m, model = mail("Frage", ORDER), Model("<reply>Mit Daten</reply>")
+    d = suggest(store, Model(), m)
+    assert d["case_summary"]["withheld_numbers"] == ["#1234"]
+    assert again(store, d["id"], Model(), m)["case_summary"]["orders"] == []  # writing again alone assigns nothing
+    d = confirm(store, d["id"], model, m, ["#1234", "#9999"])
+    assert d["case_summary"]["ownership"] == "confirmed" and d["confirmed"]["orders"] == ["#1234"]
+    assert json.loads(model.calls[0][0][1]["content"])["orders"][0]["name"] == "#1234"
+    assert again(store, d["id"], Model(), m)["case_summary"]["orders"] == ["#1234"]
+
+
+def test_assignment_holds_for_this_sender_only(store):
+    m = mail("Frage", ORDER)
+    d = suggest(store, Model(), m)
+    confirm(store, d["id"], Model(), m, ["#1234"])
+    assert store.confirmed_orders(mail("Danke", "Und wann kommt #1234?")) == ["#1234"]
+    assert store.confirmed_orders(mail("Frage", ORDER, sender="fremd@example.org")) == []
+    assert store.confirmed_orders(mail("Frage", ORDER, reply_to_addr="fremd@example.org")) == []
+    store.delete([d["id"]])
+    assert store.confirmed_orders(m) == []
+
+
+def test_only_withheld_orders_can_be_assigned(store):
+    m = mail("Frage", ORDER)
+    d = confirm(store, suggest(store, Model(), m)["id"], Model(), m, ["#7777"])
+    assert "confirmed" not in d and d["case_summary"]["ownership"] == "mismatch"

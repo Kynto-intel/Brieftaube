@@ -515,3 +515,20 @@ def test_mail_privacy_leaves_the_mail_unread(client, monkeypatch):
     assert info["ok"] and asked == [False]
     assert info["sorting"]["primary"] == "size_fit" and info["log"]["calls"] == []
     assert "kim@example.com" not in info["data"] and info["shop"]["method"] == "unavailable"
+
+
+def test_keywords_endpoint(client):
+    saved = client.post("/replies/keywords/save", json={"keywords": {"payment": "Skonto, Anzahlung"}}).json()
+    assert saved["ok"] and saved["keywords"]["payment"] == ["skonto", "anzahlung"]
+    state = client.get("/replies").json()
+    assert state["keywords"] == saved["keywords"] and "paypal" in state["known_words"]["payment"]
+    assert client.post("/replies/keywords/save", json={"keywords": {"payment": "ab"}}).json()["ok"] is False
+    assert client.get("/replies").json()["keywords"] == saved["keywords"]
+
+
+def test_assigning_an_order_passes_only_numbers(client, monkeypatch):
+    seen = []
+    monkeypatch.setattr(api.rewrite, "start", lambda draft_id, note, **kw: seen.append(kw["confirm"]) or _draft(api.drafts.default_store()))
+    for body in ({"confirm_orders": ["#1234"]}, {"confirm_orders": "#1234"}, {}):
+        assert client.post("/draft/abc/rewrite", json=body).json()["ok"]
+    assert seen == [["#1234"], [], []]

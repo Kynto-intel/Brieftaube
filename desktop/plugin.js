@@ -21,11 +21,14 @@ const LOCALES = /* LOCALES:BEGIN */{
     "card": {
       "answered_failed": "Originalmail nicht als beantwortet markiert: {error}",
       "answered_ok": "Originalmail als beantwortet markiert.",
+      "assign": "Gehört zu dieser Person",
+      "assign_hint": "Kennst du die Person oder passt der Name in Shopify? Dann ordne die Bestellung zu. Die Antwort wird mit den Bestelldaten neu geschrieben, gesendet wird nichts. War das ein Test von dir, trag deine Adresse in der Einrichtung als Admin-Mail ein.",
       "body": "Nachricht",
       "cancel": "Abbrechen",
       "click_to_edit": "Zum Bearbeiten klicken",
       "concern": "Anliegen",
       "confirm_send": "Bestätigen & senden",
+      "confirmed": "Die Bestellung läuft auf eine andere Adresse. Du hast sie dieser Person zugeordnet.",
       "custom_rules": "Eigene Regeln",
       "discard": "Verwerfen",
       "discarded_notice": "Entwurf verworfen.",
@@ -43,7 +46,8 @@ const LOCALES = /* LOCALES:BEGIN */{
       "lookup_none": "nichts gefunden",
       "lookup_order_number": "per Bestellnummer",
       "lookup_unavailable": "Shopify nicht eingerichtet",
-      "mismatch_warning": "Achtung: Bestellung {numbers} gehört zu einer anderen E-Mail-Adresse als der Absender. Es wurden keine Bestelldaten verwendet. Du entscheidest. War das ein Test von dir? Dann trag deine Adresse in der Einrichtung als Admin-Mail ein und lass die Antwort neu schreiben.",
+      "mismatch_warning": "Bestellung {numbers} läuft auf eine andere E-Mail-Adresse. Viele bestellen mit einer zweiten Adresse, es kann aber auch jemand Fremdes fragen. Deshalb nutzt die KI noch keine Bestelldaten und fragt freundlich nach der Adresse der Bestellung.",
+      "named": "Die Person schreibt von einer anderen Adresse, hat in der Mail aber die Adresse der Bestellung genannt.",
       "needs_check": "In der Antwort fehlt noch eine Angabe. Suche die Stelle „[bitte prüfen“, trage sie über Bearbeiten ein und speichere. Erst dann kannst du senden.",
       "none": "keine",
       "not_found": "In Shopify nicht gefunden: {numbers}",
@@ -78,7 +82,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "title": "E-Mail-Entwurf",
       "to": "An",
       "unsupported": "Bitte prüfen, das steht weder in der Mail noch in der Bestellung oder deinen Angaben: {list}",
-      "unverified_warning": "Achtung: Bestellung {numbers} konnte dem Absender nicht zugeordnet werden. Es wurden keine Bestelldaten verwendet. Du entscheidest.",
+      "unverified_warning": "Bestellung {numbers} konnte dem Absender nicht zugeordnet werden, weil Shopify keine E-Mail-Adresse dazu nennt. Deshalb nutzt die KI noch keine Bestelldaten.",
       "wish": "Was soll anders werden? (freiwillig)",
       "wish_example": "z. B. kürzer und lockerer",
       "writing": "Die Antwort wird geschrieben. Das dauert meist unter einer Minute, bei langsamen Modellen länger."
@@ -229,6 +233,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "changed": "mit einem anderen Stand der Daten als unten",
       "chat": "Im Chat gilt das nicht: Lässt du dort eine Mail lesen oder beantworten, bekommt das Modell des Chats auch die Absenderadresse, und bei Listen Absender und Betreff mehrerer Mails. Das Protokoll merkt sich gelesene und vorbereitete Mails, Listen nicht.",
       "concern": "Anliegen",
+      "confirmed": "Die Bestellung läuft auf eine andere Adresse. Du hast sie dieser Person zugeordnet.",
       "date": "Datum",
       "empty": "leer",
       "exact": "Genaue Daten ansehen ({count} Zeichen)",
@@ -248,6 +253,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "mail_server_what": "{host}: die ganze Mail mit Anhängen. Die Anhänge werden nicht ausgewertet.",
       "main_model": "Hauptmodell von Hermes",
       "model": "Modell",
+      "named": "Die Bestellung läuft auf eine andere Adresse. Nummer und Adresse der Bestellung stehen aber beide in der Mail, deshalb zählt sie als eigene.",
       "no_words": "keinem bekannten Wort",
       "not": "Das bekommt sie nicht",
       "not_address": "Mailadresse des Absenders ({address})",
@@ -259,6 +265,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "orders": "Bestellung",
       "orders_none": "keine Bestelldaten",
       "orders_what": "{names} mit Datum, Zahlung, Betrag, Artikeln, Versand mit Sendungsnummer, Erstattungen und Lieferland",
+      "own_rules": "Eigene Regeln",
       "plugin_adds": "Vom Plugin",
       "plugin_adds_what": "Sprache, Einordnung und Ergebnis der Bestellsuche",
       "reason_auto_submitted": "automatisch verschickt",
@@ -300,7 +307,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "custom_add": "Regel hinzufügen",
       "custom_delete": "Regel löschen",
       "custom_enabled": "Regel ist an",
-      "custom_intro": "Für alles, was oben fehlt. Die Regel gilt, wenn eines deiner Stichwörter im Betreff oder Text der Mail steht. Sie kommt zur Regel des Themas dazu.",
+      "custom_intro": "Für alles, was oben fehlt: dein eigenes Thema mit eigenen Stichwörtern. Die Regel gilt, wenn eines davon im Betreff oder Text der Mail steht. Sie kommt zur Regel des Themas dazu.",
       "custom_keywords": "Stichwörter, mit Komma getrennt",
       "custom_keywords_hint": "Es zählt der Wortanfang: „Geschenk“ findet auch „Geschenkbox“.",
       "custom_name": "Name",
@@ -331,7 +338,13 @@ const LOCALES = /* LOCALES:BEGIN */{
       "ship_days": "Zu lange, wenn nach so vielen Tagen noch nicht versendet",
       "topics_intro": "Brieftaube erkennt das Thema einer Mail und gibt der KI nur die passenden Regeln. Schreib hinein, was in deinem Shop wirklich gilt, denn die KI darf es Kunden so mitteilen.",
       "topics_title": "Regeln pro Thema",
-      "transit_days": "Zu lange, wenn so viele Tage nach dem Versand noch unterwegs"
+      "transit_days": "Zu lange, wenn so viele Tage nach dem Versand noch unterwegs",
+      "words_hint": "Es zählt der Wortanfang: „Sendung“ findet auch „Sendungsnummer“. Ein eigenes Wort zählt stark. Passen mehrere Themen, gewinnt das mit den meisten Treffern. Bei jeder Mail siehst du unter „Datenschutz“, woran sie erkannt wurde.",
+      "words_intro": "An diesen Wörtern erkennt Brieftaube das Thema einer Mail, ohne KI. Viele kennt es schon. Trag hier ein, was deine Kunden sonst noch schreiben, mit Komma getrennt.",
+      "words_known": "Schon dabei, unter anderem: {words}",
+      "words_senders": "Nie ein Kunde: Absender, die die Automatik auslassen soll",
+      "words_senders_hint": "Eine Adresse oder ein Teil davon, zum Beispiel „@lieferant.de“. Vorsicht mit „@gmail.com“: Das träfe auch Kunden.",
+      "words_title": "Erkennungswörter"
     },
     "roles": {
       "all": "Alle Mails",
@@ -457,11 +470,14 @@ const LOCALES = /* LOCALES:BEGIN */{
     "card": {
       "answered_failed": "Original mail not marked as answered: {error}",
       "answered_ok": "Original mail marked as answered.",
+      "assign": "Belongs to this person",
+      "assign_hint": "Do you know the person, or does the name in Shopify match? Then assign the order. The reply is written again with the order data, nothing is sent. If this was a test of yours, enter your address as admin address in the setup.",
       "body": "Message",
       "cancel": "Cancel",
       "click_to_edit": "Click to edit",
       "concern": "Concern",
       "confirm_send": "Confirm & send",
+      "confirmed": "The order belongs to a different address. You assigned it to this person.",
       "custom_rules": "Own rules",
       "discard": "Discard",
       "discarded_notice": "Draft discarded.",
@@ -479,7 +495,8 @@ const LOCALES = /* LOCALES:BEGIN */{
       "lookup_none": "nothing found",
       "lookup_order_number": "by order number",
       "lookup_unavailable": "Shopify not set up",
-      "mismatch_warning": "Warning: order {numbers} belongs to a different e-mail address than the sender. No order data was used. You decide. Was this a test of yours? Then enter your address as admin address in the setup and have the reply written again.",
+      "mismatch_warning": "Order {numbers} belongs to a different e-mail address. Many people order with a second address, but it may also be a stranger asking. So the AI uses no order data yet and kindly asks for the address of the order.",
+      "named": "The person writes from another address, but named the address of the order in the mail.",
       "needs_check": "A detail is still missing in this reply. Find “[bitte prüfen” or “[please check”, fill it in with Edit and save. You can send after that.",
       "none": "none",
       "not_found": "Not found in Shopify: {numbers}",
@@ -514,7 +531,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "title": "Mail draft",
       "to": "To",
       "unsupported": "Please check, this is not in the mail, the order or your details: {list}",
-      "unverified_warning": "Warning: order {numbers} could not be matched to the sender. No order data was used. You decide.",
+      "unverified_warning": "Order {numbers} could not be matched to the sender, because Shopify gives no e-mail address for it. So the AI uses no order data yet.",
       "wish": "What should be different? (optional)",
       "wish_example": "e.g. shorter and more casual",
       "writing": "The reply is being written. This usually takes less than a minute, longer with slow models."
@@ -665,6 +682,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "changed": "with an earlier state of the data below",
       "chat": "This does not hold for the chat: if you have a mail read or answered there, the model of the chat also gets the sender's address, and with lists the sender and subject of several mails. The log notes mails that were read or prepared, but not lists.",
       "concern": "Concern",
+      "confirmed": "The order belongs to a different address. You assigned it to this person.",
       "date": "Date",
       "empty": "empty",
       "exact": "Show the exact data ({count} characters)",
@@ -684,6 +702,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "mail_server_what": "{host}: the whole mail with attachments. The attachments are not evaluated.",
       "main_model": "main model of Hermes",
       "model": "Model",
+      "named": "The order belongs to a different address. But both the number and the address of the order are in the mail, so it counts as their own.",
       "no_words": "no known word",
       "not": "What it does not get",
       "not_address": "Mail address of the sender ({address})",
@@ -695,6 +714,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "orders": "Order",
       "orders_none": "no order data",
       "orders_what": "{names} with date, payment, total, items, shipping with tracking number, refunds and country",
+      "own_rules": "Your own rules",
       "plugin_adds": "From the plugin",
       "plugin_adds_what": "language, sorting and result of the order search",
       "reason_auto_submitted": "sent automatically",
@@ -736,7 +756,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "custom_add": "Add rule",
       "custom_delete": "Delete rule",
       "custom_enabled": "Rule is on",
-      "custom_intro": "For everything missing above. The rule applies when one of your keywords is in the subject or text of the mail. It is added to the rule of the topic.",
+      "custom_intro": "For everything missing above: a topic of your own with your own keywords. The rule applies if one of them is in the subject or text of the mail. It is added to the rule of the topic.",
       "custom_keywords": "Keywords, separated by commas",
       "custom_keywords_hint": "The start of a word counts: “gift” also finds “gifts”.",
       "custom_name": "Name",
@@ -767,7 +787,13 @@ const LOCALES = /* LOCALES:BEGIN */{
       "ship_days": "Too long if not shipped after this many days",
       "topics_intro": "Brieftaube detects the topic of a mail and gives the AI only the matching rules. Write what really applies in your shop, because the AI may tell customers so.",
       "topics_title": "Rules per topic",
-      "transit_days": "Too long if still in transit this many days after shipping"
+      "transit_days": "Too long if still in transit this many days after shipping",
+      "words_hint": "The start of a word counts: \"parcel\" also finds \"parcels\". A word of your own counts strongly. If several topics fit, the one with the most matches wins. \"Privacy\" above each mail shows what it was recognised by.",
+      "words_intro": "Brieftaube recognises the topic of a mail by these words, without AI. It already knows many. Enter what else your customers write, separated by commas.",
+      "words_known": "Already included, among others: {words}",
+      "words_senders": "Never a customer: senders the automation should skip",
+      "words_senders_hint": "An address or a part of one, for example \"@supplier.com\". Careful with \"@gmail.com\": that would also hit customers.",
+      "words_title": "Words for recognising topics"
     },
     "roles": {
       "all": "All mail",
@@ -988,6 +1014,7 @@ function CaseFacts({ summary, t }) {
     ),
     withheld && h('div', { className: 'bt-card-warning', role: 'alert' },
       t(summary.ownership === 'unverified' ? 'card.unverified_warning' : 'card.mismatch_warning', { numbers: withheld })),
+    ['named', 'confirmed'].includes(summary.ownership) && h('div', { className: 'bt-card-meta' }, t(`card.${summary.ownership}`)),
     (summary.late_orders || []).map(o => h('div', { key: o.name, className: 'bt-card-warning', role: 'alert' },
       t(o.stage === 'shipped' ? 'card.late_transit' : 'card.late_unshipped', { number: o.name, days: o.days }))),
     notFound && h('div', { className: 'bt-card-meta' }, t('card.not_found', { numbers: notFound }))
@@ -1098,6 +1125,8 @@ function DraftCard({ id, rest, onDraft }) {
   })
 
   const rewrite = () => call('rewrite', `/draft/${id}/rewrite`, { method: 'POST', body: { note: wish || '' } }, () => setWish(null))
+  // The user knows that a withheld order belongs to this customer: write again, now with its data.
+  const assign = () => call('rewrite', `/draft/${id}/rewrite`, { method: 'POST', body: { confirm_orders: withheld } }, () => setWish(null))
   const previous = () => call('previous', `/draft/${id}/previous`, { method: 'POST', body: {} }, () => {
     setNotice({ text: t('card.previous_notice'), error: false })
   })
@@ -1112,6 +1141,7 @@ function DraftCard({ id, rest, onDraft }) {
   }[draft.status] || draft.status
   const open = draft.status === 'draft' && !draft.rewriting
   const empty = !draft.body.trim()
+  const withheld = draft.case_summary?.withheld_numbers || []
   const unsupported = (draft.case_summary?.unsupported || []).filter(x => `${draft.subject}\n${draft.body}`.includes(x))
 
   return h('section', { className: 'bt-card' },
@@ -1119,6 +1149,10 @@ function DraftCard({ id, rest, onDraft }) {
     h('div', { className: 'bt-card-title' }, h('span', null, t('card.title'), draft.test && h('span', { className: 'bt-test' }, t('card.test'))), h('span', null, draft.rewriting ? t('card.rewriting_short') : statusLabel)),
     draft.test && draft.status !== 'sent' && h('div', { className: 'bt-card-meta' }, t('card.test_note', { to: draft.to })),
     h(CaseFacts, { summary: draft.case_summary, t }),
+    open && !editing && draft.can_rewrite && withheld.length > 0 && h('div', { 'data-assign': true },
+      h('div', { className: 'bt-card-meta' }, t('card.assign_hint')),
+      h('div', { className: 'bt-actions', style: { margin: '8px 0 12px' } },
+        h('button', { className: 'bt-button', disabled: !!busy, onClick: assign }, t('card.assign')))),
     editing
       ? h('div', { className: 'bt-card-fields' },
         h('label', null, t('card.to'), h('input', { className: 'bt-input', type: 'email', value: form.to, disabled: !!draft.test, onChange: e => setForm({ ...form, to: e.target.value }) })),
@@ -1322,7 +1356,8 @@ function PrivacyDetails({ info, t }) {
   const searched = ['order_number', 'email'].includes(shop.method)
   const orders = list((data.orders || []).map(o => o.name))
   const rules = data.reply_rules || {}
-  const ruleCount = (rules.general ? 1 : 0) + Object.keys(rules.topics || {}).length + Object.keys(rules.custom || {}).length
+  const ownRules = Object.keys(rules.custom || {})
+  const ruleCount = (rules.general ? 1 : 0) + Object.keys(rules.topics || {}).length + ownRules.length
   const count = info.data.length.toLocaleString()
   return h('div', null,
     h('h3', null, t('privacy.log')),
@@ -1337,7 +1372,8 @@ function PrivacyDetails({ info, t }) {
       sorting.secondary.length > 0 && ['also', list(sorting.secondary.map(c => t(`categories.${c}`)))],
       sorting.primary !== 'other' && ['sure', `${Math.round(sorting.confidence * 100)} %`],
       ['words', sorting.primary === 'not_customer' ? list(sorting.reasons.map(r => t(`privacy.reason_${r}`)))
-        : list([...new Set(sorting.words.map(w => `"${w[1]}"`))]) || t('privacy.no_words')]]),
+        : list([...new Set(sorting.words.map(w => `"${w[1]}"`))]) || t('privacy.no_words')],
+      ownRules.length > 0 && ['own_rules', list(ownRules)]]),
     h('p', { className: 'bt-muted' }, t('privacy.sorted_note')),
     sorting.primary === 'not_customer' && h('p', null, t('privacy.skipped')),
     h('h3', null, t('privacy.fetched')),
@@ -1347,6 +1383,7 @@ function PrivacyDetails({ info, t }) {
       searched && ['found', [orders, withheld && t('privacy.withheld', { numbers: withheld })].filter(Boolean).join(' · ') || t('privacy.found_none')]]),
     searched && h('p', { className: 'bt-muted' }, t('privacy.shop_what')),
     shop.ownership === 'owner' && h('p', null, t('privacy.test')),
+    ['named', 'confirmed'].includes(shop.ownership) && h('p', null, t(`privacy.${shop.ownership}`)),
     shop.error && h('div', { className: 'bt-card-warning', role: 'alert' }, t('privacy.shop_error', { error: shop.error })),
     h('h3', null, t('privacy.gets')),
     h('p', { className: 'bt-muted' }, t('privacy.gets_when')),
@@ -1372,7 +1409,7 @@ function PrivacyDetails({ info, t }) {
       data.mail.attachments?.length > 0 && t('privacy.not_attachments'),
       info.quotes_removed && t('privacy.not_quotes'),
       withheld && t('privacy.not_withheld', { numbers: withheld }),
-      searched && !info.address_in_data && t('privacy.not_order'),
+      searched && shop.ownership !== 'named' && !info.address_in_data && t('privacy.not_order'),
       t('privacy.not_secrets')].filter(Boolean).map(line => h('li', { key: line }, line))),
     h('p', { className: 'bt-muted' }, t('privacy.chat')))
 }
@@ -1577,7 +1614,7 @@ function MailboxView({ rest, t, onSetup }) {
 }
 
 function Field({ label, wide, children }) {
-  return h('label', { className: wide ? 'bt-wide' : undefined }, label, children)
+  return h('label', { className: wide ? 'bt-wide' : undefined }, label, ...[].concat(children))
 }
 
 function Result({ result }) {
@@ -1994,6 +2031,31 @@ function CustomRules({ rest, t, stored }) {
     h(Result, { result }))
 }
 
+const WORD_TOPICS = ['order_status', 'payment', 'return_exchange', 'damaged_wrong', 'size_fit', 'cancel_change', 'product_question']
+
+// The words by which the plugin recognises a topic: the shop owner's own ones, next to the built-in ones.
+function TopicWords({ rest, t, stored, known }) {
+  const asText = words => Object.fromEntries(Object.entries(words).map(([key, list]) => [key, list.join(', ')]))
+  const [words, setWords] = useState(() => asText(stored))
+  const { save, button, result, clear } = useSave(rest, t)
+  const field = (key, label, hint) => h(Field, { key, label, wide: true },
+    h('input', { className: 'bt-input', 'data-words': key, value: words[key] || '', onChange: e => { setWords({ ...words, [key]: e.target.value }); clear() } }),
+    h('span', { className: 'bt-muted' }, hint))
+  const submit = async () => {
+    const r = await save('/replies/keywords/save', { keywords: words }, t('replies.saved'))
+    if (r) setWords(asText(r.keywords))
+  }
+  return h('section', { className: 'bt-span' },
+    h('h2', null, t('replies.words_title')),
+    h('p', null, t('replies.words_intro')),
+    h('div', { className: 'bt-grid' },
+      WORD_TOPICS.map(key => field(key, t(`categories.${key}`), t('replies.words_known', { words: (known[key] || []).slice(0, 12).join(', ') }))),
+      field('not_customer_senders', t('replies.words_senders'), t('replies.words_senders_hint'))),
+    h('p', { className: 'bt-muted' }, t('replies.words_hint')),
+    h('div', { className: 'bt-actions' }, button(submit)),
+    h(Result, { result }))
+}
+
 function TopicsView({ rest, t }) {
   const { data, error } = useReplies(rest)
   const [form, setForm] = useState(null)
@@ -2026,6 +2088,7 @@ function TopicsView({ rest, t }) {
       h('div', { className: 'bt-actions', style: { marginTop: 0 } },
         button(() => save('/replies/topics/save', { topic_rules: value.rules, order_deadlines: value.days }, t('replies.saved')))),
       h(Result, { result })),
+    h(TopicWords, { rest, t, stored: data.keywords || {}, known: data.known_words || {} }),
     h(CustomRules, { rest, t, stored: data.custom_rules || [] }))
 }
 

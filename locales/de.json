@@ -166,8 +166,8 @@
     "lookup_none": "nichts gefunden",
     "lookup_unavailable": "Shopify nicht eingerichtet",
     "none": "keine",
-    "mismatch_warning": "Achtung: Bestellung {numbers} gehört zu einer anderen E-Mail-Adresse als der Absender. Es wurden keine Bestelldaten verwendet. Du entscheidest. War das ein Test von dir? Dann trag deine Adresse in der Einrichtung als Admin-Mail ein und lass die Antwort neu schreiben.",
-    "unverified_warning": "Achtung: Bestellung {numbers} konnte dem Absender nicht zugeordnet werden. Es wurden keine Bestelldaten verwendet. Du entscheidest.",
+    "mismatch_warning": "Bestellung {numbers} läuft auf eine andere E-Mail-Adresse. Viele bestellen mit einer zweiten Adresse, es kann aber auch jemand Fremdes fragen. Deshalb nutzt die KI noch keine Bestelldaten und fragt freundlich nach der Adresse der Bestellung.",
+    "unverified_warning": "Bestellung {numbers} konnte dem Absender nicht zugeordnet werden, weil Shopify keine E-Mail-Adresse dazu nennt. Deshalb nutzt die KI noch keine Bestelldaten.",
     "not_found": "In Shopify nicht gefunden: {numbers}",
     "klarna": "Frage zu Klarna",
     "legacy": "Ältere Entwurfskarte: nur lesbar. Lass dir einen neuen Entwurf erstellen, um ihn zu senden.",
@@ -195,7 +195,11 @@
     "wish": "Was soll anders werden? (freiwillig)",
     "wish_example": "z. B. kürzer und lockerer",
     "save_hint": "Strg + Enter speichert.",
-    "click_to_edit": "Zum Bearbeiten klicken"
+    "click_to_edit": "Zum Bearbeiten klicken",
+    "assign_hint": "Kennst du die Person oder passt der Name in Shopify? Dann ordne die Bestellung zu. Die Antwort wird mit den Bestelldaten neu geschrieben, gesendet wird nichts. War das ein Test von dir, trag deine Adresse in der Einrichtung als Admin-Mail ein.",
+    "assign": "Gehört zu dieser Person",
+    "named": "Die Person schreibt von einer anderen Adresse, hat in der Mail aber die Adresse der Bestellung genannt.",
+    "confirmed": "Die Bestellung läuft auf eine andere Adresse. Du hast sie dieser Person zugeordnet."
   },
   "categories": {
     "order_status": "Wo ist meine Bestellung",
@@ -234,7 +238,7 @@
     "rule_product_question": "Frage zum Produkt",
     "rule_other": "Sonstiges",
     "custom_title": "Eigene Regeln",
-    "custom_intro": "Für alles, was oben fehlt. Die Regel gilt, wenn eines deiner Stichwörter im Betreff oder Text der Mail steht. Sie kommt zur Regel des Themas dazu.",
+    "custom_intro": "Für alles, was oben fehlt: dein eigenes Thema mit eigenen Stichwörtern. Die Regel gilt, wenn eines davon im Betreff oder Text der Mail steht. Sie kommt zur Regel des Themas dazu.",
     "custom_name": "Name",
     "custom_keywords": "Stichwörter, mit Komma getrennt",
     "custom_keywords_hint": "Es zählt der Wortanfang: „Geschenk“ findet auch „Geschenkbox“.",
@@ -243,7 +247,13 @@
     "custom_add": "Regel hinzufügen",
     "custom_delete": "Regel löschen",
     "custom_none": "Du hast noch keine eigenen Regeln.",
-    "custom_unsaved": "Noch nicht gespeichert."
+    "custom_unsaved": "Noch nicht gespeichert.",
+    "words_title": "Erkennungswörter",
+    "words_intro": "An diesen Wörtern erkennt Brieftaube das Thema einer Mail, ohne KI. Viele kennt es schon. Trag hier ein, was deine Kunden sonst noch schreiben, mit Komma getrennt.",
+    "words_hint": "Es zählt der Wortanfang: „Sendung“ findet auch „Sendungsnummer“. Ein eigenes Wort zählt stark. Passen mehrere Themen, gewinnt das mit den meisten Treffern. Bei jeder Mail siehst du unter „Datenschutz“, woran sie erkannt wurde.",
+    "words_known": "Schon dabei, unter anderem: {words}",
+    "words_senders": "Nie ein Kunde: Absender, die die Automatik auslassen soll",
+    "words_senders_hint": "Eine Adresse oder ein Teil davon, zum Beispiel „@lieferant.de“. Vorsicht mit „@gmail.com“: Das träfe auch Kunden."
   },
   "signature": {
     "title": "Signatur",
@@ -431,6 +441,9 @@
     "not_withheld": "Die Daten der Bestellung {numbers}. Sie erfährt nur, dass die Nummer nicht zum Absender passt",
     "not_order": "Die Mailadresse aus der Bestellung",
     "not_secrets": "Passwörter und Zugangsdaten",
-    "chat": "Im Chat gilt das nicht: Lässt du dort eine Mail lesen oder beantworten, bekommt das Modell des Chats auch die Absenderadresse, und bei Listen Absender und Betreff mehrerer Mails. Das Protokoll merkt sich gelesene und vorbereitete Mails, Listen nicht."
+    "chat": "Im Chat gilt das nicht: Lässt du dort eine Mail lesen oder beantworten, bekommt das Modell des Chats auch die Absenderadresse, und bei Listen Absender und Betreff mehrerer Mails. Das Protokoll merkt sich gelesene und vorbereitete Mails, Listen nicht.",
+    "named": "Die Bestellung läuft auf eine andere Adresse. Nummer und Adresse der Bestellung stehen aber beide in der Mail, deshalb zählt sie als eigene.",
+    "confirmed": "Die Bestellung läuft auf eine andere Adresse. Du hast sie dieser Person zugeordnet.",
+    "own_rules": "Eigene Regeln"
   }
 }
