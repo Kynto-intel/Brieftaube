@@ -137,7 +137,7 @@ by default.
 
 ## Payment methods and shop facts
 
-Open **Brieftaube → Setup → Payment methods and shop facts** and enter the payment methods you offer, the ones
+Open **Brieftaube → Writing rules → Payment methods and shop facts** and enter the payment methods you offer, the ones
 you do not offer (for example Klarna) and any other facts the agent may state, one per line. **Suggest from
 Shopify** lists the payment gateways used in your last 50 orders (only the gateway names are read). Shopify's
 API has no list of the methods you have switched on, so check the suggestion and add what is missing.
@@ -145,7 +145,7 @@ API has no list of the methods you have switched on, so check the suggestion and
 ## Settings
 
 Behaviour is configured under `plugins.entries.brieftaube.settings` in your Hermes `config.yaml`. See
-[`config.example.yaml`](config.example.yaml) for every key. Shop facts are usually set on the setup page; in
+[`config.example.yaml`](config.example.yaml) for every key. Shop facts are usually set under "Writing rules"; in
 `config.yaml` they look like this:
 
 ```yaml

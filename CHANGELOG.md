@@ -18,6 +18,8 @@
 - The size of the logo in the signature can be set with a slider next to the preview, which shows the real size.
 
 ### Changed
+- **Payment methods and shop facts** moved from "Setup" to "Writing rules", as a model gets them for every reply. Your
+  entries stay as they are.
 - Writing rules, signature and setup look like the mailbox and "Topics": a list on the left with the current state of each
   entry, the chosen one on the right. A dot marks what is not saved yet, and it stays when you switch to another tab.
 - The model now writes a subject that fits the reply, on the page, with the automation and in the chat. "Write again"

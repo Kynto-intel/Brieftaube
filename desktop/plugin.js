@@ -377,12 +377,12 @@ const LOCALES = /* LOCALES:BEGIN */{
       "client_secret": "Client secret",
       "domain": "Shop-Domain (dein-shop.myshopify.com)",
       "extra_facts": "Weitere Angaben, die die KI nennen darf",
-      "facts_intro": "Die KI nennt nur diese Angaben und rät nie. Ein Eintrag pro Zeile.",
+      "facts_intro": "Die KI bekommt sie bei jeder Antwort, nennt nur diese Angaben und rät nie. Ein Eintrag pro Zeile.",
       "facts_saved": "Gespeichert. Die KI nutzt es ab der nächsten Antwort.",
       "facts_title": "Zahlungsarten und Shop-Angaben",
       "group_ai": "KI",
       "group_connect": "Verbindungen",
-      "group_shop": "Shop und Tests",
+      "group_test": "Zum Testen",
       "imap_enable_hint": "Schalte zuerst IMAP in den Postfach-Einstellungen von {provider} ein.",
       "imap_failed": "IMAP: {error}",
       "imap_host": "IMAP-Server",
@@ -852,12 +852,12 @@ const LOCALES = /* LOCALES:BEGIN */{
       "client_secret": "Client secret",
       "domain": "Shop domain (your-shop.myshopify.com)",
       "extra_facts": "Other facts the agent may use",
-      "facts_intro": "The agent states only these facts and never guesses them. One entry per line.",
+      "facts_intro": "The AI gets them for every reply, states only these facts and never guesses. One entry per line.",
       "facts_saved": "Saved. The agent uses it from the next reply on.",
       "facts_title": "Payment methods and shop facts",
       "group_ai": "AI",
       "group_connect": "Connections",
-      "group_shop": "Shop and tests",
+      "group_test": "For testing",
       "imap_enable_hint": "Turn on IMAP in the {provider} mailbox settings first.",
       "imap_failed": "IMAP: {error}",
       "imap_host": "IMAP server",
@@ -1829,9 +1829,10 @@ function AutomationSection({ rest, t, report }) {
     })))
 }
 
+const textLines = text => text.split('\n').map(x => x.trim()).filter(Boolean)
+
 // What the server has stored, as the fields of each entry. Secrets never come back, so they start empty.
-function setupForms({ mail, shopify, shop_facts: facts = {}, owner_addresses: owner }) {
-  const text = list => (list || []).join('\n')
+function setupForms({ mail, shopify, owner_addresses: owner }) {
   return {
     mail: {
       provider: mail.provider || 'ionos', address: mail.address || '', password: '',
@@ -1839,12 +1840,7 @@ function setupForms({ mail, shopify, shop_facts: facts = {}, owner_addresses: ow
       smtp_host: mail.smtp_host || '', smtp_port: mail.smtp_port || '', smtp_security: mail.smtp_security || 'ssl'
     },
     shop: { domain: shopify.domain || '', client_id: shopify.client_id || '', client_secret: '' },
-    facts: {
-      payment_methods: text(facts.payment_methods),
-      payment_methods_not_offered: text(facts.payment_methods_not_offered),
-      extra_facts: text(facts.extra_facts)
-    },
-    owner: { addresses: text(owner) }
+    owner: { addresses: (owner || []).join('\n') }
   }
 }
 
@@ -1856,7 +1852,6 @@ function SetupView({ rest, os, t }) {
   const [reports, setReports] = useState({}) // note and unsaved state of the model and the automation
   const [busy, setBusy] = useState('')
   const [selected, setSelected] = useState('mail')
-  const [suggestion, setSuggestion] = useState(null)
 
   const load = useCallback(async () => {
     const r = await rest('/setup')
@@ -1871,7 +1866,7 @@ function SetupView({ rest, os, t }) {
   }
 
   const stored = setupForms(state)
-  const { mail, shop, facts, owner } = { ...stored, ...edits }
+  const { mail, shop, owner } = { ...stored, ...edits }
   const dirty = id => !!edits[id] && JSON.stringify(edits[id]) !== JSON.stringify(stored[id])
   const setResult = (id, result) => setResults(current => ({ ...current, [id]: result }))
   const set = (id, field, value) => {
@@ -1880,7 +1875,6 @@ function SetupView({ rest, os, t }) {
   }
   const setM = (field, value) => set('mail', field, value)
   const setS = (field, value) => set('shop', field, value)
-  const setF = (field, value) => set('facts', field, value)
   // `work` returns the result to show below the buttons of that entry.
   const run = async (id, action, work) => {
     setBusy(`${id}-${action}`); setResult(id, null)
@@ -1915,27 +1909,10 @@ function SetupView({ rest, os, t }) {
       ? { ok: true, lines: [t('setup.shop_ok', { shop: r.shop_name, minutes: r.expires_in_minutes }), t('setup.shop_scope', { scope: r.scope || '—' })] }
       : { ok: false, lines: [r?.error || '?'] }
   })
-  const lines = text => text.split('\n').map(x => x.trim()).filter(Boolean)
-  const shopReady = !!(state.shopify.domain && state.shopify.client_id && state.shopify.client_secret_saved)
   const saveMail = () => save('mail', '/setup/mail/save', mail, () => [t('setup.saved'), t('setup.restart_note')])
   const saveShop = () => save('shop', '/setup/shopify/save', shop, () => [t('setup.saved')])
-  const saveFacts = () => save('facts', '/setup/shop_facts/save',
-    Object.fromEntries(Object.entries(facts).map(([key, text]) => [key, lines(text)])), () => [t('setup.facts_saved')])
-  const saveOwner = () => save('owner', '/setup/owner_addresses/save', { owner_addresses: lines(owner.addresses) },
+  const saveOwner = () => save('owner', '/setup/owner_addresses/save', { owner_addresses: textLines(owner.addresses) },
     r => [t(r.owner_addresses?.length ? 'setup.owner_saved_on' : 'setup.owner_saved_off')])
-  const suggest = () => run('facts', 'suggest', async () => {
-    setSuggestion(null)
-    const r = await rest('/setup/shop_facts/suggest', { method: 'POST', body: {} })
-    if (!r?.ok) return { ok: false, lines: [r?.error || '?'] }
-    setSuggestion(r)
-    return null
-  })
-  const addMethod = name => {
-    const current = lines(facts.payment_methods)
-    if (!current.some(x => x.toLowerCase() === name.toLowerCase())) setF('payment_methods', [...current, name].join('\n'))
-  }
-
-  const factCount = Object.values(stored.facts).reduce((sum, text) => sum + lines(text).length, 0)
   const row = (id, name, note) => ({ id, name, note, dirty: dirty(id) })
   const reported = (id, name) => ({ id, name, ...reports[id] })
   const groups = [
@@ -1943,9 +1920,8 @@ function SetupView({ rest, os, t }) {
       row('mail', t('setup.mail_title'), state.mail.address || t('setup.note_missing')),
       row('shop', t('setup.shop_title'), state.shopify.domain || t('setup.note_missing'))] },
     { title: t('setup.group_ai'), rows: [reported('model', t('model.title')), reported('automation', t('auto.title'))] },
-    { title: t('setup.group_shop'), rows: [
-      row('facts', t('setup.facts_title'), factCount ? t('setup.note_facts', { count: factCount }) : t('setup.note_empty')),
-      row('owner', t('setup.owner_title'), t(lines(stored.owner.addresses).length ? 'setup.note_on' : 'setup.note_off'))] }
+    { title: t('setup.group_test'), rows: [
+      row('owner', t('setup.owner_title'), t(textLines(stored.owner.addresses).length ? 'setup.note_on' : 'setup.note_off'))] }
   ]
   // All entries stay mounted, so nothing typed gets lost when another one is opened.
   return h(Panes, { groups, selected, onPick: setSelected, t },
@@ -1985,26 +1961,6 @@ function SetupView({ rest, os, t }) {
       bar('shop', saveShop, h('button', { className: 'bt-button', disabled: !!busy, onClick: testShop }, busy === 'shop-test' ? t('setup.testing') : t('setup.shop_test')))),
     h(Pane, { hidden: selected !== 'model' }, h(ModelSection, { rest, t, report })),
     h(Pane, { hidden: selected !== 'automation' }, h(AutomationSection, { rest, t, report })),
-    h(Pane, { hidden: selected !== 'facts' }, h('section', null,
-      h('h2', null, t('setup.facts_title')),
-      h('p', null, t('setup.facts_intro')),
-      h('div', { className: 'bt-grid' },
-        h(Field, { label: t('setup.payment_methods') },
-          h('textarea', { className: 'bt-input', rows: 4, value: facts.payment_methods, onChange: e => setF('payment_methods', e.target.value) })),
-        h(Field, { label: t('setup.not_offered') },
-          h('textarea', { className: 'bt-input', rows: 4, value: facts.payment_methods_not_offered, onChange: e => setF('payment_methods_not_offered', e.target.value) })),
-        h(Field, { label: t('setup.extra_facts'), wide: true },
-          h('textarea', { className: 'bt-input', rows: 3, value: facts.extra_facts, onChange: e => setF('extra_facts', e.target.value) }))),
-      suggestion && h('div', { className: 'bt-result' },
-        h('p', null, t('setup.suggest_intro', { count: suggestion.orders_checked })),
-        suggestion.gateways.length
-          ? h('div', { className: 'bt-actions' }, suggestion.gateways.map(g =>
-            h('button', { key: g.name, className: 'bt-button', type: 'button', onClick: () => addMethod(g.name) }, t('setup.suggest_add', { name: g.name, orders: g.orders }))))
-          : h('p', null, t('setup.suggest_none'))),
-      !shopReady && h('p', { className: 'bt-muted' }, t('setup.suggest_needs_shop')),
-      h('div', { className: 'bt-actions' },
-        h('button', { className: 'bt-button', disabled: !!busy || !shopReady, onClick: suggest }, busy === 'facts-suggest' ? t('setup.testing') : t('setup.suggest')))),
-      bar('facts', saveFacts)),
     h(Pane, { hidden: selected !== 'owner' }, h('section', null,
       h('h2', null, t('setup.owner_title')),
       h('p', null, t('setup.owner_intro')),
@@ -2062,11 +2018,74 @@ function LoadState({ error, t }) {
   return h('div', { className: 'bt-empty', role: error ? 'alert' : 'status' }, error ? t('replies.load_failed', { error }) : t('setup.loading'))
 }
 
+const FACTS = ['payment_methods', 'payment_methods_not_offered', 'extra_facts']
+
+// Payment methods and other facts of the shop. Like the general rules, a model gets them for every reply.
+function FactsSection({ rest, t, report }) {
+  const stored = useResource(rest, '/setup', 0)
+  const [current, setCurrent] = useState(null)
+  const [form, setForm] = useState(null)
+  const [suggestion, setSuggestion] = useState(null)
+  const [searching, setSearching] = useState(false)
+  const { save, button, result, clear } = useSave(rest, t)
+  const facts = current || stored.data?.shop_facts
+  const saved = Object.fromEntries(FACTS.map(key => [key, (facts?.[key] || []).join('\n')]))
+  const value = form || saved
+  const dirty = FACTS.some(key => value[key] !== saved[key])
+  const count = FACTS.reduce((sum, key) => sum + textLines(saved[key]).length, 0)
+  const note = !facts || stored.error ? '' : count ? t('setup.note_facts', { count }) : t('setup.note_empty')
+  useEffect(() => { report('facts', { note, dirty }) }, [report, note, dirty])
+  const title = h('h2', null, t('setup.facts_title'))
+  if (!facts || stored.error) {
+    return h('section', null, title,
+      h('div', { className: 'bt-empty', role: stored.error ? 'alert' : 'status' }, stored.error || t('setup.loading')))
+  }
+  const set = (key, text) => { setForm(now => ({ ...(now || saved), [key]: text })); clear() }
+  const submit = async () => {
+    const r = await save('/setup/shop_facts/save', Object.fromEntries(FACTS.map(key => [key, textLines(value[key])])), t('setup.facts_saved'))
+    if (r) { setCurrent(r.shop_facts); setForm(sent => (sent === form ? null : sent)) }
+  }
+  // Asks for the setup again, Shopify may have been connected since this page was opened.
+  const suggest = async () => {
+    setSearching(true); setSuggestion(null)
+    try {
+      const { shopify } = await rest('/setup')
+      const ready = shopify?.domain && shopify.client_id && shopify.client_secret_saved
+      const r = ready ? await rest('/setup/shop_facts/suggest', { method: 'POST', body: {} }) : { error: t('setup.suggest_needs_shop') }
+      setSuggestion(r?.ok ? r : { error: r?.error || '?' })
+    } catch (error) { setSuggestion({ error: error?.message || '?' }) } finally { setSearching(false) }
+  }
+  const addMethod = name => {
+    const known = textLines(value.payment_methods)
+    if (!known.some(x => x.toLowerCase() === name.toLowerCase())) set('payment_methods', [...known, name].join('\n'))
+  }
+  const area = (key, label, rows, wide) => h(Field, { label: t(label), wide },
+    h('textarea', { className: 'bt-input', rows, 'data-facts': key, value: value[key], onChange: e => set(key, e.target.value) }))
+  return h(Fragment, null,
+    h('section', null, title,
+      h('p', null, t('setup.facts_intro')),
+      h('div', { className: 'bt-grid' },
+        area('payment_methods', 'setup.payment_methods', 4),
+        area('payment_methods_not_offered', 'setup.not_offered', 4),
+        area('extra_facts', 'setup.extra_facts', 6, true)),
+      suggestion && h('div', { className: 'bt-result', role: suggestion.error ? 'alert' : 'status' },
+        h('p', null, suggestion.error || t('setup.suggest_intro', { count: suggestion.orders_checked })),
+        !suggestion.error && (suggestion.gateways.length
+          ? h('div', { className: 'bt-actions' }, suggestion.gateways.map(g =>
+            h('button', { key: g.name, className: 'bt-button', type: 'button', onClick: () => addMethod(g.name) }, t('setup.suggest_add', { name: g.name, orders: g.orders }))))
+          : h('p', null, t('setup.suggest_none')))),
+      h('div', { className: 'bt-actions' },
+        h('button', { className: 'bt-button', type: 'button', disabled: searching, onClick: suggest }, t(searching ? 'setup.testing' : 'setup.suggest')))),
+    h(SaveBar, { dirty, result, t }, button(submit)))
+}
+
 function WritingView({ rest, t }) {
   const { data, error } = useReplies(rest)
   const [text, setText] = useState(null)
   const [saved, setSaved] = useState(null)
   const [selected, setSelected] = useState('general')
+  const [facts, setFacts] = useState({}) // note and unsaved state of the shop facts
+  const report = useCallback((_id, value) => setFacts(value), [])
   const { save, button, result, clear } = useSave(rest, t)
   if (!data) return h(LoadState, { error, t })
   const stored = saved ?? data.general
@@ -2079,10 +2098,13 @@ function WritingView({ rest, t }) {
   }
   const groups = [{ title: t('tabs.writing'), rows: [
     { id: 'general', name: t('replies.general_title'), note: value.trim() || t('replies.no_rule'), dirty },
+    { id: 'facts', name: t('setup.facts_title'), ...facts },
     { id: 'fixed', name: t('replies.fixed_title'), note: t('replies.fixed_note') }] }]
   return h(Panes, { groups, selected, onPick: setSelected, t },
-    selected === 'general'
-      ? h(Pane, { key: 'general' },
+    // Stays mounted, so nothing typed gets lost when another entry is opened.
+    h(Pane, { key: 'facts', hidden: selected !== 'facts' }, h(FactsSection, { rest, t, report })),
+    selected === 'general' &&
+      h(Pane, { key: 'general' },
         h('section', null,
           h('h2', null, t('replies.general_title')),
           h('p', null, t('replies.general_intro')),
@@ -2090,8 +2112,9 @@ function WritingView({ rest, t }) {
             h(Field, { label: t('replies.general_label'), wide: true },
               h('textarea', { className: 'bt-input', rows: 14, maxLength: 3000, value, onChange: e => { setText(e.target.value); clear() } }))),
           h('p', { className: 'bt-muted' }, t('replies.empty_hint'))),
-        h(SaveBar, { dirty, result, t }, button(submit)))
-      : h(Pane, { key: 'fixed' },
+        h(SaveBar, { dirty, result, t }, button(submit))),
+    selected === 'fixed' &&
+      h(Pane, { key: 'fixed' },
         h('section', null,
           h('h2', null, t('replies.fixed_title')),
           h('p', null, t('replies.fixed_hint')),
