@@ -130,7 +130,15 @@
     "owner_label": "Your admin addresses (one per line)",
     "owner_warning": "Enter only addresses that belong to you alone. They get the data of any order they ask about.",
     "owner_saved_on": "Saved. Test mode is on.",
-    "owner_saved_off": "Saved. Test mode is off."
+    "owner_saved_off": "Saved. Test mode is off.",
+    "group_connect": "Connections",
+    "group_ai": "AI",
+    "group_shop": "Shop and tests",
+    "note_missing": "Not set up yet",
+    "note_on": "On",
+    "note_off": "Off",
+    "note_facts": "Facts: {count}",
+    "note_empty": "No facts yet"
   },
   "card": {
     "title": "Mail draft",
@@ -262,7 +270,8 @@
     "always_title": "What the AI also gets for every reply",
     "fixed_title": "Fixed instructions",
     "fixed_hint": "They are built in so that the AI invents nothing and gives away no order data of others. Your rules are added to them.",
-    "always_more": "The mail, the order and your shop facts are added. For each mail in the mailbox, \"Privacy\" shows exactly what."
+    "always_more": "The mail, the order and your shop facts are added. For each mail in the mailbox, \"Privacy\" shows exactly what.",
+    "fixed_note": "Built in, read only"
   },
   "signature": {
     "title": "Signature",
@@ -291,7 +300,10 @@
     "logo_reload": "Reload",
     "logo_loading": "Loading…",
     "logo_fetched": "Loaded. Save to apply it.",
-    "logo_url_hint": "The image is stored on your computer. If the logo in the shop changes, click Reload."
+    "logo_url_hint": "The image is stored on your computer. If the logo in the shop changes, click Reload.",
+    "logo": "Logo",
+    "logo_note": "{width} pixels wide",
+    "logo_none": "No logo"
   },
   "drafts": {
     "off": "The automation is off. You can switch it on in the setup.",

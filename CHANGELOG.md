@@ -18,6 +18,8 @@
 - The size of the logo in the signature can be set with a slider next to the preview, which shows the real size.
 
 ### Changed
+- Writing rules, signature and setup look like the mailbox and "Topics": a list on the left with the current state of each
+  entry, the chosen one on the right. A dot marks what is not saved yet, and it stays when you switch to another tab.
 - The model now writes a subject that fits the reply, on the page, with the automation and in the chat. "Write again"
   changes it too, and "Other version" brings the old one back. Without a usable one, "Re:" and the old subject stay.
 - Web and mail addresses in the signature are links, also when written without `https://`.

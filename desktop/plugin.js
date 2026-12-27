@@ -1,4 +1,4 @@
-import { createElement as h, useCallback, useEffect, useRef, useState } from 'react'
+import { createElement as h, Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { host, ROUTES_AREA, SIDEBAR_NAV_AREA, TRANSCRIPT_DIRECTIVE_AREA, usePluginI18n } from '@hermes/plugin-sdk'
 
 const PLUGIN_ID = 'brieftaube'
@@ -323,6 +323,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "days_hint": "Gezählt werden Kalendertage. Leer heißt: keine Prüfung. Ist eine Bestellung zu spät, bekommst du zusätzlich einen Hinweis auf der Karte.",
       "empty_hint": "Leere Felder bedeuten: keine Regel. Zum Löschen das Feld leeren und speichern.",
       "fixed_hint": "Sie sind fest eingebaut, damit die KI nichts erfindet und keine fremden Bestelldaten verrät. Deine Regeln kommen dazu.",
+      "fixed_note": "Fest eingebaut, nur zum Lesen",
       "fixed_title": "Feste Anweisungen",
       "general_intro": "Wie die KI grundsätzlich schreiben soll. Das gilt für jede Antwort, die sie zu einer Kundenmail vorbereitet.",
       "general_label": "Deine Regeln, zum Beispiel Anrede, Ton, Länge und was sie nie schreiben soll",
@@ -374,6 +375,9 @@ const LOCALES = /* LOCALES:BEGIN */{
       "facts_intro": "Die KI nennt nur diese Angaben und rät nie. Ein Eintrag pro Zeile.",
       "facts_saved": "Gespeichert. Die KI nutzt es ab der nächsten Antwort.",
       "facts_title": "Zahlungsarten und Shop-Angaben",
+      "group_ai": "KI",
+      "group_connect": "Verbindungen",
+      "group_shop": "Shop und Tests",
       "imap_enable_hint": "Schalte zuerst IMAP in den Postfach-Einstellungen von {provider} ein.",
       "imap_failed": "IMAP: {error}",
       "imap_host": "IMAP-Server",
@@ -383,6 +387,11 @@ const LOCALES = /* LOCALES:BEGIN */{
       "mail_intro": "Wähle deinen Anbieter und melde dich mit deiner Mailadresse an. Passwörter werden in der Profil-.env gespeichert und nie wieder angezeigt.",
       "mail_title": "Mailkonto",
       "not_offered": "Zahlungsarten, die du nicht anbietest (z. B. Klarna)",
+      "note_empty": "Noch keine Angaben",
+      "note_facts": "Angaben: {count}",
+      "note_missing": "Noch nicht eingerichtet",
+      "note_off": "Aus",
+      "note_on": "An",
       "outlook_note": "Outlook und Microsoft 365 brauchen eine OAuth-Anmeldung und werden noch nicht unterstützt.",
       "owner_intro": "Schreib von einer dieser Adressen an deinen Shop und nenne die Nummer einer echten Bestellung. Brieftaube erkennt den Test, nutzt die Bestellung und schreibt die Antwort so, als wärst du der Kunde. Diese Antwort kann nur an deine Admin-Adresse gehen, nie an den echten Kunden. Leer heißt: Testmodus aus.",
       "owner_label": "Deine Admin-Adressen (eine pro Zeile)",
@@ -429,11 +438,14 @@ const LOCALES = /* LOCALES:BEGIN */{
     "signature": {
       "enabled": "Signatur an jede Mail aus Brieftaube anhängen",
       "intro": "Das Plugin hängt die Signatur beim Senden an, nicht die KI. Schreib auch die Grußformel hinein, zum Beispiel „Viele Grüße“, denn die KI lässt sie dann weg.",
+      "logo": "Logo",
       "logo_choose": "Logo auswählen",
       "logo_fetch": "Laden",
       "logo_fetched": "Geladen. Speichere noch, damit es gilt.",
       "logo_hint": "PNG oder JPG, höchstens 500 KB. Manche Mailprogramme zeigen Bilder erst nach einem Klick, der Text ist immer da.",
       "logo_loading": "Lädt…",
+      "logo_none": "Kein Logo",
+      "logo_note": "{width} Pixel breit",
       "logo_read": "Die Datei konnte nicht gelesen werden.",
       "logo_reload": "Neu laden",
       "logo_remove": "Logo entfernen",
@@ -781,6 +793,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "days_hint": "Calendar days are counted. Empty means: no check. If an order is late, you also get a note on the card.",
       "empty_hint": "Empty fields mean: no rule. To delete a rule, clear the field and save.",
       "fixed_hint": "They are built in so that the AI invents nothing and gives away no order data of others. Your rules are added to them.",
+      "fixed_note": "Built in, read only",
       "fixed_title": "Fixed instructions",
       "general_intro": "How the AI should write in general. Applies to every reply it prepares for a customer mail.",
       "general_label": "Your rules, for example form of address, tone, length and what it must never write",
@@ -832,6 +845,9 @@ const LOCALES = /* LOCALES:BEGIN */{
       "facts_intro": "The agent states only these facts and never guesses them. One entry per line.",
       "facts_saved": "Saved. The agent uses it from the next reply on.",
       "facts_title": "Payment methods and shop facts",
+      "group_ai": "AI",
+      "group_connect": "Connections",
+      "group_shop": "Shop and tests",
       "imap_enable_hint": "Turn on IMAP in the {provider} mailbox settings first.",
       "imap_failed": "IMAP: {error}",
       "imap_host": "IMAP server",
@@ -841,6 +857,11 @@ const LOCALES = /* LOCALES:BEGIN */{
       "mail_intro": "Choose your provider and sign in with your mailbox address. Passwords are stored in the profile .env and are never shown again.",
       "mail_title": "Mail account",
       "not_offered": "Payment methods you do not offer (e.g. Klarna)",
+      "note_empty": "No facts yet",
+      "note_facts": "Facts: {count}",
+      "note_missing": "Not set up yet",
+      "note_off": "Off",
+      "note_on": "On",
       "outlook_note": "Outlook and Microsoft 365 need OAuth sign-in and are not supported yet.",
       "owner_intro": "Write to your shop from one of these addresses and name the number of a real order. Brieftaube recognises the test, uses the order and writes the reply as if you were the customer. That reply can only go to your admin address, never to the real customer. Empty means: test mode off.",
       "owner_label": "Your admin addresses (one per line)",
@@ -887,11 +908,14 @@ const LOCALES = /* LOCALES:BEGIN */{
     "signature": {
       "enabled": "Append the signature to every mail from Brieftaube",
       "intro": "The plugin appends the signature on sending, not the AI. Include the closing formula, for example \"Kind regards\", because the AI then leaves it out.",
+      "logo": "Logo",
       "logo_choose": "Choose logo",
       "logo_fetch": "Load",
       "logo_fetched": "Loaded. Save to apply it.",
       "logo_hint": "PNG or JPG, at most 500 KB. Some mail programs show images only after a click, the text is always there.",
       "logo_loading": "Loading…",
+      "logo_none": "No logo",
+      "logo_note": "{width} pixels wide",
       "logo_read": "The file could not be read.",
       "logo_reload": "Reload",
       "logo_remove": "Remove logo",
@@ -1280,8 +1304,7 @@ const PAGE_CSS = `
 .bt-reply-preview{min-width:0;overflow:auto;border:1px solid var(--ui-stroke-secondary);border-left:3px solid var(--ui-accent-secondary);border-radius:8px;background:var(--ui-bg-card);padding:14px 16px}
 .bt-banner{padding:10px 16px;border-bottom:1px solid var(--ui-stroke-secondary);font-size:12px}
 .bt-empty{padding:18px;color:var(--ui-text-tertiary);font-size:12px}
-.bt-setup{overflow:auto;padding:20px;display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;align-items:start}
-.bt-setup>.bt-span,.bt-setup>.bt-empty,.bt-setup>.bt-result{grid-column:1/-1}
+.bt-setup{display:grid;gap:14px;max-width:900px;grid-template-columns:minmax(0,1fr)}
 .bt-setup section{border:1px solid var(--ui-stroke-secondary);border-radius:8px;background:var(--ui-bg-card);padding:16px}
 .bt-setup h2{margin:0 0 6px;color:var(--ui-accent-secondary);font-size:15px}
 .bt-setup p,.bt-setup li{color:var(--ui-text-secondary);font-size:12px;line-height:1.5}
@@ -1292,10 +1315,10 @@ const PAGE_CSS = `
 .bt-drafts{display:flex;flex-direction:column;flex:1;min-height:0}
 .bt-drafts[hidden]{display:none}
 .bt-drafts .bt-layout{grid-template-columns:minmax(260px,360px) minmax(0,1fr)}
-.bt-rules{height:100%}
-.bt-rules .bt-setup{overflow:visible;max-width:900px;padding:0;gap:14px;grid-template-columns:minmax(0,1fr)}
-.bt-rules textarea.bt-input{min-height:78px}
+.bt-panes{height:100%}
+.bt-panes textarea.bt-input{min-height:78px}
 .bt-save{position:sticky;bottom:-20px;border-top:1px solid var(--ui-stroke-secondary);background:var(--ui-bg-editor);padding:12px 0}
+.bt-save .bt-actions{align-items:center;margin-top:0}
 .bt-words{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .bt-word{border:1px solid var(--ui-stroke-secondary);border-radius:999px;background:var(--ui-bg-quaternary);padding:3px 9px;color:var(--ui-text-primary);cursor:pointer;font:inherit;font-size:12px}
 .bt-word:hover{border-color:var(--ui-accent-secondary)}
@@ -1308,14 +1331,12 @@ const PAGE_CSS = `
 .bt-log{border-bottom:1px solid var(--ui-stroke-quaternary);padding:10px 12px;font-size:12px}
 .bt-log .bt-actions{margin-top:6px}
 .bt-review{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);gap:18px;align-items:start}
-.bt-rule{margin-top:12px;border-top:1px solid var(--ui-stroke-secondary);padding-top:4px}
 .bt-size{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--ui-text-secondary);font-size:12px}
 .bt-size input[type=range]{flex:1;min-width:80px;accent-color:var(--ui-accent-secondary)}
 .bt-size .bt-input{width:64px}
 .bt-check{display:block;margin-top:10px;font-size:13px}
 .bt-result{margin-top:8px;font-size:12px}
 .bt-result[data-ok=false]{font-weight:600}
-@media(max-width:1000px){.bt-setup{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:850px){.bt-layout{grid-template-columns:140px minmax(0,1fr)}.bt-detail{grid-column:1/-1}.bt-compose-layout,.bt-grid{grid-template-columns:1fr}.bt-drafts .bt-layout{grid-template-columns:minmax(0,1fr);overflow:auto}}
 @media(max-width:1300px){.bt-review{grid-template-columns:minmax(0,1fr)}}
 `
@@ -1649,8 +1670,38 @@ function Result({ result }) {
   return h('div', { className: 'bt-result', 'data-ok': !!result.ok, role: result.ok ? 'status' : 'alert' }, result.lines.map((line, i) => h('div', { key: i }, line)))
 }
 
+// The look of every settings tab: the list of entries on the left, the chosen one on the right.
+// groups: [{ title, rows: [{ id, name, note, dirty }], empty }]
+function Panes({ groups, selected, onPick, footer, t, children }) {
+  const row = ({ id, name, note, dirty }) => h('div', { key: id, className: 'bt-mail', 'data-active': selected === id },
+    h('button', { className: 'bt-mail-main', 'data-entry': id, onClick: () => onPick(id) },
+      h('div', { className: 'bt-mail-top' }, h('span', null, name),
+        dirty && h('span', { className: 'bt-dot', role: 'img', title: t('replies.custom_unsaved'), 'aria-label': t('replies.custom_unsaved') })),
+      h('div', { className: 'bt-date bt-subject' }, note)))
+  return h('div', { className: 'bt-drafts bt-panes' },
+    h('div', { className: 'bt-layout' },
+      h('section', { className: 'bt-list' },
+        h('div', { className: 'bt-scroll' }, groups.map(group => h('div', { key: group.title },
+          h('div', { className: 'bt-section-title' }, group.title),
+          group.empty && group.rows.length === 0 && h('div', { className: 'bt-empty' }, group.empty),
+          group.rows.map(row)))),
+        footer && h('div', { className: 'bt-pagination' }, footer)),
+      children))
+}
+
+function Pane({ hidden, children }) {
+  return h('main', { className: 'bt-detail', hidden }, h('div', { className: 'bt-setup' }, ...[].concat(children)))
+}
+
+function SaveBar({ dirty, result, t, children }) {
+  return h('div', { className: 'bt-save' },
+    h('div', { className: 'bt-actions' }, ...[].concat(children)),
+    dirty && !result && h('p', { className: 'bt-muted' }, t('replies.custom_unsaved')),
+    h(Result, { result }))
+}
+
 // Which model writes, where the mail goes for that, and a try-out with an invented mail.
-function ModelSection({ rest, t }) {
+function ModelSection({ rest, t, report }) {
   const stored = useResource(rest, '/model', 0)
   const list = useResource(rest, '/model/options', 0)
   const [form, setForm] = useState(null)
@@ -1665,12 +1716,15 @@ function ModelSection({ rest, t }) {
     const timer = running && setInterval(ask, 1500)
     return () => { active = false; clearInterval(timer) }
   }, [rest, running])
+  const saved = current || { provider: stored.data?.provider || '', model: stored.data?.model || '' }
+  const dirty = !!form && (form.provider !== saved.provider || form.model !== saved.model)
+  const note = !stored.data || stored.error ? '' : saved.model || t('model.default_model')
+  useEffect(() => { report('model', { note, dirty }) }, [report, note, dirty])
   const title = h('h2', null, t('model.title'))
   if (!stored.data || stored.error) {
-    return h('section', { className: 'bt-span' }, title,
+    return h('section', null, title,
       h('div', { className: 'bt-empty', role: stored.error ? 'alert' : 'status' }, stored.error || t('setup.loading')))
   }
-  const saved = current || { provider: stored.data.provider, model: stored.data.model }
   const value = form || saved
   const same = other => other.provider === value.provider && other.model === value.model
   const set = change => { setForm({ ...value, ...change }); clear() }
@@ -1694,7 +1748,7 @@ function ModelSection({ rest, t }) {
       setTest({ ...saved, state: 'not_started', error: error?.message || '?' })
     }
   }
-  return h('section', { className: 'bt-span' }, title,
+  return h(Fragment, null, h('section', null, title,
     h('p', null, t('model.intro')),
     h('div', { className: 'bt-grid' },
       h(Field, { label: t('model.provider') },
@@ -1712,171 +1766,179 @@ function ModelSection({ rest, t }) {
     value.provider && list.data && !list.error && !found && h('div', { className: 'bt-card-warning', role: 'alert' }, t('model.missing')),
     (!value.provider || found) && h('p', { 'data-model': 'place' }, place, value.provider && ' ', value.provider && t('model.no_fallback')),
     h('p', { className: 'bt-muted' }, t('model.hermes_first')),
-    h('div', { className: 'bt-actions' },
-      button(async () => {
-        const r = await save('/model/save', value, t('model.saved'))
-        if (r) { setCurrent({ provider: r.provider, model: r.model }); setForm(null) }
-      }),
-      h('button', { className: 'bt-button', disabled: running || !same(saved), onClick: startTest }, t(running ? 'model.testing' : 'model.test'))),
-    h('p', { className: 'bt-muted' }, t(same(saved) ? 'model.test_hint' : 'model.save_first')),
-    h(Result, { result }),
-    test?.error && same(test) && h('div', { className: 'bt-result', 'data-ok': false, role: 'alert' },
+    h('p', { className: 'bt-muted' }, t(same(saved) ? 'model.test_hint' : 'model.save_first'))),
+    test?.error && same(test) && h('section', { 'data-ok': false, role: 'alert' },
       test.state === 'failed' ? t('model.test_failed', { seconds: test.seconds, error: test.error }) : test.error),
-    test?.state === 'done' && same(test) && h('div', { className: 'bt-result', role: 'status' },
+    test?.state === 'done' && same(test) && h('section', { role: 'status' },
       h('div', { className: 'bt-section-title', style: { paddingLeft: 0 } }, t('model.test_mail')),
       h('div', { className: 'bt-card-body bt-muted' }, test.mail),
       h('div', { className: 'bt-section-title', style: { marginTop: 10, paddingLeft: 0 } }, t('model.test_reply', { seconds: test.seconds })),
       test.subject && h('div', { className: 'bt-card-meta', 'data-model': 'subject' }, `${t('card.subject')}: ${test.subject}`),
       h('div', { className: 'bt-card-body', 'data-model': 'reply' }, test.reply),
-      test.unsupported?.length > 0 && h('div', { className: 'bt-card-warning', role: 'alert' }, t('card.unsupported', { list: test.unsupported.join(', ') }))))
+      test.unsupported?.length > 0 && h('div', { className: 'bt-card-warning', role: 'alert' }, t('card.unsupported', { list: test.unsupported.join(', ') }))),
+    h(SaveBar, { dirty, result, t },
+      h('button', { className: 'bt-button', disabled: running || !same(saved), onClick: startTest }, t(running ? 'model.testing' : 'model.test')),
+      button(async () => {
+        const r = await save('/model/save', value, t('model.saved'))
+        if (r) { setCurrent({ provider: r.provider, model: r.model }); setForm(sent => (sent === form ? null : sent)) }
+      })))
 }
 
 // Which mails are prepared and how often.
-function AutomationSection({ rest, t }) {
+function AutomationSection({ rest, t, report }) {
   const stored = useResource(rest, '/automation', 0)
   const [form, setForm] = useState(null)
+  const [current, setCurrent] = useState(null)
   const { save, button, result, clear } = useSave(rest, t)
+  const saved = current || { enabled: !!stored.data?.enabled, minutes: stored.data?.minutes }
+  const dirty = !!form && (form.enabled !== saved.enabled || form.minutes !== saved.minutes)
+  const note = !stored.data || stored.error ? '' : saved.enabled ? `${t('setup.note_on')}, ${t('auto.minutes_option', { count: saved.minutes })}` : t('setup.note_off')
+  useEffect(() => { report('automation', { note, dirty }) }, [report, note, dirty])
   const title = h('h2', null, t('auto.title'))
   if (!stored.data || stored.error) {
-    return h('section', { className: 'bt-span' }, title,
+    return h('section', null, title,
       h('div', { className: 'bt-empty', role: stored.error ? 'alert' : 'status' }, stored.error || t('setup.loading')))
   }
-  const value = form || { enabled: stored.data.enabled, minutes: stored.data.minutes }
+  const value = form || saved
   const set = change => { setForm({ ...value, ...change }); clear() }
-  return h('section', { className: 'bt-span' }, title,
-    h('p', null, t('auto.intro')),
-    h('label', { className: 'bt-check' },
-      h('input', { type: 'checkbox', 'data-auto': 'enabled', checked: value.enabled, onChange: e => set({ enabled: e.target.checked }) }), ' ', t('auto.enabled')),
-    h('p', { className: 'bt-muted' }, t('auto.start_hint')),
-    h('div', { className: 'bt-grid' },
-      h(Field, { label: t('auto.minutes') },
-        h('select', { className: 'bt-input', 'data-auto': 'minutes', value: value.minutes, onChange: e => set({ minutes: Number(e.target.value) }) },
-          stored.data.choices.map(n => h('option', { key: n, value: n }, t('auto.minutes_option', { count: n })))))),
-    h('p', { className: 'bt-muted' }, t('auto.old_job')),
-    h('div', { className: 'bt-actions' }, button(async () => {
+  return h(Fragment, null,
+    h('section', null, title,
+      h('p', null, t('auto.intro')),
+      h('label', { className: 'bt-check' },
+        h('input', { type: 'checkbox', 'data-auto': 'enabled', checked: value.enabled, onChange: e => set({ enabled: e.target.checked }) }), ' ', t('auto.enabled')),
+      h('p', { className: 'bt-muted' }, t('auto.start_hint')),
+      h('div', { className: 'bt-grid' },
+        h(Field, { label: t('auto.minutes') },
+          h('select', { className: 'bt-input', 'data-auto': 'minutes', value: value.minutes, onChange: e => set({ minutes: Number(e.target.value) }) },
+            stored.data.choices.map(n => h('option', { key: n, value: n }, t('auto.minutes_option', { count: n })))))),
+      h('p', { className: 'bt-muted' }, t('auto.old_job'))),
+    h(SaveBar, { dirty, result, t }, button(async () => {
       const r = await save('/automation/save', value, t(value.enabled ? 'auto.saved_on' : 'auto.saved_off'))
-      if (r) setForm({ enabled: r.enabled, minutes: r.minutes })
-    })),
-    h(Result, { result }))
+      if (r) { setCurrent({ enabled: r.enabled, minutes: r.minutes }); setForm(sent => (sent === form ? null : sent)) }
+    })))
+}
+
+// What the server has stored, as the fields of each entry. Secrets never come back, so they start empty.
+function setupForms({ mail, shopify, shop_facts: facts = {}, owner_addresses: owner }) {
+  const text = list => (list || []).join('\n')
+  return {
+    mail: {
+      provider: mail.provider || 'ionos', address: mail.address || '', password: '',
+      imap_host: mail.imap_host || '', imap_port: mail.imap_port || '',
+      smtp_host: mail.smtp_host || '', smtp_port: mail.smtp_port || '', smtp_security: mail.smtp_security || 'ssl'
+    },
+    shop: { domain: shopify.domain || '', client_id: shopify.client_id || '', client_secret: '' },
+    facts: {
+      payment_methods: text(facts.payment_methods),
+      payment_methods_not_offered: text(facts.payment_methods_not_offered),
+      extra_facts: text(facts.extra_facts)
+    },
+    owner: { addresses: text(owner) }
+  }
 }
 
 function SetupView({ rest, os, t }) {
   const [state, setState] = useState(null)
-  const [mail, setMail] = useState(null)
-  const [shop, setShop] = useState(null)
+  const [error, setError] = useState('')
+  const [edits, setEdits] = useState({})
+  const [results, setResults] = useState({})
+  const [reports, setReports] = useState({}) // note and unsaved state of the model and the automation
   const [busy, setBusy] = useState('')
-  const [mailResult, setMailResult] = useState(null)
-  const [shopResult, setShopResult] = useState(null)
-  const [facts, setFacts] = useState(null)
-  const [factsResult, setFactsResult] = useState(null)
-  const [owner, setOwner] = useState('')
-  const [ownerResult, setOwnerResult] = useState(null)
+  const [selected, setSelected] = useState('mail')
   const [suggestion, setSuggestion] = useState(null)
-  const [reload, setReload] = useState(0)
 
-  useEffect(() => {
-    rest('/setup').then(result => {
-      if (!result?.ok) { setMailResult({ ok: false, lines: [result?.error || '?'] }); return }
-      setState(result)
-      setMail({
-        provider: result.mail.provider || 'ionos', address: result.mail.address || '', password: '',
-        imap_host: result.mail.imap_host || '', imap_port: result.mail.imap_port || '',
-        smtp_host: result.mail.smtp_host || '', smtp_port: result.mail.smtp_port || '', smtp_security: result.mail.smtp_security || 'ssl'
-      })
-      setShop({ domain: result.shopify.domain || '', client_id: result.shopify.client_id || '', client_secret: '' })
-      const sf = result.shop_facts || {}
-      setFacts({
-        payment_methods: (sf.payment_methods || []).join('\n'),
-        payment_methods_not_offered: (sf.payment_methods_not_offered || []).join('\n'),
-        extra_facts: (sf.extra_facts || []).join('\n')
-      })
-      setOwner((result.owner_addresses || []).join('\n'))
-    }).catch(error => setMailResult({ ok: false, lines: [error?.message || '?'] }))
-  }, [rest, reload])
+  const load = useCallback(async () => {
+    const r = await rest('/setup')
+    if (!r?.ok) throw new Error(r?.error || '?')
+    setState(r)
+  }, [rest])
+  useEffect(() => { load().catch(e => setError(e?.message || '?')) }, [load])
+  const report = useCallback((id, value) => setReports(current => ({ ...current, [id]: value })), [])
 
-  if (!state || !mail || !shop || !facts) {
-    return h('div', { className: 'bt-setup' }, mailResult ? h(Result, { result: mailResult }) : h('div', { className: 'bt-empty' }, t('setup.loading')))
+  if (!state) {
+    return h('div', { className: 'bt-empty', role: error ? 'alert' : 'status' }, error || t('setup.loading'))
   }
+
+  const stored = setupForms(state)
+  const { mail, shop, facts, owner } = { ...stored, ...edits }
+  const dirty = id => !!edits[id] && JSON.stringify(edits[id]) !== JSON.stringify(stored[id])
+  const setResult = (id, result) => setResults(current => ({ ...current, [id]: result }))
+  const set = (id, field, value) => {
+    setEdits(current => ({ ...current, [id]: { ...(current[id] || stored[id]), [field]: value } }))
+    setResult(id, null)
+  }
+  const setM = (field, value) => set('mail', field, value)
+  const setS = (field, value) => set('shop', field, value)
+  const setF = (field, value) => set('facts', field, value)
+  // `work` returns the result to show below the buttons of that entry.
+  const run = async (id, action, work) => {
+    setBusy(`${id}-${action}`); setResult(id, null)
+    try { setResult(id, await work()) } catch (e) { setResult(id, { ok: false, lines: [e?.message || '?'] }) } finally { setBusy('') }
+  }
+  const save = (id, path, body, okLines) => run(id, 'save', async () => {
+    const sent = edits[id]
+    const r = await rest(path, { method: 'POST', body })
+    if (!r?.ok) return { ok: false, lines: [r?.error || '?'] }
+    // Only this entry is fresh now. Unsaved changes in the others stay, and so does what was typed meanwhile.
+    const fresh = await load().then(() => true, () => false)
+    if (fresh) setEdits(current => (current[id] === sent ? Object.fromEntries(Object.entries(current).filter(([key]) => key !== id)) : current))
+    return { ok: true, lines: okLines(r) }
+  })
+  const saveButton = (id, onClick) => h('button', { className: 'bt-button bt-primary', disabled: !!busy, onClick }, t(busy === `${id}-save` ? 'setup.saving' : 'setup.save'))
+  const bar = (id, onSave, ...others) => h(SaveBar, { dirty: dirty(id), result: results[id], t }, ...others, saveButton(id, onSave))
 
   const preset = state.providers.find(p => p.id === mail.provider) || state.providers[0]
   const custom = mail.provider === 'custom'
-  const setM = (field, value) => setMail({ ...mail, [field]: value })
-  const setS = (field, value) => setShop({ ...shop, [field]: value })
 
-  const testMail = async () => {
-    setBusy('mail-test'); setMailResult(null)
-    try {
-      const r = await rest('/setup/mail/test', { method: 'POST', body: mail })
-      const lines = []
-      if (r?.error && !r.imap) lines.push(r.error)
-      if (r?.imap) lines.push(r.imap.ok ? t('setup.imap_ok') : t('setup.imap_failed', { error: r.imap.error }))
-      if (r?.smtp) lines.push(r.smtp.ok ? t('setup.smtp_ok') : t('setup.smtp_failed', { error: r.smtp.error }))
-      setMailResult({ ok: !!r?.ok, lines })
-    } catch (error) { setMailResult({ ok: false, lines: [error?.message || '?'] }) } finally { setBusy('') }
-  }
-  const saveMail = async () => {
-    setBusy('mail-save'); setMailResult(null)
-    try {
-      const r = await rest('/setup/mail/save', { method: 'POST', body: mail })
-      setMailResult({ ok: !!r?.ok, lines: [r?.ok ? t('setup.saved') : (r?.error || '?'), r?.ok ? t('setup.restart_note') : ''].filter(Boolean) })
-      if (r?.ok) setReload(v => v + 1)
-    } catch (error) { setMailResult({ ok: false, lines: [error?.message || '?'] }) } finally { setBusy('') }
-  }
-  const testShop = async () => {
-    setBusy('shop-test'); setShopResult(null)
-    try {
-      const r = await rest('/setup/shopify/test', { method: 'POST', body: shop })
-      setShopResult(r?.ok
-        ? { ok: true, lines: [t('setup.shop_ok', { shop: r.shop_name, minutes: r.expires_in_minutes }), t('setup.shop_scope', { scope: r.scope || '—' })] }
-        : { ok: false, lines: [r?.error || '?'] })
-    } catch (error) { setShopResult({ ok: false, lines: [error?.message || '?'] }) } finally { setBusy('') }
-  }
-  const saveShop = async () => {
-    setBusy('shop-save'); setShopResult(null)
-    try {
-      const r = await rest('/setup/shopify/save', { method: 'POST', body: shop })
-      setShopResult({ ok: !!r?.ok, lines: [r?.ok ? t('setup.saved') : (r?.error || '?')] })
-      if (r?.ok) setReload(v => v + 1)
-    } catch (error) { setShopResult({ ok: false, lines: [error?.message || '?'] }) } finally { setBusy('') }
-  }
-
+  const testMail = () => run('mail', 'test', async () => {
+    const r = await rest('/setup/mail/test', { method: 'POST', body: mail })
+    const lines = []
+    if (r?.error && !r.imap) lines.push(r.error)
+    if (r?.imap) lines.push(r.imap.ok ? t('setup.imap_ok') : t('setup.imap_failed', { error: r.imap.error }))
+    if (r?.smtp) lines.push(r.smtp.ok ? t('setup.smtp_ok') : t('setup.smtp_failed', { error: r.smtp.error }))
+    return { ok: !!r?.ok, lines }
+  })
+  const testShop = () => run('shop', 'test', async () => {
+    const r = await rest('/setup/shopify/test', { method: 'POST', body: shop })
+    return r?.ok
+      ? { ok: true, lines: [t('setup.shop_ok', { shop: r.shop_name, minutes: r.expires_in_minutes }), t('setup.shop_scope', { scope: r.scope || '—' })] }
+      : { ok: false, lines: [r?.error || '?'] }
+  })
   const lines = text => text.split('\n').map(x => x.trim()).filter(Boolean)
-  const setF = (field, value) => setFacts({ ...facts, [field]: value })
   const shopReady = !!(state.shopify.domain && state.shopify.client_id && state.shopify.client_secret_saved)
-  const saveFacts = async () => {
-    setBusy('facts-save'); setFactsResult(null)
-    try {
-      const body = {
-        payment_methods: lines(facts.payment_methods),
-        payment_methods_not_offered: lines(facts.payment_methods_not_offered),
-        extra_facts: lines(facts.extra_facts)
-      }
-      const r = await rest('/setup/shop_facts/save', { method: 'POST', body })
-      setFactsResult({ ok: !!r?.ok, lines: [r?.ok ? t('setup.facts_saved') : (r?.error || '?')] })
-    } catch (error) { setFactsResult({ ok: false, lines: [error?.message || '?'] }) } finally { setBusy('') }
-  }
-  const saveOwner = async () => {
-    setBusy('owner-save'); setOwnerResult(null)
-    try {
-      const r = await rest('/setup/owner_addresses/save', { method: 'POST', body: { owner_addresses: lines(owner) } })
-      setOwnerResult({ ok: !!r?.ok, lines: [r?.ok ? t(r.owner_addresses?.length ? 'setup.owner_saved_on' : 'setup.owner_saved_off') : (r?.error || '?')] })
-    } catch (error) { setOwnerResult({ ok: false, lines: [error?.message || '?'] }) } finally { setBusy('') }
-  }
-  const suggest = async () => {
-    setBusy('facts-suggest'); setFactsResult(null); setSuggestion(null)
-    try {
-      const r = await rest('/setup/shop_facts/suggest', { method: 'POST', body: {} })
-      if (r?.ok) setSuggestion(r)
-      else setFactsResult({ ok: false, lines: [r?.error || '?'] })
-    } catch (error) { setFactsResult({ ok: false, lines: [error?.message || '?'] }) } finally { setBusy('') }
-  }
+  const saveMail = () => save('mail', '/setup/mail/save', mail, () => [t('setup.saved'), t('setup.restart_note')])
+  const saveShop = () => save('shop', '/setup/shopify/save', shop, () => [t('setup.saved')])
+  const saveFacts = () => save('facts', '/setup/shop_facts/save',
+    Object.fromEntries(Object.entries(facts).map(([key, text]) => [key, lines(text)])), () => [t('setup.facts_saved')])
+  const saveOwner = () => save('owner', '/setup/owner_addresses/save', { owner_addresses: lines(owner.addresses) },
+    r => [t(r.owner_addresses?.length ? 'setup.owner_saved_on' : 'setup.owner_saved_off')])
+  const suggest = () => run('facts', 'suggest', async () => {
+    setSuggestion(null)
+    const r = await rest('/setup/shop_facts/suggest', { method: 'POST', body: {} })
+    if (!r?.ok) return { ok: false, lines: [r?.error || '?'] }
+    setSuggestion(r)
+    return null
+  })
   const addMethod = name => {
     const current = lines(facts.payment_methods)
     if (!current.some(x => x.toLowerCase() === name.toLowerCase())) setF('payment_methods', [...current, name].join('\n'))
   }
 
-  return h('div', { className: 'bt-setup' },
-    h('section', null,
+  const factCount = Object.values(stored.facts).reduce((sum, text) => sum + lines(text).length, 0)
+  const row = (id, name, note) => ({ id, name, note, dirty: dirty(id) })
+  const reported = (id, name) => ({ id, name, ...reports[id] })
+  const groups = [
+    { title: t('setup.group_connect'), rows: [
+      row('mail', t('setup.mail_title'), state.mail.address || t('setup.note_missing')),
+      row('shop', t('setup.shop_title'), state.shopify.domain || t('setup.note_missing'))] },
+    { title: t('setup.group_ai'), rows: [reported('model', t('model.title')), reported('automation', t('auto.title'))] },
+    { title: t('setup.group_shop'), rows: [
+      row('facts', t('setup.facts_title'), factCount ? t('setup.note_facts', { count: factCount }) : t('setup.note_empty')),
+      row('owner', t('setup.owner_title'), t(lines(stored.owner.addresses).length ? 'setup.note_on' : 'setup.note_off'))] }
+  ]
+  // All entries stay mounted, so nothing typed gets lost when another one is opened.
+  return h(Panes, { groups, selected, onPick: setSelected, t },
+    h(Pane, { hidden: selected !== 'mail' }, h('section', null,
       h('h2', null, t('setup.mail_title')),
       h('p', null, t('setup.mail_intro')),
       h('div', { className: 'bt-grid' },
@@ -1896,12 +1958,9 @@ function SetupView({ rest, os, t }) {
       !custom && h('p', { className: 'bt-muted' }, `IMAP ${preset.imap_host}:${preset.imap_port} · SMTP ${preset.smtp_host}:${preset.smtp_port} (${preset.smtp_security.toUpperCase()})`),
       preset.app_password && h('p', null, t('setup.app_password_hint', { provider: preset.label })),
       preset.note === 'imap_must_be_enabled' && h('p', null, t('setup.imap_enable_hint', { provider: preset.label })),
-      h('p', { className: 'bt-muted' }, t('setup.outlook_note')),
-      h('div', { className: 'bt-actions' },
-        h('button', { className: 'bt-button', disabled: !!busy, onClick: testMail }, busy === 'mail-test' ? t('setup.testing') : t('setup.test')),
-        h('button', { className: 'bt-button bt-primary', disabled: !!busy, onClick: saveMail }, busy === 'mail-save' ? t('setup.saving') : t('setup.save'))),
-      h(Result, { result: mailResult })),
-    h('section', null,
+      h('p', { className: 'bt-muted' }, t('setup.outlook_note'))),
+      bar('mail', saveMail, h('button', { className: 'bt-button', disabled: !!busy, onClick: testMail }, busy === 'mail-test' ? t('setup.testing') : t('setup.test')))),
+    h(Pane, { hidden: selected !== 'shop' }, h('section', null,
       h('h2', null, t('setup.shop_title')),
       h('p', null, t('setup.shop_intro')),
       h('div', { className: 'bt-section-title' }, t('setup.shop_steps_title')),
@@ -1911,14 +1970,11 @@ function SetupView({ rest, os, t }) {
         h(Field, { label: t('setup.domain'), wide: true }, h('input', { className: 'bt-input', autoComplete: 'off', value: shop.domain, onChange: e => setS('domain', e.target.value) })),
         h(Field, { label: t('setup.client_id') }, h('input', { className: 'bt-input', autoComplete: 'off', value: shop.client_id, onChange: e => setS('client_id', e.target.value) })),
         h(Field, { label: t('setup.client_secret') },
-          h('input', { className: 'bt-input', type: 'password', autoComplete: 'new-password', value: shop.client_secret, placeholder: state.shopify.client_secret_saved ? t('setup.secret_saved') : '', onChange: e => setS('client_secret', e.target.value) }))),
-      h('div', { className: 'bt-actions' },
-        h('button', { className: 'bt-button', disabled: !!busy, onClick: testShop }, busy === 'shop-test' ? t('setup.testing') : t('setup.shop_test')),
-        h('button', { className: 'bt-button bt-primary', disabled: !!busy, onClick: saveShop }, busy === 'shop-save' ? t('setup.saving') : t('setup.save'))),
-      h(Result, { result: shopResult })),
-    h(ModelSection, { rest, t }),
-    h(AutomationSection, { rest, t }),
-    h('section', { className: 'bt-span' },
+          h('input', { className: 'bt-input', type: 'password', autoComplete: 'new-password', value: shop.client_secret, placeholder: state.shopify.client_secret_saved ? t('setup.secret_saved') : '', onChange: e => setS('client_secret', e.target.value) })))),
+      bar('shop', saveShop, h('button', { className: 'bt-button', disabled: !!busy, onClick: testShop }, busy === 'shop-test' ? t('setup.testing') : t('setup.shop_test')))),
+    h(Pane, { hidden: selected !== 'model' }, h(ModelSection, { rest, t, report })),
+    h(Pane, { hidden: selected !== 'automation' }, h(AutomationSection, { rest, t, report })),
+    h(Pane, { hidden: selected !== 'facts' }, h('section', null,
       h('h2', null, t('setup.facts_title')),
       h('p', null, t('setup.facts_intro')),
       h('div', { className: 'bt-grid' },
@@ -1936,20 +1992,16 @@ function SetupView({ rest, os, t }) {
           : h('p', null, t('setup.suggest_none'))),
       !shopReady && h('p', { className: 'bt-muted' }, t('setup.suggest_needs_shop')),
       h('div', { className: 'bt-actions' },
-        h('button', { className: 'bt-button', disabled: !!busy || !shopReady, onClick: suggest }, busy === 'facts-suggest' ? t('setup.testing') : t('setup.suggest')),
-        h('button', { className: 'bt-button bt-primary', disabled: !!busy, onClick: saveFacts }, busy === 'facts-save' ? t('setup.saving') : t('setup.save'))),
-      h(Result, { result: factsResult })),
-    h('section', { className: 'bt-span' },
+        h('button', { className: 'bt-button', disabled: !!busy || !shopReady, onClick: suggest }, busy === 'facts-suggest' ? t('setup.testing') : t('setup.suggest')))),
+      bar('facts', saveFacts)),
+    h(Pane, { hidden: selected !== 'owner' }, h('section', null,
       h('h2', null, t('setup.owner_title')),
       h('p', null, t('setup.owner_intro')),
       h('div', { className: 'bt-grid' },
         h(Field, { label: t('setup.owner_label'), wide: true },
-          h('textarea', { className: 'bt-input', rows: 2, value: owner, onChange: e => setOwner(e.target.value) }))),
-      h('p', { className: 'bt-muted' }, t('setup.owner_warning')),
-      h('div', { className: 'bt-actions' },
-        h('button', { className: 'bt-button bt-primary', disabled: !!busy, onClick: saveOwner }, busy === 'owner-save' ? t('setup.saving') : t('setup.save'))),
-      h(Result, { result: ownerResult }))
-  )
+          h('textarea', { className: 'bt-input', rows: 2, value: owner.addresses, onChange: e => set('owner', 'addresses', e.target.value) }))),
+      h('p', { className: 'bt-muted' }, t('setup.owner_warning'))),
+      bar('owner', saveOwner)))
 }
 
 // ------------------------------------------------------------- reply rules and signature
@@ -1996,25 +2048,44 @@ function useSave(rest, t) {
 }
 
 function LoadState({ error, t }) {
-  return h('div', { className: 'bt-setup' }, h('div', { className: 'bt-empty', role: error ? 'alert' : 'status' }, error ? t('replies.load_failed', { error }) : t('setup.loading')))
+  return h('div', { className: 'bt-empty', role: error ? 'alert' : 'status' }, error ? t('replies.load_failed', { error }) : t('setup.loading'))
 }
 
 function WritingView({ rest, t }) {
   const { data, error } = useReplies(rest)
   const [text, setText] = useState(null)
+  const [saved, setSaved] = useState(null)
+  const [selected, setSelected] = useState('general')
   const { save, button, result, clear } = useSave(rest, t)
   if (!data) return h(LoadState, { error, t })
-  const value = text ?? data.general
-  return h('div', { className: 'bt-setup' },
-    h('section', { className: 'bt-span' },
-      h('h2', null, t('replies.general_title')),
-      h('p', null, t('replies.general_intro')),
-      h('div', { className: 'bt-grid' },
-        h(Field, { label: t('replies.general_label'), wide: true },
-          h('textarea', { className: 'bt-input', rows: 10, maxLength: 3000, value, onChange: e => { setText(e.target.value); clear() } }))),
-      h('p', { className: 'bt-muted' }, t('replies.empty_hint')),
-      h('div', { className: 'bt-actions' }, button(() => save('/replies/general/save', { general: value }, t('replies.saved')))),
-      h(Result, { result })))
+  const stored = saved ?? data.general
+  const value = text ?? stored
+  const dirty = value !== stored
+  const submit = async () => {
+    if (!await save('/replies/general/save', { general: value }, t('replies.saved'))) return
+    setSaved(value)
+    setText(current => (current === text ? null : current))
+  }
+  const groups = [{ title: t('tabs.writing'), rows: [
+    { id: 'general', name: t('replies.general_title'), note: value.trim() || t('replies.no_rule'), dirty },
+    { id: 'fixed', name: t('replies.fixed_title'), note: t('replies.fixed_note') }] }]
+  return h(Panes, { groups, selected, onPick: setSelected, t },
+    selected === 'general'
+      ? h(Pane, { key: 'general' },
+        h('section', null,
+          h('h2', null, t('replies.general_title')),
+          h('p', null, t('replies.general_intro')),
+          h('div', { className: 'bt-grid' },
+            h(Field, { label: t('replies.general_label'), wide: true },
+              h('textarea', { className: 'bt-input', rows: 14, maxLength: 3000, value, onChange: e => { setText(e.target.value); clear() } }))),
+          h('p', { className: 'bt-muted' }, t('replies.empty_hint'))),
+        h(SaveBar, { dirty, result, t }, button(submit)))
+      : h(Pane, { key: 'fixed' },
+        h('section', null,
+          h('h2', null, t('replies.fixed_title')),
+          h('p', null, t('replies.fixed_hint')),
+          h('pre', { className: 'bt-prompt', style: { maxHeight: 'none' } }, data.instructions),
+          h('p', { className: 'bt-muted' }, t('replies.always_more')))))
 }
 
 const TOPICS = ['order_status', 'payment', 'return_exchange', 'damaged_wrong', 'size_fit', 'cancel_change', 'product_question', 'other', 'not_customer']
@@ -2162,11 +2233,7 @@ function TopicsView({ rest, t }) {
     setSelected('order_status')
   }
 
-  const row = (id, form, note) => h('div', { key: id, className: 'bt-mail', 'data-active': selected === id },
-    h('button', { className: 'bt-mail-main', 'data-entry': id, onClick: () => pick(id) },
-      h('div', { className: 'bt-mail-top' }, h('span', null, form.name || t('replies.custom_unnamed')),
-        edits[id] && h('span', { className: 'bt-dot', role: 'img', title: t('replies.custom_unsaved'), 'aria-label': t('replies.custom_unsaved') })),
-      h('div', { className: 'bt-date bt-subject' }, note)))
+  const row = (id, form, note) => ({ id, name: form.name || t('replies.custom_unnamed'), note, dirty: !!edits[id] })
   const topicRow = id => {
     const form = edits[id] || topicForm(data, id, t)
     const rule = ruleKeys(id).map(key => form.rules[key]).find(text => text.trim())
@@ -2177,40 +2244,30 @@ function TopicsView({ rest, t }) {
     return row(id, form, form.enabled ? form.text || t('replies.no_rule') : t('replies.rule_off'))
   }
   const detail = { value, change, t }
-  return h('div', { className: 'bt-drafts bt-rules' },
-    h('div', { className: 'bt-layout' },
-      h('section', { className: 'bt-list' },
-        h('div', { className: 'bt-scroll' },
-          h('div', { className: 'bt-section-title' }, t('replies.topics_title')),
-          TOPICS.map(topicRow),
-          h('div', { className: 'bt-section-title' }, t('replies.custom_title')),
-          ownIds.length === 0 && h('div', { className: 'bt-empty' }, t('replies.custom_none')),
-          ownIds.map(ownRow)),
-        h('div', { className: 'bt-pagination' },
-          h('button', { className: 'bt-button', type: 'button', style: { flex: 1 }, onClick: add }, t('replies.custom_add')))),
-      h('main', { className: 'bt-detail', key: selected },
-        h('div', { className: 'bt-setup' },
-          h('section', null,
-            h('div', { className: 'bt-grid', style: { marginTop: 0 } },
-              h(Field, { label: t('replies.custom_name'), wide: true },
-                h('input', { className: 'bt-input', maxLength: 60, 'data-name': true, value: value.name, placeholder: isTopic ? t(`categories.${selected}`) : '', onChange: e => change({ name: e.target.value }) }),
-                isTopic && h('span', { className: 'bt-muted' }, t('replies.name_hint'))))),
-          isTopic
-            ? h(TopicDetail, { ...detail, topic: selected, builtin: data.builtin_words[wordGroup(selected)] || [] })
-            : h(OwnRuleDetail, detail),
-          selected !== 'not_customer' && h(AlwaysSent, { rest, t }),
-          h('div', { className: 'bt-save' },
-            h('div', { className: 'bt-actions', style: { marginTop: 0, alignItems: 'center' } },
-              !isTopic && (asking
-                ? [
-                  h('span', { key: 'ask', role: 'alert' }, t('replies.custom_delete_ask')),
-                  h('button', { key: 'no', className: 'bt-button', type: 'button', onClick: () => setAsking(false) }, t('card.cancel')),
-                  h('button', { key: 'yes', className: 'bt-button', type: 'button', onClick: remove }, t('drafts.delete'))
-                ]
-                : h('button', { className: 'bt-button', type: 'button', onClick: () => (stored[selected] ? setAsking(true) : remove()) }, t('replies.custom_delete'))),
-              !asking && button(submit)),
-            edits[selected] && !result && h('p', { className: 'bt-muted' }, t('replies.custom_unsaved')),
-            h(Result, { result }))))))
+  const groups = [
+    { title: t('replies.topics_title'), rows: TOPICS.map(topicRow) },
+    { title: t('replies.custom_title'), rows: ownIds.map(ownRow), empty: t('replies.custom_none') }
+  ]
+  const footer = h('button', { className: 'bt-button', type: 'button', style: { flex: 1 }, onClick: add }, t('replies.custom_add'))
+  return h(Panes, { groups, selected, onPick: pick, footer, t },
+    h(Pane, { key: selected },
+      h('section', null,
+        h('div', { className: 'bt-grid', style: { marginTop: 0 } },
+          h(Field, { label: t('replies.custom_name'), wide: true },
+            h('input', { className: 'bt-input', maxLength: 60, 'data-name': true, value: value.name, placeholder: isTopic ? t(`categories.${selected}`) : '', onChange: e => change({ name: e.target.value }) }),
+            isTopic && h('span', { className: 'bt-muted' }, t('replies.name_hint'))))),
+      isTopic
+        ? h(TopicDetail, { ...detail, topic: selected, builtin: data.builtin_words[wordGroup(selected)] || [] })
+        : h(OwnRuleDetail, detail),
+      selected !== 'not_customer' && h(AlwaysSent, { rest, t }),
+      h(SaveBar, { dirty: !!edits[selected], result, t },
+        !isTopic && (asking
+          ? h(Fragment, null,
+            h('span', { role: 'alert' }, t('replies.custom_delete_ask')),
+            h('button', { className: 'bt-button', type: 'button', onClick: () => setAsking(false) }, t('card.cancel')),
+            h('button', { className: 'bt-button', type: 'button', onClick: remove }, t('drafts.delete')))
+          : h('button', { className: 'bt-button', type: 'button', onClick: () => { clear(); if (stored[selected]) setAsking(true); else remove() } }, t('replies.custom_delete'))),
+        !asking && button(submit))))
 }
 
 function SignatureView({ rest, t }) {
@@ -2220,11 +2277,14 @@ function SignatureView({ rest, t }) {
   const [formError, setFormError] = useState('')
   const [fetching, setFetching] = useState(false)
   const [fetched, setFetched] = useState(false)
+  const [saved, setSaved] = useState(null)
+  const [selected, setSelected] = useState('text')
   const fileInput = useRef(null)
   if (!data) return h(LoadState, { error, t })
   // `logo` is what is shown, `logoChanged` decides whether it is sent (missing = keep the stored one).
-  const value = form || { enabled: data.signature.enabled, text: data.signature.text, width: String(data.signature.logo_width), logo: data.signature.logo, logoChanged: false,
+  const stored = saved || { enabled: data.signature.enabled, text: data.signature.text, width: String(data.signature.logo_width), logo: data.signature.logo, logoChanged: false,
     logoUrl: data.signature.logo_url || '', address: data.signature.logo_url || data.signature.shop_url || '' }
+  const value = form || stored
   // While a number is being typed it may be out of range.
   const shownWidth = Math.min(LOGO_WIDTH[1], Math.max(LOGO_WIDTH[0], Number(value.width) || 160))
   const set = change => { setForm({ ...value, ...change }); setFormError(''); setFetched(false); clear() }
@@ -2263,42 +2323,52 @@ function SignatureView({ rest, t }) {
     const body = { enabled: value.enabled, text: value.text, logo_width: value.width, logo_url: value.logoUrl }
     if (value.logoChanged) body.logo = value.logo
     const r = await save('/replies/signature/save', body, t(value.enabled ? 'signature.saved_on' : 'signature.saved_off'))
-    if (r) { setForm(current => ({ ...(current || value), logoChanged: false })); setFetched(false) }
+    if (!r) return
+    setSaved({ ...value, logoChanged: false })
+    setForm(current => (current === form ? null : current))
+    setFetched(false)
   }
-  return h('div', { className: 'bt-setup' },
-    h('section', null,
-      h('h2', null, t('signature.title')),
-      h('p', null, t('signature.intro')),
-      h('label', { className: 'bt-check' },
-        h('input', { type: 'checkbox', checked: value.enabled, onChange: e => set({ enabled: e.target.checked }) }), ' ', t('signature.enabled')),
-      h('div', { className: 'bt-grid' },
-        h(Field, { label: t('signature.text'), wide: true },
-          h('textarea', { className: 'bt-input', rows: 7, maxLength: 2000, value: value.text, onChange: e => set({ text: e.target.value }) }))),
-      h('input', { ref: fileInput, type: 'file', accept: 'image/png,image/jpeg', style: { display: 'none' }, onChange: pickLogo }),
-      h('div', { className: 'bt-actions' },
-        h('button', { className: 'bt-button', type: 'button', onClick: () => fileInput.current?.click() }, t(value.logo ? 'signature.logo_replace' : 'signature.logo_choose')),
-        value.logo && h('button', { className: 'bt-button', type: 'button', onClick: () => set({ logo: null, logoUrl: '', logoChanged: true }) }, t('signature.logo_remove'))),
-      h('p', { className: 'bt-muted' }, t('signature.logo_hint')),
-      value.logo && h('div', { className: 'bt-size' },
-        h('span', { id: 'bt-size-label' }, t('signature.width')),
-        h('input', { type: 'range', min: LOGO_WIDTH[0], max: LOGO_WIDTH[1], step: 5, 'aria-labelledby': 'bt-size-label', value: shownWidth, onChange: e => set({ width: e.target.value }) }),
-        h('input', { className: 'bt-input', inputMode: 'numeric', 'aria-labelledby': 'bt-size-label', value: value.width, onChange: e => set({ width: e.target.value.replace(/[^0-9]/g, '').slice(0, 3) }) }),
-        h('span', null, t('signature.pixels'))),
-      h('div', { className: 'bt-grid' },
-        h(Field, { label: t('signature.logo_url'), wide: true },
-          h('input', { className: 'bt-input', 'data-logo-url': true, value: value.address, onChange: e => set({ address: e.target.value }) }))),
-      h('div', { className: 'bt-actions' },
-        h('button', { className: 'bt-button', type: 'button', disabled: fetching || !value.address.trim(), onClick: fetchLogo },
-          t(fetching ? 'signature.logo_loading' : value.logoUrl && value.address === value.logoUrl ? 'signature.logo_reload' : 'signature.logo_fetch'))),
-      fetched && h('div', { className: 'bt-result', role: 'status' }, t('signature.logo_fetched')),
-      h('p', { className: 'bt-muted' }, t('signature.logo_url_hint')),
-      h('div', { className: 'bt-actions' }, button(submit)),
-      formError && h(Result, { result: { ok: false, lines: [formError] } }),
-      h(Result, { result })),
-    h('section', null,
-      h('h2', null, t('signature.preview')),
-      h('p', null, t(value.enabled ? 'signature.preview_intro' : 'signature.preview_off')),
-      h(SignatureBlock, { signature: { enabled: true, text: value.text, logo: value.logo, logo_width: shownWidth }, before: t('signature.preview_mail'), realSize: true, t })))
+  const textDirty = value.enabled !== stored.enabled || value.text !== stored.text
+  const logoDirty = value.logoChanged || value.width !== stored.width || value.logoUrl !== stored.logoUrl
+  const groups = [{ title: t('signature.title'), rows: [
+    { id: 'text', name: t('signature.text'), note: value.enabled ? value.text : t('setup.note_off'), dirty: textDirty },
+    { id: 'logo', name: t('signature.logo'), note: value.logo ? t('signature.logo_note', { width: value.width }) : t('signature.logo_none'), dirty: logoDirty }] }]
+  return h(Panes, { groups, selected, onPick: setSelected, t },
+    h(Pane, { key: selected },
+      selected === 'text'
+        ? h('section', null,
+          h('h2', null, t('signature.text')),
+          h('p', null, t('signature.intro')),
+          h('label', { className: 'bt-check' },
+            h('input', { type: 'checkbox', checked: value.enabled, onChange: e => set({ enabled: e.target.checked }) }), ' ', t('signature.enabled')),
+          h('div', { className: 'bt-grid' },
+            h(Field, { label: t('signature.text'), wide: true },
+              h('textarea', { className: 'bt-input', rows: 7, maxLength: 2000, value: value.text, onChange: e => set({ text: e.target.value }) }))))
+        : h('section', null,
+          h('h2', null, t('signature.logo')),
+          h('input', { ref: fileInput, type: 'file', accept: 'image/png,image/jpeg', style: { display: 'none' }, onChange: pickLogo }),
+          h('div', { className: 'bt-actions' },
+            h('button', { className: 'bt-button', type: 'button', onClick: () => fileInput.current?.click() }, t(value.logo ? 'signature.logo_replace' : 'signature.logo_choose')),
+            value.logo && h('button', { className: 'bt-button', type: 'button', onClick: () => set({ logo: null, logoUrl: '', logoChanged: true }) }, t('signature.logo_remove'))),
+          h('p', { className: 'bt-muted' }, t('signature.logo_hint')),
+          value.logo && h('div', { className: 'bt-size' },
+            h('span', { id: 'bt-size-label' }, t('signature.width')),
+            h('input', { type: 'range', min: LOGO_WIDTH[0], max: LOGO_WIDTH[1], step: 5, 'aria-labelledby': 'bt-size-label', value: shownWidth, onChange: e => set({ width: e.target.value }) }),
+            h('input', { className: 'bt-input', inputMode: 'numeric', 'aria-labelledby': 'bt-size-label', value: value.width, onChange: e => set({ width: e.target.value.replace(/[^0-9]/g, '').slice(0, 3) }) }),
+            h('span', null, t('signature.pixels'))),
+          h('div', { className: 'bt-grid' },
+            h(Field, { label: t('signature.logo_url'), wide: true },
+              h('input', { className: 'bt-input', 'data-logo-url': true, value: value.address, onChange: e => set({ address: e.target.value }) }))),
+          h('div', { className: 'bt-actions' },
+            h('button', { className: 'bt-button', type: 'button', disabled: fetching || !value.address.trim(), onClick: fetchLogo },
+              t(fetching ? 'signature.logo_loading' : value.logoUrl && value.address === value.logoUrl ? 'signature.logo_reload' : 'signature.logo_fetch'))),
+          fetched && h('div', { className: 'bt-result', role: 'status' }, t('signature.logo_fetched')),
+          h('p', { className: 'bt-muted' }, t('signature.logo_url_hint'))),
+      h('section', null,
+        h('h2', null, t('signature.preview')),
+        h('p', null, t(value.enabled ? 'signature.preview_intro' : 'signature.preview_off')),
+        h(SignatureBlock, { signature: { enabled: true, text: value.text, logo: value.logo, logo_width: shownWidth }, before: t('signature.preview_mail'), realSize: true, t })),
+      h(SaveBar, { dirty: textDirty || logoDirty, result: formError ? { ok: false, lines: [formError] } : result, t }, button(submit))))
 }
 
 // ------------------------------------------------------------------------------- drafts
@@ -2480,12 +2550,12 @@ function DraftsView({ rest, t, active, onSetup, target }) {
           : h('div', { className: 'bt-empty' }, t('drafts.select')))))
 }
 
-const EDITORS = { writing: WritingView, topics: TopicsView, signature: SignatureView }
+const EDITORS = { writing: WritingView, topics: TopicsView, signature: SignatureView, setup: SetupView }
 
 function BrieftaubePage({ rest, os }) {
   const t = useT()
   const [tab, setTab] = useState('mailbox')
-  // Rule and signature tabs stay mounted once opened, so unsaved text survives a tab change.
+  // The settings tabs stay mounted once opened, so unsaved text survives a tab change.
   const [opened, setOpened] = useState([])
   const [target, setTarget] = useState(null)
   useEffect(() => {
@@ -2508,8 +2578,7 @@ function BrieftaubePage({ rest, os }) {
         ['mailbox', 'drafts', 'writing', 'topics', 'signature', 'setup'].map(key => h('button', { key, className: 'bt-tab', 'data-active': tab === key, onClick: () => open(key) }, t(`tabs.${key}`))))),
     tab === 'mailbox' && h(MailboxView, { rest, t, onSetup: () => open('setup') }),
     h(DraftsView, { rest, t, active: tab === 'drafts', onSetup: () => open('setup'), target }),
-    tab === 'setup' && h(SetupView, { rest, os, t }),
-    opened.map(key => h('div', { key, className: 'bt-editor', hidden: tab !== key }, h(EDITORS[key], { rest, t }))))
+    opened.map(key => h('div', { key, className: 'bt-editor', hidden: tab !== key }, h(EDITORS[key], { rest, os, t }))))
 }
 
 // Looks for new automatic drafts while the app is open and says so once per draft. Any error is

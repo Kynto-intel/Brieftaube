@@ -130,7 +130,15 @@
     "owner_label": "Deine Admin-Adressen (eine pro Zeile)",
     "owner_warning": "Trag nur Adressen ein, die dir allein gehören. Sie bekommen auf Nachfrage die Daten jeder Bestellung.",
     "owner_saved_on": "Gespeichert. Der Testmodus ist an.",
-    "owner_saved_off": "Gespeichert. Der Testmodus ist aus."
+    "owner_saved_off": "Gespeichert. Der Testmodus ist aus.",
+    "group_connect": "Verbindungen",
+    "group_ai": "KI",
+    "group_shop": "Shop und Tests",
+    "note_missing": "Noch nicht eingerichtet",
+    "note_on": "An",
+    "note_off": "Aus",
+    "note_facts": "Angaben: {count}",
+    "note_empty": "Noch keine Angaben"
   },
   "card": {
     "title": "E-Mail-Entwurf",
@@ -262,7 +270,8 @@
     "always_title": "Was die KI bei jeder Antwort zusätzlich bekommt",
     "fixed_title": "Feste Anweisungen",
     "fixed_hint": "Sie sind fest eingebaut, damit die KI nichts erfindet und keine fremden Bestelldaten verrät. Deine Regeln kommen dazu.",
-    "always_more": "Dazu kommen die Mail, die Bestellung und deine Shop-Angaben. Was genau, siehst du im Postfach bei jeder Mail unter „Datenschutz“."
+    "always_more": "Dazu kommen die Mail, die Bestellung und deine Shop-Angaben. Was genau, siehst du im Postfach bei jeder Mail unter „Datenschutz“.",
+    "fixed_note": "Fest eingebaut, nur zum Lesen"
   },
   "signature": {
     "title": "Signatur",
@@ -291,7 +300,10 @@
     "logo_reload": "Neu laden",
     "logo_loading": "Lädt…",
     "logo_fetched": "Geladen. Speichere noch, damit es gilt.",
-    "logo_url_hint": "Das Bild wird auf deinem Rechner gespeichert. Ändert sich das Logo im Shop, klicke auf Neu laden."
+    "logo_url_hint": "Das Bild wird auf deinem Rechner gespeichert. Ändert sich das Logo im Shop, klicke auf Neu laden.",
+    "logo": "Logo",
+    "logo_note": "{width} Pixel breit",
+    "logo_none": "Kein Logo"
   },
   "drafts": {
     "off": "Die Automatik ist aus. Du kannst sie in der Einrichtung einschalten.",
