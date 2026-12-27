@@ -104,9 +104,9 @@ def handle_mail(mail: dict, folder: str, complete, store, shopify_factory, reque
     reply = stored["reply"]
     try:
         draft = store.create_unique(
-            to=reply["to"], subject=reply["subject"], body=out["reply"], in_reply_to=reply["in_reply_to"],
+            to=reply["to"], subject=out["subject"] or reply["subject"], body=out["reply"], in_reply_to=reply["in_reply_to"],
             references=reply["references"], source=reply["source"], case_id=ready["case_id"],
-            case_summary={**stored["summary"], "unsupported": writer.unsupported(out["reply"], case)},
+            case_summary={**stored["summary"], "unsupported": writer.unsupported(out, case)},
             origin="auto")
     except drafts.DraftExists:
         return {"outcome": "exists"}

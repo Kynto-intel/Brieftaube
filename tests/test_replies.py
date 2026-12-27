@@ -1,6 +1,7 @@
 """Reply rules, order stages, signature text and logo."""
 
 import base64
+import re
 import struct
 import zlib
 from datetime import datetime, timezone
@@ -202,6 +203,23 @@ def test_text_to_html_escapes_and_links_only_http():
     assert "<script>" not in out and "&lt;script&gt;" in out and "<br>" in out
     assert '<a href="https://t.example/?a=1&amp;b=2">https://t.example/?a=1&amp;b=2</a>.' in out
     assert 'href="javascript' not in out
+
+
+def test_signature_links_only_web_and_mail_addresses():
+    text = ("Beste Grüße\nDr.med Kim z.B. Muster\nMusterstraße 12\n12345 Berlin\nTel. 030 123456\n"
+            "E-Mail: info@shop.example.de\nShop: shop-x.de, www.shop.club\nImpressum: Shop.de/Impressum.\n"
+            "https://t.example/?a=1&b=2 <b>")
+    out = replies.signature_html(text)
+    links = re.findall(r'<a href="([^"]*)">([^<]*)</a>', out)
+    assert links == [("mailto:info@shop.example.de", "info@shop.example.de"), ("https://shop-x.de", "shop-x.de"),
+                     ("https://www.shop.club", "www.shop.club"), ("https://Shop.de/Impressum", "Shop.de/Impressum"),
+                     ("https://t.example/?a=1&amp;b=2", "https://t.example/?a=1&amp;b=2")]
+    # the whole address is in one plain part, so a link the mail program adds there inherits the look of the text
+    plain = re.findall(r'<span class="bt-plain">(.*?)</span>', out, re.S)
+    assert any("Musterstraße 12<br>\n12345 Berlin" in p and "030 123456" in p for p in plain)
+    assert "&lt;b&gt;" in out and not any("<a" in p for p in plain)
+    assert not re.search("[\u200b-\u200d\u2060\ufeff]", out)  # spam filters count invisible characters
+    assert ".bt-plain a" in replies.html_body("Hallo", {"text": text, "logo_width": 160}, None)
 
 
 def test_mail_without_signature_stays_plain():

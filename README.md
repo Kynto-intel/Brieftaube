@@ -39,7 +39,11 @@ Built with AI, and open about it: see [Built with AI](#built-with-ai).
   tells you whether it runs on your computer or where the mail goes.
 - **Automation (optional).** Checks the mailbox on a schedule and prepares drafts. No new mail, no model call. It never
   sends.
-- **Signature with logo**, appended by the plugin, not by the agent, and shown before you send.
+- **A subject that fits the reply**, written by the model and editable like the text. Some mail programs, Gmail for
+  example, then show the reply as a new conversation instead of below the customer's mail.
+- **Signature with logo** in the size you choose, appended by the plugin, not by the agent, and shown before you send.
+  Only web and mail addresses in it look like links. Mail programs like to turn street addresses into links on their
+  own; the mail asks them to show those as normal text.
 - **Safe drafts.** Drafts are stored on your machine. The chat only carries a short id. A draft can be edited,
   written again (with a hint such as "shorter"), discarded or deleted, and is sent at most once, only after your click.
 - **Test mode.** Mails from your own admin address work with any real order, and the reply can only go back to you.

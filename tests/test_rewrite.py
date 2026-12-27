@@ -100,6 +100,18 @@ def test_new_version_keeps_the_old_text_and_passes_the_hint(store):
     assert len(store.list()) == 1
 
 
+def test_subject_changes_with_the_text_and_back(store):
+    m = mail("Frage", ORDER, sender=ADMIN)
+    d = suggest(store, Model("<subject>Erster</subject><reply>Eins</reply>"), m)
+    assert d["subject"] == "Erster"
+    d = again(store, d["id"], Model("<subject>Zweiter</subject><reply>Zwei</reply>"), m)
+    assert (d["subject"], d["body"]) == ("Zweiter", "Zwei")
+    back = store.swap_previous(d["id"])
+    assert (back["subject"], back["body"]) == ("Erster", "Eins")
+    d = again(store, d["id"], Model("<reply>Drei</reply>"), m)  # no subject from the model: keep the one there is
+    assert (d["subject"], d["body"]) == ("Erster", "Drei")
+
+
 def test_failure_keeps_the_text_and_says_why(store):
     m = mail("Frage", ORDER, sender=ADMIN)
     d = suggest(store, Model(RuntimeError("404")), m)

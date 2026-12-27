@@ -198,8 +198,8 @@ def start_test(language: str = "en", *, call=None, spawn=_spawn) -> dict:
 
     def job():
         try:
-            reply = writer.write(case, call or complete, may_skip=False)["reply"]
-            result = {"state": "done", "reply": reply, "unsupported": writer.unsupported(reply, case)}
+            out = writer.write(case, call or complete, may_skip=False)
+            result = {"state": "done", **out, "unsupported": writer.unsupported(out, case)}
         except Exception as exc:
             result = {"state": "failed", "error": str(exc) or type(exc).__name__}
         with _tests_lock:

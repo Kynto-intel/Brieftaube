@@ -341,6 +341,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "logo_type": "Nur PNG oder JPG ist möglich.",
       "logo_url": "Logo von einer Adresse laden (Bild oder Shopseite)",
       "logo_url_hint": "Das Bild wird auf deinem Rechner gespeichert. Ändert sich das Logo im Shop, klicke auf Neu laden.",
+      "pixels": "Pixel breit",
       "preview": "Vorschau",
       "preview_intro": "So endet deine Mail. Die Vorschau zeigt auch, was noch nicht gespeichert ist.",
       "preview_mail": "Hier steht deine Antwort.",
@@ -350,7 +351,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "text": "Text der Signatur",
       "text_needed": "Bitte schreib einen Text, solange die Signatur an ist. Viele Mailprogramme blenden Bilder aus.",
       "title": "Signatur",
-      "width": "Breite des Logos in Pixeln (40 bis 600)",
+      "width": "Größe des Logos",
       "width_range": "Die Breite muss zwischen 40 und 600 liegen."
     },
     "tabs": {
@@ -697,6 +698,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "logo_type": "Only PNG or JPG is possible.",
       "logo_url": "Load the logo from an address (image or shop page)",
       "logo_url_hint": "The image is stored on your computer. If the logo in the shop changes, click Reload.",
+      "pixels": "pixels wide",
       "preview": "Preview",
       "preview_intro": "This is how your mail ends. The preview also shows what is not saved yet.",
       "preview_mail": "Your reply goes here.",
@@ -706,7 +708,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "text": "Signature text",
       "text_needed": "Please enter a text while the signature is on. Many mail programs hide images.",
       "title": "Signature",
-      "width": "Logo width in pixels (40 to 600)",
+      "width": "Logo size",
       "width_range": "The width must be between 40 and 600."
     },
     "tabs": {
@@ -848,11 +850,12 @@ function afterSendNotes(after, t) {
 
 // The signature exactly as it is appended on sending. White like a mail, whatever the app theme is.
 // After sending the server only reports {text, logo: true}.
-function SignatureBlock({ signature, before, t }) {
+// realSize: scroll instead of shrinking a logo that is wider than the block.
+function SignatureBlock({ signature, before, realSize, t }) {
   return h('div', { className: 'bt-signature' },
     before && h('pre', null, before),
     signature.text && h('pre', null, signature.text),
-    typeof signature.logo === 'string' && h('img', { src: signature.logo, alt: 'Logo', style: { width: signature.logo_width, maxWidth: '100%', height: 'auto' } }),
+    typeof signature.logo === 'string' && h('img', { src: signature.logo, alt: 'Logo', style: { width: signature.logo_width, maxWidth: realSize ? 'none' : '100%', height: 'auto' } }),
     signature.logo === true && h('div', { className: 'bt-signature-note' }, t('card.signature_logo')))
 }
 
@@ -951,7 +954,7 @@ function DraftCard({ id, rest, onDraft }) {
   }[draft.status] || draft.status
   const open = draft.status === 'draft' && !draft.rewriting
   const empty = !draft.body.trim()
-  const unsupported = (draft.case_summary?.unsupported || []).filter(x => draft.body.includes(x))
+  const unsupported = (draft.case_summary?.unsupported || []).filter(x => `${draft.subject}\n${draft.body}`.includes(x))
 
   return h('section', { className: 'bt-card' },
     h('style', null, CARD_CSS),
@@ -1078,6 +1081,9 @@ const PAGE_CSS = `
 .bt-log .bt-actions{margin-top:6px}
 .bt-review{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);gap:18px;align-items:start}
 .bt-rule{margin-top:12px;border-top:1px solid var(--ui-stroke-secondary);padding-top:4px}
+.bt-size{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--ui-text-secondary);font-size:12px}
+.bt-size input[type=range]{flex:1;min-width:80px;accent-color:var(--ui-accent-secondary)}
+.bt-size .bt-input{width:64px}
 .bt-check{display:block;margin-top:10px;font-size:13px}
 .bt-result{margin-top:8px;font-size:12px}
 .bt-result[data-ok=false]{font-weight:600}
@@ -1395,6 +1401,7 @@ function ModelSection({ rest, t }) {
       h('div', { className: 'bt-section-title', style: { paddingLeft: 0 } }, t('model.test_mail')),
       h('div', { className: 'bt-card-body bt-muted' }, test.mail),
       h('div', { className: 'bt-section-title', style: { marginTop: 10, paddingLeft: 0 } }, t('model.test_reply', { seconds: test.seconds })),
+      test.subject && h('div', { className: 'bt-card-meta', 'data-model': 'subject' }, `${t('card.subject')}: ${test.subject}`),
       h('div', { className: 'bt-card-body', 'data-model': 'reply' }, test.reply),
       test.unsupported?.length > 0 && h('div', { className: 'bt-card-warning', role: 'alert' }, t('card.unsupported', { list: test.unsupported.join(', ') }))))
 }
@@ -1625,6 +1632,7 @@ function SetupView({ rest, os, t }) {
 const ORDER_RULES = ['order_status_unpaid', 'order_status_unshipped', 'order_status_shipped', 'order_status_late']
 const OTHER_RULES = ['payment', 'return_exchange', 'damaged_wrong', 'size_fit', 'cancel_change', 'product_question', 'other']
 const LOGO_MAX_BYTES = 500000
+const LOGO_WIDTH = [40, 600]
 
 // Loads /replies once. Without a successful load no form is shown, so a failed request can never
 // lead to empty fields being saved over the stored rules.
@@ -1772,6 +1780,8 @@ function SignatureView({ rest, t }) {
   // `logo` is what is shown, `logoChanged` decides whether it is sent (missing = keep the stored one).
   const value = form || { enabled: data.signature.enabled, text: data.signature.text, width: String(data.signature.logo_width), logo: data.signature.logo, logoChanged: false,
     logoUrl: data.signature.logo_url || '', address: data.signature.logo_url || data.signature.shop_url || '' }
+  // While a number is being typed it may be out of range.
+  const shownWidth = Math.min(LOGO_WIDTH[1], Math.max(LOGO_WIDTH[0], Number(value.width) || 160))
   const set = change => { setForm({ ...value, ...change }); setFormError(''); setFetched(false); clear() }
   const fetchLogo = async () => {
     if (fetching) return
@@ -1804,7 +1814,7 @@ function SignatureView({ rest, t }) {
     const width = Number(value.width)
     setFormError('')
     if (value.enabled && !value.text.trim()) { clear(); setFormError(t('signature.text_needed')); return }
-    if (!(width >= 40 && width <= 600)) { clear(); setFormError(t('signature.width_range')); return }
+    if (!(width >= LOGO_WIDTH[0] && width <= LOGO_WIDTH[1])) { clear(); setFormError(t('signature.width_range')); return }
     const body = { enabled: value.enabled, text: value.text, logo_width: value.width, logo_url: value.logoUrl }
     if (value.logoChanged) body.logo = value.logo
     const r = await save('/replies/signature/save', body, t(value.enabled ? 'signature.saved_on' : 'signature.saved_off'))
@@ -1818,14 +1828,17 @@ function SignatureView({ rest, t }) {
         h('input', { type: 'checkbox', checked: value.enabled, onChange: e => set({ enabled: e.target.checked }) }), ' ', t('signature.enabled')),
       h('div', { className: 'bt-grid' },
         h(Field, { label: t('signature.text'), wide: true },
-          h('textarea', { className: 'bt-input', rows: 7, maxLength: 2000, value: value.text, onChange: e => set({ text: e.target.value }) })),
-        h(Field, { label: t('signature.width') },
-          h('input', { className: 'bt-input', inputMode: 'numeric', value: value.width, onChange: e => set({ width: e.target.value.replace(/[^0-9]/g, '').slice(0, 3) }) }))),
+          h('textarea', { className: 'bt-input', rows: 7, maxLength: 2000, value: value.text, onChange: e => set({ text: e.target.value }) }))),
       h('input', { ref: fileInput, type: 'file', accept: 'image/png,image/jpeg', style: { display: 'none' }, onChange: pickLogo }),
       h('div', { className: 'bt-actions' },
         h('button', { className: 'bt-button', type: 'button', onClick: () => fileInput.current?.click() }, t(value.logo ? 'signature.logo_replace' : 'signature.logo_choose')),
         value.logo && h('button', { className: 'bt-button', type: 'button', onClick: () => set({ logo: null, logoUrl: '', logoChanged: true }) }, t('signature.logo_remove'))),
       h('p', { className: 'bt-muted' }, t('signature.logo_hint')),
+      value.logo && h('div', { className: 'bt-size' },
+        h('span', { id: 'bt-size-label' }, t('signature.width')),
+        h('input', { type: 'range', min: LOGO_WIDTH[0], max: LOGO_WIDTH[1], step: 5, 'aria-labelledby': 'bt-size-label', value: shownWidth, onChange: e => set({ width: e.target.value }) }),
+        h('input', { className: 'bt-input', inputMode: 'numeric', 'aria-labelledby': 'bt-size-label', value: value.width, onChange: e => set({ width: e.target.value.replace(/[^0-9]/g, '').slice(0, 3) }) }),
+        h('span', null, t('signature.pixels'))),
       h('div', { className: 'bt-grid' },
         h(Field, { label: t('signature.logo_url'), wide: true },
           h('input', { className: 'bt-input', 'data-logo-url': true, value: value.address, onChange: e => set({ address: e.target.value }) }))),
@@ -1840,7 +1853,7 @@ function SignatureView({ rest, t }) {
     h('section', null,
       h('h2', null, t('signature.preview')),
       h('p', null, t(value.enabled ? 'signature.preview_intro' : 'signature.preview_off')),
-      h(SignatureBlock, { signature: { enabled: true, text: value.text, logo: value.logo, logo_width: Number(value.width) || 160 }, before: t('signature.preview_mail'), t })))
+      h(SignatureBlock, { signature: { enabled: true, text: value.text, logo: value.logo, logo_width: shownWidth }, before: t('signature.preview_mail'), realSize: true, t })))
 }
 
 // ------------------------------------------------------------------------------- drafts

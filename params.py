@@ -53,7 +53,7 @@ class PrepareReply(Inputs):
 class CreateDraft(Inputs):
     body: str = Field(description="Plain-text mail body the user will review")
     case_id: str = Field("", description="case_id from brieftaube_prepare_reply")
-    subject: str = Field("", description="Subject (optional with case_id)")
+    subject: str = Field("", description="Subject that says what the reply is about, without Re: (empty with case_id: Re: and the old subject)")
     to: str = Field("", description="Recipient (only without case_id)")
     replace_existing: bool = Field(False, description=(
         "Default false: a mail that already has a draft gets no second one. Set true only when the "

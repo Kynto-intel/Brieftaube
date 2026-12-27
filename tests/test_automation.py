@@ -230,7 +230,7 @@ def test_skip_only_when_allowed():
 def test_wrong_form_gets_one_second_chance():
     model = Model("Hallo", "<reply>Hallo</reply>")
     out = writer.write(_case(), model)
-    assert out == {"reply": "Hallo"}
+    assert out == {"reply": "Hallo", "subject": ""}  # a missing subject alone is no reason to ask again
     model = Model("Hallo")
     with pytest.raises(writer.BadOutput):
         writer.write(_case(), model)
@@ -239,8 +239,8 @@ def test_wrong_form_gets_one_second_chance():
 
 def test_invented_details_are_found():
     case = _case("Wie lange dauert der Versand? Ich brauche es in 5 Tagen.")
-    found = writer.unsupported("Der Versand dauert 2 bis 3 Werktage und kostet 4,90 €. Mehr: https://example.com/x. "
-                               "In 5 Tagen klappt es. Schreib an hilfe@example.com.", case)
+    found = writer.unsupported({"reply": "Der Versand dauert 2 bis 3 Werktage und kostet 4,90 €. Mehr: https://example.com/x. "
+                               "In 5 Tagen klappt es. Schreib an hilfe@example.com."}, case)
     assert found == ["https://example.com/x", "hilfe@example.com", "2 bis 3 Werktage", "4,90 €"]
 
 
@@ -252,14 +252,38 @@ def test_details_from_order_and_rules_are_fine():
     order = case["orders"][0]
     day = str(order["created_at"])[:10].split("-")
     reply = f"Deine Bestellung #1234 vom {day[2]}.{day[1]}.{day[0]} dauert 7 bis 10 Tage."
-    assert writer.unsupported(reply, case) == []
+    assert writer.unsupported({"reply": reply, "subject": "Bestellung #1234"}, case) == []
     # a small number that only occurs in the order data does not back up a period
-    assert writer.unsupported("Sie kommt in 1 Tag.", case) == ["1 Tag"]
+    assert writer.unsupported({"reply": "Sie kommt in 1 Tag."}, case) == ["1 Tag"]
 
 
 def test_draft_carries_the_warning(on):
-    run(Box(mail()), Model("<reply>Das dauert 98 Tage.</reply>"))
-    assert all_drafts()[0]["case_summary"]["unsupported"] == ["98 Tage"]
+    run(Box(mail()), Model("<subject>In 97 Tagen da</subject><reply>Das dauert 98 Tage.</reply>"))
+    assert all_drafts()[0]["case_summary"]["unsupported"] == ["97 Tagen", "98 Tage"]
+
+
+@pytest.mark.parametrize("raw,want", [
+    ("<subject>Rückgabe deines Shirts</subject>\n<reply>Hallo</reply>", "Rückgabe deines Shirts"),
+    ("<subject>\n Re: AW: Betreff: „Deine  Bestellung\r\nBcc: x“ </subject><reply>Hallo</reply>", "Deine Bestellung Bcc: x"),
+    ("<subject>Dein Shirt „Odin“</subject><reply>Hallo</reply>", "Dein Shirt „Odin“"),
+    ("<reply><subject>Im Text</subject>\nHallo</reply>", "Im Text"),
+    ("<think><subject>falsch</subject></think><reply>Hallo</reply>", ""),
+    ("<subject>...</subject><reply>Hallo</reply>", ""),
+    ("<subject>Bestellung [bitte prüfen: Nummer]</subject><reply>Hallo</reply>", ""),
+    ("<subject>" + "x" * 101 + "</subject><reply>Hallo</reply>", ""),
+])
+def test_subject_is_one_clean_line_or_left_out(raw, want):
+    assert writer.parse(raw) == {"reply": "Hallo", "subject": want}
+
+
+def test_automatic_draft_uses_the_subject_of_the_model(on):
+    run(Box(mail(subject="Frage")), Model("<subject>So klappt die Rückgabe</subject><reply>Hallo</reply>"))
+    assert all_drafts()[0]["subject"] == "So klappt die Rückgabe"
+
+
+def test_without_a_usable_subject_the_old_one_stays(on):
+    run(Box(mail(subject="Frage")), Model("<reply>Hallo</reply>"))
+    assert all_drafts()[0]["subject"] == "Re: Frage"
 
 
 # -------------------------------------------------------------------------- model slot

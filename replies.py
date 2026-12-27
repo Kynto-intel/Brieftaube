@@ -390,16 +390,50 @@ def text_to_html(text: str) -> str:
     return "".join(out).replace("\n", "<br>\n")
 
 
+# In a signature people write addresses without https://. Bare names only with a common ending, so that
+# "z.B." or "Dr.med" stays text.
+_SIGNATURE_LINK = re.compile(
+    r"(?P<url>https?://[^\s<>\"']+)"
+    r"|(?P<mail>[\w.+-]+@(?:[\w-]+\.)+[a-z]{2,})"
+    r"|(?<![\w@./-])(?P<host>(?:www\.(?:[\w-]+\.)+[a-z]{2,}"
+    r"|(?:[\w-]+\.)+(?:de|at|ch|eu|com|net|org|info|shop|store|online|io|uk|fr|nl|it|es|pl))"
+    r"(?![\w-])(?:/[^\s<>\"']*)?)", re.I)
+
+# Mail programs turn street addresses, phone numbers and dates into links on their own. They cannot be told not to,
+# but such a link can look like the text around it. Not solved with invisible characters inside the address: spam
+# filters count those as an attempt to hide something.
+_STYLE = (".bt-plain a, u + #body .bt-plain a, #MessageViewBody .bt-plain a "
+          "{color:inherit !important;text-decoration:none !important;font:inherit !important}")
+
+
+def signature_html(text: str) -> str:
+    """Web and mail addresses become links. Everything else is marked as plain text, see ``_STYLE``."""
+    out, pos = [], 0
+
+    def plain(part: str) -> None:
+        if part:
+            out.append(f'<span class="bt-plain">{html.escape(part)}</span>' if part.strip() else part)
+    for match in _SIGNATURE_LINK.finditer(text):
+        shown = match.group(0).rstrip(".,;:!?)]}")
+        prefix = {"mail": "mailto:", "host": "https://"}.get(match.lastgroup, "")
+        plain(text[pos:match.start()])
+        out.append(f'<a href="{html.escape(prefix + shown, quote=True)}">{html.escape(shown)}</a>')
+        pos = match.start() + len(shown)
+    plain(text[pos:])
+    return "".join(out).replace("\n", "<br>\n")
+
+
 def plain_body(body: str, sig: dict) -> str:
     return f"{body.rstrip()}\n\n{sig['text']}\n"
 
 
 def html_body(body: str, sig: dict, logo_cid: str | None) -> str:
-    parts = [f"<div>{text_to_html(body.rstrip())}</div>", "<br>", f"<div>{text_to_html(sig['text'])}</div>"]
+    parts = [f"<div>{text_to_html(body.rstrip())}</div>", "<br>", f"<div>{signature_html(sig['text'])}</div>"]
     if logo_cid:
         width = int(sig["logo_width"])
         parts.append(f'<div style="margin-top:12px"><img src="cid:{html.escape(logo_cid, quote=True)}" alt="Logo" '
                      f'width="{width}" style="width:{width}px;max-width:100%;height:auto;border:0"></div>')
-    return ('<!DOCTYPE html>\n<html><head><meta charset="utf-8"></head>\n'
-            '<body style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5">\n'
+    return ('<!DOCTYPE html>\n<html><head><meta charset="utf-8">\n'
+            f'<style>{_STYLE}</style></head>\n'
+            '<body id="body" style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5">\n'
             + "\n".join(parts) + "\n</body></html>\n")

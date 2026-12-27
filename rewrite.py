@@ -55,9 +55,9 @@ def _write(store, draft, token, note, complete, mail, shopify_factory) -> None:
     ready = prepare.prepare(original, source.get("folder") or "INBOX", store, shopify_factory)
     prepare.require_order_data(ready)
     case = ready["case"]
-    body = writer.write(case, complete, may_skip=False, note=note)["reply"]
-    summary = {**cases.case_summary(case), "unsupported": writer.unsupported(body, case, note)}
-    store.finish_rewrite(draft["id"], token, body=body, case_id=ready["case_id"], case_summary=summary)
+    out = writer.write(case, complete, may_skip=False, note=note)
+    summary = {**cases.case_summary(case), "unsupported": writer.unsupported(out, case, note)}
+    store.finish_rewrite(draft["id"], token, body=out["reply"], subject=out["subject"], case_id=ready["case_id"], case_summary=summary)
 
 
 def suggest(uid, folder="INBOX", *, complete, store=None, spawn=_spawn, mail=mailcore,

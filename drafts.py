@@ -359,14 +359,17 @@ class Store:
             return None
         return draft
 
-    def finish_rewrite(self, draft_id: str, token: str, *, body: str, case_id: str, case_summary: dict) -> dict | None:
+    def finish_rewrite(self, draft_id: str, token: str, *, body: str, case_id: str, case_summary: dict,
+                       subject: str = "") -> dict | None:
+        """``subject`` empty: the draft keeps the one it has."""
         with _LOCK, self._file_lock(draft_id):
             draft = self._own_rewrite(draft_id, token)
             if draft is None:
                 return None
             if draft["body"].strip():
-                draft["previous_body"] = draft["body"]
-            draft.update(body=body, case_id=case_id, case_summary=case_summary, rewrite=None)
+                draft.update(previous_body=draft["body"], previous_subject=draft["subject"])
+            draft.update(body=body, subject=subject.strip() or draft["subject"], case_id=case_id,
+                         case_summary=case_summary, rewrite=None)
             draft["to"] = test_recipient(draft) or draft["to"]
             return self._save(draft)
 
@@ -385,6 +388,8 @@ class Store:
                 raise DraftError("There is no earlier version.")
             _check_idle(draft)
             draft["body"], draft["previous_body"] = draft["previous_body"], draft["body"]
+            if draft.get("previous_subject"):  # drafts of older versions have none
+                draft["subject"], draft["previous_subject"] = draft["previous_subject"], draft["subject"]
             return self._save(draft)
 
     def begin_send(self, draft_id: str) -> dict:

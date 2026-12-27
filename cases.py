@@ -40,6 +40,8 @@ INSTRUCTIONS = [
     "no signature. The plugin adds them on sending.",
     "If classification.primary is 'not_customer', do not draft a customer reply unless the user asks.",
     "Reply in customer_language when it is known.",
+    "Pass a subject that says what your reply is about (at most 60 characters, no 'Re:', no customer name). The rules "
+    "for facts and ownership apply to it as well.",
     "Create the draft with brieftaube_create_draft and this case_id; never send mail yourself.",
 ]
 
