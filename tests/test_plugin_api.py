@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import shutil
 import sys
 import threading
 import time
@@ -475,3 +476,28 @@ def test_answered_mail_asks_first_and_then_writes(client, monkeypatch):
     new = client.post("/mail/8/suggest", json={"again": True}).json()["draft"]
     assert new["id"] != draft["id"] and _wait(client, new["id"])["body"] == "Hallo"
     assert client.post("/mail/8/suggest", json={"again": True}).json()["existed"] is True
+
+
+def test_update_while_hermes_runs_loads_everything_anew(tmp_path):
+    """Hermes loads a changed plugin_api.py again and drops only that module, not the package behind it."""
+    copy = tmp_path / "plugin"
+    shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".git", "tests", "__pycache__"))
+    name = "hermes_dashboard_plugin_brieftaube_update"
+
+    def load():
+        sys.modules.pop(name, None)
+        spec = importlib.util.spec_from_file_location(name, copy / "dashboard" / "plugin_api.py")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+        return module
+    try:
+        old = load()
+        with open(copy / "rewrite.py", "a", encoding="utf-8") as f:
+            f.write("\nADDED_BY_UPDATE = True\n")
+        new = load()
+        assert new.rewrite.ADDED_BY_UPDATE and new.rewrite.drafts is new.drafts
+        assert not hasattr(old.rewrite, "ADDED_BY_UPDATE") and old.rewrite.drafts is old.drafts
+    finally:
+        for key in [k for k in sys.modules if k.startswith(name)]:
+            del sys.modules[key]

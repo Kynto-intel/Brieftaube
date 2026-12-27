@@ -1,9 +1,8 @@
 """Brieftaube backend: REST routes for the desktop UI, mounted at /api/plugins/brieftaube/*.
 
 Hermes builds the router once (``dashboard_backend``) and hands over the services of the profile each
-request is for. It loads this file as a stand-alone module, so the plugin package next to it is imported here
-under a name below this module (Hermes drops that tree when it reloads the API). IMAP, SMTP and
-Shopify calls run in a worker thread to keep the event loop free.
+request is for. It loads this file as a stand-alone module, so the plugin package next to it is imported here,
+see ``_package``. IMAP, SMTP and Shopify calls run in a worker thread to keep the event loop free.
 """
 
 from __future__ import annotations
@@ -14,6 +13,7 @@ import importlib.util
 import json
 import re
 import sys
+import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, Depends
@@ -22,9 +22,10 @@ _ROOT = Path(__file__).resolve().parent.parent
 
 
 def _package():
-    name = f"{__name__}._pkg"
-    if name in sys.modules:
-        return name
+    """Load the package under a new name each time. After an update Hermes loads this file again while it keeps
+    running, but leaves the package in ``sys.modules``: with a fixed name the new routes would call the old code.
+    Requests that are still being served keep their own complete copy."""
+    name = f"{__name__}._pkg_{uuid.uuid4().hex[:8]}"
     spec = importlib.util.spec_from_file_location(
         name, _ROOT / "__init__.py", submodule_search_locations=[str(_ROOT)]
     )

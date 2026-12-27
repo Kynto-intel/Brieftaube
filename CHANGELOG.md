@@ -15,6 +15,8 @@
   Every reply is now written in a Hermes process of its own, which takes a few seconds longer.
 
 ### Fixed
+- **After an update the page could stop working until Hermes was restarted** ("got an unexpected keyword argument").
+  Hermes loads a changed page backend while it runs, but the plugin kept using its old code behind it.
 - **A mail could go to another model than the chosen one.** If the chosen model was overloaded, too slow or unreachable,
   Hermes handed the mail to its main model without a word. Now you get an error instead.
 - "Suggest a reply" seemed to do nothing for a mail that was already answered, above all when the sent draft had been
