@@ -727,12 +727,16 @@ async def post_previous(draft_id: str):
 
 
 @_routes.post("/mail/{uid}/suggest")
-async def post_suggest(uid: str, folder: str = "INBOX"):
-    """Write the first draft for one mail, or return the one it already has."""
+async def post_suggest(uid: str, folder: str = "INBOX", body: dict | None = None):
+    """Write the first draft for one mail, or return the open one it already has. ``answered``: a reply was sent,
+    so the page asks first; ``again`` in the body is the user's yes."""
+    again = (body or {}).get("again") is True
     try:
-        return await _run(lambda: _public(rewrite.suggest(uid, folder, complete=model.complete)))
+        return await _run(lambda: _public(rewrite.suggest(uid, folder, complete=model.complete, again=again)))
     except drafts.DraftExists as e:
-        return {**_public(e.draft), "existed": True} if not e.draft.get("deleted") else _fail(e)
+        if e.draft["status"] == "sent":
+            return {"ok": True, "answered": True, "sent_id": "" if e.draft.get("deleted") else e.draft["id"]}
+        return {**_public(e.draft), "existed": True}
     except Exception as e:
         return _fail(e)
 

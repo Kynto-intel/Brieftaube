@@ -248,14 +248,17 @@ class Store:
                 out.append(d)
         return sorted(out, key=lambda d: d.get("created_ts") or 0, reverse=True)
 
-    def create_unique(self, *, replace_existing: bool = False, **fields) -> dict:
+    def create_unique(self, *, replace_existing: bool = False, after_sent: bool = False, **fields) -> dict:
         """Like ``create``, but refuses with :class:`DraftExists` when the mail already has a draft.
-        ``replace_existing`` discards open drafts first; a draft being sent right now always refuses."""
+        ``replace_existing`` discards open drafts first; a draft being sent right now always refuses.
+        ``after_sent``: the user wants another reply to a mail that was already answered."""
         to = str(fields.get("to") or "").strip()
         subject = str(fields.get("subject") or "").strip()
         with _LOCK, self._file_lock("create"):
             known = self._same_mail(to=to, subject=subject, source=fields.get("source"),
                                     in_reply_to=str(fields.get("in_reply_to") or ""))
+            if after_sent:
+                known = [d for d in known if d["status"] != "sent"]
             sending = [d for d in known if d["status"] == "sending" or is_rewriting(d)]
             if sending:
                 raise DraftExists(sending[0])

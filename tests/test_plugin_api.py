@@ -458,3 +458,20 @@ def test_suggest_rewrite_and_delete_over_the_page(client, monkeypatch):
         assert client.post("/drafts/delete", json=bad).json()["ok"] is False
     assert client.post("/drafts/delete", json={"ids": [draft["id"]]}).json()["deleted"] == [draft["id"]]
     assert client.get("/drafts").json()["drafts"] == []
+
+
+def test_answered_mail_asks_first_and_then_writes(client, monkeypatch):
+    mail = {"uid": "8", "folder": "INBOX", "message_id": "<k@example.org>", "from_addr": "kim@example.org",
+            "from_name": "Kim", "subject": "Frage", "text": "Wie lange dauert es?", "date": "", "headers": {}}
+    monkeypatch.setattr(api.mailcore, "read_mail", lambda uid, folder="INBOX", mark_seen=True: dict(mail))
+    monkeypatch.setattr(api.model, "complete", lambda messages, **options: "<reply>Hallo</reply>")
+    draft = _wait(client, client.post("/mail/8/suggest", json={}).json()["draft"]["id"])
+    store = api.drafts.default_store()
+    store.begin_send(draft["id"])
+    store.finish_send(draft["id"])
+    assert client.post("/mail/8/suggest", json={}).json() == {"ok": True, "answered": True, "sent_id": draft["id"]}
+    client.post("/drafts/delete", json={"ids": [draft["id"]]})
+    assert client.post("/mail/8/suggest", json={}).json() == {"ok": True, "answered": True, "sent_id": ""}
+    new = client.post("/mail/8/suggest", json={"again": True}).json()["draft"]
+    assert new["id"] != draft["id"] and _wait(client, new["id"])["body"] == "Hallo"
+    assert client.post("/mail/8/suggest", json={"again": True}).json()["existed"] is True

@@ -17,6 +17,8 @@
 ### Fixed
 - **A mail could go to another model than the chosen one.** If the chosen model was overloaded, too slow or unreachable,
   Hermes handed the mail to its main model without a word. Now you get an error instead.
+- "Suggest a reply" seemed to do nothing for a mail that was already answered, above all when the sent draft had been
+  deleted. A test mail now simply gets a new draft. For a customer mail the page asks first, right below the button.
 - Street addresses, phone numbers and dates in the signature no longer look like links in mail programs that turn them
   into some on their own.
 - On Windows, saving a draft could fail with "access denied" while the page was reading it. A new version from "Write

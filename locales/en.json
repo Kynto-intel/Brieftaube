@@ -65,7 +65,10 @@
     "unknown": "Unknown",
     "not_set_up": "The mailbox is not set up yet. Open the Setup tab.",
     "suggest": "Suggest a reply",
-    "suggest_exists": "There already is a draft for this mail. You find it in the Drafts tab."
+    "suggest_exists": "There already is a draft for this mail. You find it in the Drafts tab.",
+    "answered": "You already answered this mail. Write another reply?",
+    "answer_again": "Yes, write again",
+    "show_sent": "Show the sent reply"
   },
   "setup": {
     "mail_title": "Mail account",

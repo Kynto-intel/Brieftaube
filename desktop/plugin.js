@@ -143,6 +143,8 @@ const LOCALES = /* LOCALES:BEGIN */{
       "write_anyway": "Trotzdem Entwurf schreiben"
     },
     "mailbox": {
+      "answer_again": "Ja, neu schreiben",
+      "answered": "Diese Mail hast du schon beantwortet. Noch eine Antwort schreiben?",
       "attachments": "Anhänge: {list}",
       "back_to_message": "Zur Nachricht",
       "compose": "Schreiben",
@@ -176,6 +178,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "send": "Senden",
       "send_failed": "Versand fehlgeschlagen.",
       "sent": "Mail an {to} gesendet.",
+      "show_sent": "Gesendete Antwort ansehen",
       "subject": "Betreff",
       "suggest": "Antwort vorschlagen",
       "suggest_exists": "Für diese Mail gibt es schon einen Entwurf. Du findest ihn im Reiter Entwürfe.",
@@ -500,6 +503,8 @@ const LOCALES = /* LOCALES:BEGIN */{
       "write_anyway": "Write a draft anyway"
     },
     "mailbox": {
+      "answer_again": "Yes, write again",
+      "answered": "You already answered this mail. Write another reply?",
       "attachments": "Attachments: {list}",
       "back_to_message": "Back to message",
       "compose": "Write",
@@ -533,6 +538,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "send": "Send",
       "send_failed": "Sending failed.",
       "sent": "Mail to {to} sent.",
+      "show_sent": "Show the sent reply",
       "subject": "Subject",
       "suggest": "Suggest a reply",
       "suggest_exists": "There already is a draft for this mail. You find it in the Drafts tab.",
@@ -1123,7 +1129,7 @@ function folderLabel(folder, t) {
 
 function automationError(message, t) {
   if (/automation is off/i.test(message || '')) return t('drafts.off')
-  if (/already has a draft/i.test(message || '')) return t('mailbox.suggest_exists')
+  if (/already has a draft|draft for this mail already exists/i.test(message || '')) return t('mailbox.suggest_exists')
   return message || '?'
 }
 
@@ -1132,6 +1138,7 @@ function MailboxView({ rest, t, onSetup }) {
   const [unread, setUnread] = useState(false)
   const [offset, setOffset] = useState(0)
   const [selected, setSelected] = useState('')
+  const [suggested, setSuggested] = useState(null) // what came of "Suggest a reply" for one mail: {uid, error | answered}
   const [compose, setCompose] = useState(null)
   const [replyContext, setReplyContext] = useState(null)
   const [showCompose, setShowCompose] = useState(false)
@@ -1204,15 +1211,18 @@ function MailboxView({ rest, t, onSetup }) {
   }
 
   // Writes right away, also while the automation is off, and shows the draft being written.
-  const suggest = async mail => {
+  // ``again``: the user wants another reply to a mail that was already answered.
+  const suggest = async (mail, again = false) => {
     setBusy(true)
     setNotice('')
+    setSuggested(null)
     try {
-      const result = await rest(`/mail/${encodeURIComponent(mail.uid)}/suggest?folder=${encodeURIComponent(folder)}`, { method: 'POST', body: {} })
+      const result = await rest(`/mail/${encodeURIComponent(mail.uid)}/suggest?folder=${encodeURIComponent(folder)}`, { method: 'POST', body: { again } })
       if (!result?.ok) throw new Error(result?.error || '?')
-      openDraft(result.draft.id, result.draft.status)
+      if (result.answered) setSuggested({ uid: mail.uid, answered: true, sentId: result.sent_id })
+      else openDraft(result.draft.id, result.draft.status)
     } catch (error) {
-      setNotice(automationError(error?.message, t))
+      setSuggested({ uid: mail.uid, error: automationError(error?.message, t) })
     } finally {
       setBusy(false)
     }
@@ -1310,7 +1320,13 @@ function MailboxView({ rest, t, onSetup }) {
                   h('div', { className: 'bt-actions' },
                     h('button', { className: 'bt-button bt-primary', onClick: () => reply(message.data) }, t('mailbox.reply')),
                     !['sent', 'drafts', 'trash'].includes(inboxRole?.role) && h('button', { className: 'bt-button', disabled: busy, onClick: () => suggest(message.data) }, t('mailbox.suggest')),
-                    compose?.in_reply_to && compose.in_reply_to === message.data.message_id && h('button', { className: 'bt-button', onClick: () => setShowCompose(true) }, t('mailbox.resume_reply'))))
+                    compose?.in_reply_to && compose.in_reply_to === message.data.message_id && h('button', { className: 'bt-button', onClick: () => setShowCompose(true) }, t('mailbox.resume_reply'))),
+                  // Right below the button, so it is seen.
+                  suggested?.uid === message.data.uid && suggested.error && h('div', { className: 'bt-notice', 'data-error': true, role: 'alert' }, suggested.error),
+                  suggested?.uid === message.data.uid && suggested.answered && h('div', { className: 'bt-notice', 'data-error': true, role: 'alert' }, t('mailbox.answered'),
+                    h('div', { className: 'bt-actions' },
+                      h('button', { className: 'bt-button', disabled: busy, onClick: () => suggest(message.data, true) }, t('mailbox.answer_again')),
+                      suggested.sentId && h('button', { className: 'bt-button', onClick: () => openDraft(suggested.sentId, 'sent') }, t('mailbox.show_sent')))))
                 : h('div', { className: 'bt-empty' }, t('mailbox.select_mail'))))
   )
 }

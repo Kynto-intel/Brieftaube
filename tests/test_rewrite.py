@@ -100,6 +100,36 @@ def test_new_version_keeps_the_old_text_and_passes_the_hint(store):
     assert len(store.list()) == 1
 
 
+def _sent(store, draft):
+    store.begin_send(draft["id"])
+    return store.finish_send(draft["id"])
+
+
+@pytest.mark.parametrize("deleted", [False, True])
+def test_answered_customer_mail_gets_another_draft_only_on_request(store, deleted):
+    m = mail("Frage", ORDER)
+    d = _sent(store, suggest(store, Model(), m))
+    if deleted:
+        store.delete([d["id"]])
+    with pytest.raises(drafts.DraftExists):
+        suggest(store, Model(), m)
+    new = rewrite.suggest("42", complete=Model("<reply>Noch eine</reply>"), again=True, store=store, spawn=now,
+                          mail=Box(m), shopify_factory=shop)
+    assert new["body"] == "Noch eine" and new["id"] != d["id"]
+    with pytest.raises(drafts.DraftExists):  # an open draft is never doubled, not even on request
+        rewrite.suggest("42", complete=Model(), again=True, store=store, spawn=now, mail=Box(m), shopify_factory=shop)
+
+
+def test_answered_test_mail_can_be_tried_again_right_away(store):
+    m = mail("Frage", ORDER, sender=ADMIN)
+    d = _sent(store, suggest(store, Model(), m))
+    store.delete([d["id"]])
+    new = suggest(store, Model("<reply>Zwei</reply>"), m)
+    assert new["body"] == "Zwei" and drafts.test_recipient(new) == ADMIN
+    with pytest.raises(drafts.DraftExists):
+        suggest(store, Model(), m)
+
+
 def test_subject_changes_with_the_text_and_back(store):
     m = mail("Frage", ORDER, sender=ADMIN)
     d = suggest(store, Model("<subject>Erster</subject><reply>Eins</reply>"), m)

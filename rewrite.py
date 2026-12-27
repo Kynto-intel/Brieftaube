@@ -60,14 +60,16 @@ def _write(store, draft, token, note, complete, mail, shopify_factory) -> None:
     store.finish_rewrite(draft["id"], token, body=out["reply"], subject=out["subject"], case_id=ready["case_id"], case_summary=summary)
 
 
-def suggest(uid, folder="INBOX", *, complete, store=None, spawn=_spawn, mail=mailcore,
+def suggest(uid, folder="INBOX", *, complete, again=False, store=None, spawn=_spawn, mail=mailcore,
             shopify_factory=prepare.shopify) -> dict:
-    """First draft for one mail. Raises DraftExists if the mail already has one."""
+    """First draft for one mail. Raises DraftExists if the mail already has one. A mail that was answered gets
+    another draft only with ``again``, or if it is a test: then the reply cannot reach a customer."""
     store = store or drafts.default_store()
     original = mail.read_mail(uid=uid, folder=folder, mark_seen=False)
     reply = cases.reply_context(original)
+    test = cases.test_mark(original, runtime.settings()) or None
     draft = store.create_unique(
-        to=reply["to"], subject=reply["subject"], body="", in_reply_to=reply["in_reply_to"],
+        after_sent=again or bool(test), to=reply["to"], subject=reply["subject"], body="", in_reply_to=reply["in_reply_to"],
         references=reply["references"], source=reply["source"],
-        case_summary=cases.test_mark(original, runtime.settings()) or None)
+        case_summary=test)
     return start(draft["id"], complete=complete, store=store, spawn=spawn, mail=mail, shopify_factory=shopify_factory)

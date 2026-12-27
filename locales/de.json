@@ -65,7 +65,10 @@
     "unknown": "Unbekannt",
     "not_set_up": "Das Postfach ist noch nicht eingerichtet. Öffne den Reiter Einrichtung.",
     "suggest": "Antwort vorschlagen",
-    "suggest_exists": "Für diese Mail gibt es schon einen Entwurf. Du findest ihn im Reiter Entwürfe."
+    "suggest_exists": "Für diese Mail gibt es schon einen Entwurf. Du findest ihn im Reiter Entwürfe.",
+    "answered": "Diese Mail hast du schon beantwortet. Noch eine Antwort schreiben?",
+    "answer_again": "Ja, neu schreiben",
+    "show_sent": "Gesendete Antwort ansehen"
   },
   "setup": {
     "mail_title": "Mailkonto",
