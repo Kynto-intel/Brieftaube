@@ -27,6 +27,9 @@ plugins:
           order_status_unshipped: "Say that the item is made to order."
           order_status_shipped: "Include the tracking link."
           payment: "Name the payment methods from the shop facts."
+        # Your own names for the topics, only shown on the page.
+        topic_names:
+          payment: "Money"
         # Calendar days until an order counts as late (empty: no check).
         order_deadlines:
           ship_days: 10
@@ -68,6 +71,9 @@ plugins:
           keywords:
             order_status: ["sendungsstatus", "wo steckt"]
             size_fit: [{"oversize": 2}]
+          # Built-in words you switched off on the page (the patterns from classify.py).
+          ignored_words:
+            order_status: ["lieferung"]
           # Senders that are never customers (substring of the address).
           not_customer_senders: ["@notifications.example.com", "newsletter@"]
 

@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 PLUGIN_ID = "brieftaube"
 
 # Every key the plugin reads from ``plugins.entries.brieftaube.settings``.
-SETTING_KEYS = ("shop_facts", "owner_addresses", "reply_style_notes", "topic_rules", "order_deadlines",
+SETTING_KEYS = ("shop_facts", "owner_addresses", "reply_style_notes", "topic_rules", "topic_names", "order_deadlines",
                 "custom_rules", "signature", "automation", "writer", "order_numbers", "classifier",
                 "save_sent_copy", "shopify_api_version")
 

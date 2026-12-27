@@ -11,7 +11,7 @@ import hashlib
 import json
 import time
 
-from . import classify, drafts, mailcore, model, prepare, runtime, shopify_client, textutil, writer
+from . import classify, drafts, mailcore, model, prepare, replies, runtime, shopify_client, textutil, writer
 
 LOG_DAYS = 365
 MAX_CALLS = 20  # per mail, the newest
@@ -85,6 +85,7 @@ def describe(mail: dict, shopify_factory=prepare.shopify) -> dict:
                           for c in reversed(log["mails"].get(_key(mail), []))]},
         "sorting": {**{k: sorted_as[k] for k in ("primary", "secondary", "confidence", "sub_intents")},
                     "words": sorted_as["matched_words"], "reasons": sorted_as.get("not_customer_reasons") or []},
+        "topic_names": replies.topic_names(runtime.settings()),
         "mail_server": mailcore.config().get("imap_host") or "",
         "shop": {"domain": runtime.env_value(shopify_client.ENV_KEYS["domain"]), "test": bool(case.get("test")),
                  **{k: lookup.get(k) for k in ("method", "ownership", "searched_numbers", "not_found_numbers",

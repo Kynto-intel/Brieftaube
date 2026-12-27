@@ -36,7 +36,8 @@ Built with AI, and open about it: see [Built with AI](#built-with-ai).
   the agent never guesses them.
 - **Your rules.** General writing rules and rules per topic, edited in the app. The agent only gets the rules that fit
   the mail; "where is my order" is split by the state of the order (unpaid, not shipped, shipped, late).
-- **Your own words.** Under "Topics" you add the words your customers use, per topic, and senders that are never customers.
+- **Every word in view.** Under "Topics" each topic shows its rule and all words it is recognised by, built-in ones too.
+  Add your own, switch built-in ones off, rename topics, and list senders that are never customers.
 - **Your own rules.** Add rules with keywords for anything the topics do not cover.
 - **Your choice of AI model** for the drafts, separate from the model of the chat, with a button to try it out. The page
   tells you whether it runs on your computer or where the mail goes.

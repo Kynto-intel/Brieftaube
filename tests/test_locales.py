@@ -61,6 +61,7 @@ def test_dynamic_rule_and_tab_keys_exist():
     en = _keys(json.loads((ROOT / "locales" / "en.json").read_text(encoding="utf-8")))
     js = (ROOT / "desktop" / "plugin.js").read_text(encoding="utf-8")
     for key in replies.TOPIC_RULES:
-        assert f"replies.rule_{key}" in en and f"'{key}'" in js, key
+        label = f"replies.rule_{key}" if key in replies.ORDER_RULES else f"categories.{key}"
+        assert label in en and f"'{key}'" in js, key
     assert {f"tabs.{x}" for x in ("mailbox", "drafts", "writing", "topics", "signature", "setup")} <= en
     assert {f"categories.{c}" for c in classify.CATEGORIES} <= en

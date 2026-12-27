@@ -103,4 +103,36 @@ def test_bad_words_are_refused(bad):
 def test_broken_settings_do_not_break_the_page():
     for broken in ({}, {"classifier": None}, {"classifier": {"keywords": ["x"], "not_customer_senders": "x"}}):
         assert not any(words.own_words(broken).values())
-    assert "versand" in words.known_words()["order_status"]
+        assert not any(words.ignored_words(broken).values())
+
+
+def test_all_builtin_words_are_shown_readable():
+    shown = words.builtin_words()
+    for cat, patterns in words.KEYWORDS.items():
+        assert [w["id"] for w in shown[cat]] == list(patterns)
+    assert [w["id"] for w in shown[words.SENDERS]] == list(words.SYSTEM_SENDERS)
+    texts = [w["text"] for group in shown.values() for w in group]
+    assert not [text for text in texts if not text.strip() or any(c in text for c in "\\|?[]*+^$")]
+    for pattern, text in (("liefer(zeit|status)", "lieferzeit/lieferstatus"), ("size( chart)?", "size (chart)"),
+                          (r"\bfit(s)?\b", "fit(s)"), ("(got|sent) (me )?wrong", "got/sent (me) wrong"), ("colou?r", "colo(u)r")):
+        assert words.readable(pattern) == text
+
+
+def test_builtin_words_can_be_switched_off():
+    def off(**ignored):
+        return {"classifier": {"ignored_words": ignored}}
+    assert classify("Frage", "Farbe?")["primary"] == "product_question"
+    assert classify("Frage", "Farbe?", settings=off(product_question=["farbe"]))["primary"] == "other"
+    assert classify("Frage", "Farbe?", settings=off(payment=["farbe"]))["primary"] == "product_question"
+    assert classify("Hoodie", "Geht Klarna?", settings=off(payment=["klarna"]))["primary"] == "other"
+    news = {"from_addr": "news@example.org"}
+    assert classify("x", "y", **news)["primary"] == "not_customer"
+    assert classify("x", "y", **news, settings=off(not_customer_senders=["news"]))["primary"] == "other"
+    assert classify("x", "y", from_addr="newsletter@example.org", settings=off(not_customer_senders=["news"]))["primary"] == "not_customer"
+
+
+def test_switched_off_words_survive_saving_another_topic():
+    stored = {"classifier": words.clean_words({}, {}, {"payment": ["raten", "fremd"]})}
+    new = words.clean_words({"size_fit": "oversize"}, stored, {"size_fit": ["xl"]})
+    assert new["ignored_words"]["payment"] == ["raten"] and new["keywords"]["size_fit"] == ["oversize"]
+    assert set(new["ignored_words"]) == {*words.KEYWORDS, words.SENDERS}  # complete, because Hermes merges

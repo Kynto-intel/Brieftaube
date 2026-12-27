@@ -6,8 +6,9 @@
 - **Customers who ordered with another e-mail address.** If the mail names the order number and the address of the order,
   the order is used. Otherwise the reply asks for that address, and a button on the draft lets you assign the order to
   the person yourself. That holds for later mails of the same sender until the draft is deleted.
-- **Your own words for recognising topics**, and senders that are never customers, on the page under "Topics". Before,
-  this was only possible in `config.yaml`. There, words can now also be a plain list without weights.
+- **"Topics" with a list of all rules.** A click opens a rule with its text and all words it is recognised by, also the
+  built-in ones. You can add words, switch built-in ones off and rename topics. Before, own words were only possible in
+  `config.yaml`; there they can now also be a plain list without weights. "New rule" is at the bottom of the list.
 - **AI model** has its own section in the setup. It says whether a model runs on this computer or where the mail goes, and
   "Test the model" lets it answer an invented customer mail.
 - **Privacy details for each mail.** A section to unfold above the subject shows how the mail was sorted and by which

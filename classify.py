@@ -74,11 +74,9 @@ KEYWORDS: dict[str, dict[str, float]] = {
 }
 
 _KLARNA = re.compile(r"\bklarna\b", re.I)
-_NOREPLY = re.compile(
-    r"^(no-?reply|do-?not-?reply|donotreply|mailer-daemon|postmaster|bounce[s]?|notifications?|"
-    r"newsletter|news|marketing|info-?noreply)([+.\-_][^@]*)?@",
-    re.I,
-)
+# The part before the @ of senders that are no customers.
+SYSTEM_SENDERS = (r"no-?reply", r"do-?not-?reply", r"mailer-daemon", r"postmaster", r"bounces?", r"notifications?",
+                  r"newsletter", r"news", r"marketing", r"info-?noreply")
 THRESHOLD = 2.0
 
 
@@ -111,10 +109,11 @@ def _weighted(words) -> dict[str, float]:
     return out
 
 
-def _patterns(extra: dict | None):
-    if not isinstance(extra, dict) or not extra:
+def _patterns(extra: dict | None, ignored: dict):
+    extra = extra if isinstance(extra, dict) else {}
+    if not extra and not any(ignored.values()):
         return _COMPILED
-    merged = {cat: dict(words) for cat, words in KEYWORDS.items()}
+    merged = {cat: {p: w for p, w in words.items() if p not in ignored[cat]} for cat, words in KEYWORDS.items()}
     for cat in merged:
         # Settings hold plain words, not regular expressions.
         merged[cat].update({re.escape(word): weight for word, weight in _weighted(extra.get(cat)).items()})
@@ -124,6 +123,7 @@ def _patterns(extra: dict | None):
 # ------------------------------------------------------------------- words of the shop owner
 
 SENDERS = "not_customer_senders"
+IGNORED = "ignored_words"
 WORDS_MAX = 50
 WORD_LENGTH = (3, 60)
 
@@ -132,9 +132,28 @@ class WordError(ValueError):
     """A word from the form is not acceptable."""
 
 
-def known_words() -> dict:
-    """The built-in words that are plain words, for the page. The others are patterns."""
-    return {cat: [w for w in words if re.fullmatch(r"[\w -]+", w)] for cat, words in KEYWORDS.items()}
+def readable(pattern: str) -> str:
+    """A built-in pattern as the page shows it: a/b for "one of these", brackets for "may be missing"."""
+    s = pattern.replace(r"\b", "").replace(r"\d?", "")
+    s = re.sub(r"(\w*)\(([^()]*)\)(?!\?)", lambda m: "/".join(m[1] + part for part in m[2].split("|")), s)
+    s = re.sub(r"( ?)\(([^()]*)\)\?", lambda m: " " * (m[1] + m[2]).startswith(" ")
+               + "(" + "/".join(part.strip() for part in m[2].split("|")) + ")" + " " * m[2].endswith(" "), s)
+    return re.sub(r"([\w-])\?", r"(\1)", s).replace("|", "/")
+
+
+def builtin_words() -> dict:
+    """{category: [{id, text}]} with every built-in word, plus the system senders. ``id`` is the pattern itself."""
+    groups = {**KEYWORDS, SENDERS: SYSTEM_SENDERS}
+    return {group: [{"id": pattern, "text": readable(pattern)} for pattern in words] for group, words in groups.items()}
+
+
+def ignored_words(settings: dict) -> dict:
+    """{category: [pattern]}: built-in words the shop owner has switched off."""
+    setting = settings.get("classifier")
+    stored = setting.get(IGNORED) if isinstance(setting, dict) else None
+    stored = stored if isinstance(stored, dict) else {}
+    return {group: [w["id"] for w in words if isinstance(stored.get(group), list) and w["id"] in stored[group]]
+            for group, words in builtin_words().items()}
 
 
 def _stored(settings: dict) -> tuple[dict, dict, list]:
@@ -165,13 +184,17 @@ def _word_list(value, field: str) -> list[str]:
     return words
 
 
-def clean_words(value, settings: dict) -> dict:
-    """The new ``classifier`` setting from the form. A weight set in config.yaml stays with its word.
+def clean_words(value, settings: dict, ignored=None) -> dict:
+    """The new ``classifier`` setting from the form: own words and switched off built-in ones, per category. What is
+    not in the form stays as it is. A weight set in config.yaml stays with its word.
 
     Lists, not {word: weight}: Hermes merges objects into the stored ones, so a deleted word would come back."""
-    if not isinstance(value, dict):
+    ignored = {} if ignored is None else ignored
+    if not isinstance(value, dict) or not isinstance(ignored, dict):
         raise WordError("keywords: expected an object")
     setting, old, _ = _stored(settings)
+    value = {**own_words(settings), **value}
+    off = {**ignored_words(settings), **ignored}
     keywords = {}
     for cat in KEYWORDS:
         keywords[cat] = [w if old[cat].get(w, OWN_WEIGHT) == OWN_WEIGHT else {w: old[cat][w]}
@@ -180,10 +203,10 @@ def clean_words(value, settings: dict) -> dict:
     vague = next((s for s in senders if "@" not in s and "." not in s), None)
     if vague:
         raise WordError(f"{SENDERS}: an address or a part of one with @ or a dot, not: {vague}")
-    return {**setting, "keywords": keywords, SENDERS: senders}
+    return {**setting, "keywords": keywords, SENDERS: senders, IGNORED: ignored_words({"classifier": {IGNORED: off}})}
 
 
-def is_not_customer(headers: dict, from_addr: str, extra_senders=None) -> list[str]:
+def is_not_customer(headers: dict, from_addr: str, extra_senders=None, ignored=()) -> list[str]:
     """Reasons why a mail is a newsletter or system mail (empty list: probably a customer)."""
     reasons = []
     headers = headers or {}
@@ -196,7 +219,8 @@ def is_not_customer(headers: dict, from_addr: str, extra_senders=None) -> list[s
         reasons.append("precedence_bulk")
     _, addr = parseaddr(from_addr or "")
     addr = (addr or from_addr or "").strip().lower()
-    if addr and _NOREPLY.match(addr):
+    system = "|".join(p for p in SYSTEM_SENDERS if p not in ignored)
+    if system and re.match(rf"({system})([+.\-_][^@]*)?@", addr):
         reasons.append("system_sender")
     for needle in extra_senders or []:
         needle = str(needle).strip().lower()
@@ -218,7 +242,8 @@ def classify(subject: str, text: str, headers: dict | None = None, from_addr: st
     if _KLARNA.search(subject) or _KLARNA.search(text):
         sub_intents.append("payment.klarna")
 
-    reasons = is_not_customer(headers or {}, from_addr, cls_settings.get("not_customer_senders"))
+    ignored = ignored_words(settings)
+    reasons = is_not_customer(headers or {}, from_addr, cls_settings.get(SENDERS), ignored[SENDERS])
     if reasons:
         return {
             "primary": "not_customer", "secondary": [], "confidence": 0.9,
@@ -228,7 +253,7 @@ def classify(subject: str, text: str, headers: dict | None = None, from_addr: st
     scores: dict[str, float] = {}
     matched: list[str] = []
     words: list[list[str]] = []
-    for category, patterns in _patterns(cls_settings.get("keywords")).items():
+    for category, patterns in _patterns(cls_settings.get("keywords"), ignored).items():
         score = 0.0
         for regex, weight, source in patterns:
             in_subject, in_text = regex.search(subject), regex.search(text)
@@ -239,7 +264,7 @@ def classify(subject: str, text: str, headers: dict | None = None, from_addr: st
                 words.append([category, " ".join((in_subject or in_text).group(0).split())])
         if score:
             scores[category] = score
-    if "payment.klarna" in sub_intents:
+    if "payment.klarna" in sub_intents and "klarna" not in ignored["payment"]:
         scores["payment"] = max(scores.get("payment", 0.0), THRESHOLD + 1)
 
     ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)

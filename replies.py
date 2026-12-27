@@ -5,6 +5,7 @@ Everything here comes from the plugin settings (texts) and the plugin data folde
 
     reply_style_notes: "..."                 # general writing rules
     topic_rules: {payment: "...", order_status_shipped: "...", ...}
+    topic_names: {payment: "Money", ...}     # only for the page
     order_deadlines: {ship_days: 7, transit_days: 10}
     custom_rules: [{id: "...", name: "Geschenk", keywords: ["geschenk"], text: "...", enabled: true}]
     signature: {enabled: true, text: "...", logo_width: 160, logo_url: "https://..."}
@@ -23,7 +24,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import drafts
+from . import classify, drafts
 
 GENERAL_MAX = 3000
 RULE_MAX = 2000
@@ -105,6 +106,33 @@ def topic_rules(settings: dict) -> dict:
     raw = (settings or {}).get("topic_rules")
     raw = raw if isinstance(raw, dict) else {}
     return {key: _stored_text(raw.get(key)) for key in TOPIC_RULES}
+
+
+def topic_names(settings: dict) -> dict:
+    """{category: name} for the categories the shop owner has renamed. Only the page shows them, no model."""
+    raw = (settings or {}).get("topic_names")
+    raw = raw if isinstance(raw, dict) else {}
+    return {cat: _stored_text(raw.get(cat)) for cat in classify.CATEGORIES if _stored_text(raw.get(cat))}
+
+
+def clean_topic(payload: dict, settings: dict) -> dict:
+    """{setting: value} for one topic from the form: its name, rules, deadlines and words. The rest stays."""
+    topic = payload.get("topic")
+    if topic not in classify.CATEGORIES:
+        raise ReplySettingsError("topic: unknown")
+    names = {**dict.fromkeys(classify.CATEGORIES, ""), **topic_names(settings)}
+    names[topic] = " ".join(_text(payload.get("name"), CUSTOM_NAME_MAX, "name").split())
+    out = {"topic_names": names}
+    keys = ORDER_RULES if topic == "order_status" else (topic,) if topic in TOPIC_RULES else ()
+    if keys:
+        sent = payload.get("rules") if isinstance(payload.get("rules"), dict) else {}
+        days = payload.get("days") if topic == "order_status" else order_deadlines(settings)
+        rules = {**topic_rules(settings), **{key: sent.get(key) for key in keys}}
+        out["topic_rules"], out["order_deadlines"] = clean_topics({"topic_rules": rules, "order_deadlines": days})
+    if topic != "other":
+        group = classify.SENDERS if topic == "not_customer" else topic
+        out["classifier"] = classify.clean_words({group: payload.get("words")}, settings, {group: payload.get("ignored")})
+    return out
 
 
 def clean_custom(value) -> list[dict]:

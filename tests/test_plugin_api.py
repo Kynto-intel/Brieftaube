@@ -276,14 +276,16 @@ PNG = ("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGA
 def test_replies_save_load_and_clear(client):
     assert client.get("/replies").json()["general"] == ""
     assert client.post("/replies/general/save", json={"general": " Du-Form \n"}).json()["general"] == "Du-Form"
-    res = client.post("/replies/topics/save", json={
-        "topic_rules": {"payment": "Vorkasse erklären"}, "order_deadlines": {"ship_days": "7"}}).json()
+    client.post("/replies/topic/save", json={"topic": "payment", "rules": {"payment": "Vorkasse erklären"}})
+    res = client.post("/replies/topic/save", json={"topic": "order_status", "days": {"ship_days": "7"}}).json()
     assert res["ok"] and client.settings["order_deadlines"] == {"ship_days": 7, "transit_days": None}
     state = client.get("/replies").json()
     assert state["topic_rules"]["payment"] == "Vorkasse erklären" and state["order_deadlines"]["ship_days"] == 7
-    client.post("/replies/topics/save", json={"topic_rules": {}, "order_deadlines": {}})
+    client.post("/replies/topic/save", json={"topic": "payment", "rules": {}})
+    assert client.settings["order_deadlines"]["ship_days"] == 7  # another topic
+    client.post("/replies/topic/save", json={"topic": "order_status", "days": {}})
     assert client.settings["topic_rules"]["payment"] == ""  # cleared explicitly: Hermes merges on save
-    bad = client.post("/replies/topics/save", json={"order_deadlines": {"ship_days": "bald"}}).json()
+    bad = client.post("/replies/topic/save", json={"topic": "order_status", "days": {"ship_days": "bald"}}).json()
     assert bad["ok"] is False and client.settings["order_deadlines"]["ship_days"] is None
 
 
@@ -517,13 +519,25 @@ def test_mail_privacy_leaves_the_mail_unread(client, monkeypatch):
     assert "kim@example.com" not in info["data"] and info["shop"]["method"] == "unavailable"
 
 
-def test_keywords_endpoint(client):
-    saved = client.post("/replies/keywords/save", json={"keywords": {"payment": "Skonto, Anzahlung"}}).json()
+def test_topic_endpoint(client):
+    form = {"topic": "payment", "name": " Rund ums  Geld ", "rules": {"payment": "Text", "size_fit": "fremd"},
+            "words": "Skonto, Anzahlung", "ignored": ["raten", "gibt es nicht"]}
+    saved = client.post("/replies/topic/save", json=form).json()
     assert saved["ok"] and saved["keywords"]["payment"] == ["skonto", "anzahlung"]
+    assert saved["ignored_words"]["payment"] == ["raten"] and saved["topic_names"] == {"payment": "Rund ums Geld"}
+    assert saved["topic_rules"]["payment"] == "Text" and saved["topic_rules"]["size_fit"] == ""
+    assert client.get("/replies").json() == saved
+    assert "paypal" in [w["text"] for w in saved["builtin_words"]["payment"]]
+    # One wrong field: nothing of this topic is saved.
+    assert client.post("/replies/topic/save", json={**form, "rules": {"payment": "Neu"}, "words": "ab"}).json()["ok"] is False
+    assert client.post("/replies/topic/save", json={"topic": "fremd"}).json()["ok"] is False
+    assert client.get("/replies").json() == saved
+    # Saving another topic leaves this one alone.
+    client.post("/replies/topic/save", json={"topic": "not_customer", "words": "@lieferant.de", "ignored": ["news"]})
     state = client.get("/replies").json()
-    assert state["keywords"] == saved["keywords"] and "paypal" in state["known_words"]["payment"]
-    assert client.post("/replies/keywords/save", json={"keywords": {"payment": "ab"}}).json()["ok"] is False
-    assert client.get("/replies").json()["keywords"] == saved["keywords"]
+    assert state["keywords"] == {**saved["keywords"], "not_customer_senders": ["@lieferant.de"]}
+    assert state["ignored_words"]["payment"] == ["raten"] and state["ignored_words"]["not_customer_senders"] == ["news"]
+    assert client.get("/drafts").json()["topic_names"] == {"payment": "Rund ums Geld"}
 
 
 def test_assigning_an_order_passes_only_numbers(client, monkeypatch):

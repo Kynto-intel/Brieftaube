@@ -46,6 +46,7 @@ shopify_client = importlib.import_module(f"{_PKG}.shopify_client")
 automation = importlib.import_module(f"{_PKG}.automation")
 rewrite = importlib.import_module(f"{_PKG}.rewrite")
 model = importlib.import_module(f"{_PKG}.model")
+writer = importlib.import_module(f"{_PKG}.writer")
 privacy = importlib.import_module(f"{_PKG}.privacy")
 logo = importlib.import_module(f"{_PKG}.logo")
 
@@ -309,8 +310,11 @@ def _replies_state() -> dict:
         "general": general.strip() if isinstance(general, str) else "",
         "topic_rules": replies.topic_rules(settings),
         "custom_rules": replies.custom_rules(settings),
+        "topic_names": replies.topic_names(settings),
         "keywords": classify.own_words(settings),
-        "known_words": classify.known_words(),
+        "builtin_words": classify.builtin_words(),
+        "ignored_words": classify.ignored_words(settings),
+        "instructions": writer.INSTRUCTIONS,
         "order_deadlines": replies.order_deadlines(settings),
         "signature": _signature_form(settings),
     }
@@ -334,23 +338,16 @@ def _save_general(payload: dict) -> dict:
     return {"ok": True, "general": text}
 
 
-def _save_topics(payload: dict) -> dict:
-    rules, days = replies.clean_topics(payload)
-    runtime.save_setting("topic_rules", rules)
-    runtime.save_setting("order_deadlines", days)
-    return {"ok": True, "topic_rules": rules, "order_deadlines": days}
+def _save_topic(payload: dict) -> dict:
+    for key, value in replies.clean_topic(payload, runtime.settings()).items():
+        runtime.save_setting(key, value)
+    return _replies_state()
 
 
 def _save_custom(payload: dict) -> dict:
     rules = replies.clean_custom(payload.get("custom_rules"))
     runtime.save_setting("custom_rules", rules)
     return {"ok": True, "custom_rules": rules}
-
-
-def _save_keywords(payload: dict) -> dict:
-    setting = classify.clean_words(payload.get("keywords"), runtime.settings())
-    runtime.save_setting("classifier", setting)
-    return {"ok": True, "keywords": classify.own_words({"classifier": setting})}
 
 
 def _save_signature(payload: dict) -> dict:
@@ -382,10 +379,10 @@ async def post_general_save(body: dict):
         return _fail(e)
 
 
-@_routes.post("/replies/topics/save")
-async def post_topics_save(body: dict):
+@_routes.post("/replies/topic/save")
+async def post_topic_save(body: dict):
     try:
-        return await _run(_save_topics, body or {})
+        return await _run(_save_topic, body or {})
     except Exception as e:
         return _fail(e)
 
@@ -394,14 +391,6 @@ async def post_topics_save(body: dict):
 async def post_custom_save(body: dict):
     try:
         return await _run(_save_custom, body or {})
-    except Exception as e:
-        return _fail(e)
-
-
-@_routes.post("/replies/keywords/save")
-async def post_keywords_save(body: dict):
-    try:
-        return await _run(_save_keywords, body or {})
     except Exception as e:
         return _fail(e)
 
@@ -674,7 +663,7 @@ def _draft_rows() -> dict:
              "category": (d.get("case_summary") or {}).get("category"), "auto": d.get("origin") == "auto",
              "test": bool(drafts.test_recipient(d)), "rewriting": drafts.is_rewriting(d),
              "error": bool(d.get("error") or drafts.rewrite_error(d)), "needs_check": _needs_check(d)} for d in _store().list()]
-    return {"ok": True, "drafts": rows}
+    return {"ok": True, "drafts": rows, "topic_names": replies.topic_names(runtime.settings())}
 
 
 @_routes.get("/drafts")
@@ -692,6 +681,7 @@ def _public(draft: dict) -> dict:
     out["needs_check"] = draft.get("status") == "draft" and _needs_check(draft)
     out["source"] = draft.get("source")
     out["test"] = bool(drafts.test_recipient(draft))
+    out["topic_names"] = replies.topic_names(runtime.settings())
     out["rewriting"] = drafts.is_rewriting(draft)
     out["rewrite_error"] = drafts.rewrite_error(draft)
     out["can_rewrite"] = draft.get("status") in ("draft", "discarded") and bool((draft.get("source") or {}).get("uid"))

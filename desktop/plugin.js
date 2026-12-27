@@ -304,45 +304,54 @@ const LOCALES = /* LOCALES:BEGIN */{
       "yours_what": "Shop-Angaben und passende Schreibregeln ({count})"
     },
     "replies": {
-      "custom_add": "Regel hinzufügen",
+      "always_more": "Dazu kommen die Mail, die Bestellung und deine Shop-Angaben. Was genau, siehst du im Postfach bei jeder Mail unter „Datenschutz“.",
+      "always_title": "Was die KI bei jeder Antwort zusätzlich bekommt",
+      "custom_add": "Neue Regel",
       "custom_delete": "Regel löschen",
+      "custom_delete_ask": "Regel endgültig löschen?",
+      "custom_deleted": "Regel gelöscht.",
       "custom_enabled": "Regel ist an",
-      "custom_intro": "Für alles, was oben fehlt: dein eigenes Thema mit eigenen Stichwörtern. Die Regel gilt, wenn eines davon im Betreff oder Text der Mail steht. Sie kommt zur Regel des Themas dazu.",
-      "custom_keywords": "Stichwörter, mit Komma getrennt",
+      "custom_intro": "Die KI bekommt diesen Text, wenn eines deiner Erkennungswörter im Betreff oder Text der Mail steht. Er kommt zur Regel des Themas dazu.",
+      "custom_keywords": "Deine Wörter, mit Komma getrennt",
       "custom_keywords_hint": "Es zählt der Wortanfang: „Geschenk“ findet auch „Geschenkbox“.",
       "custom_name": "Name",
-      "custom_none": "Du hast noch keine eigenen Regeln.",
+      "custom_none": "Noch keine. Unten kannst du eine anlegen.",
       "custom_text": "Was soll die KI dann schreiben oder beachten?",
       "custom_title": "Eigene Regeln",
+      "custom_unnamed": "Neue Regel ohne Namen",
       "custom_unsaved": "Noch nicht gespeichert.",
       "days_hint": "Gezählt werden Kalendertage. Leer heißt: keine Prüfung. Ist eine Bestellung zu spät, bekommst du zusätzlich einen Hinweis auf der Karte.",
       "empty_hint": "Leere Felder bedeuten: keine Regel. Zum Löschen das Feld leeren und speichern.",
+      "fixed_hint": "Sie sind fest eingebaut, damit die KI nichts erfindet und keine fremden Bestelldaten verrät. Deine Regeln kommen dazu.",
+      "fixed_title": "Feste Anweisungen",
       "general_intro": "Wie die KI grundsätzlich schreiben soll. Das gilt für jede Antwort, die sie zu einer Kundenmail vorbereitet.",
       "general_label": "Deine Regeln, zum Beispiel Anrede, Ton, Länge und was sie nie schreiben soll",
       "general_title": "Allgemeine Schreibregeln",
       "load_failed": "Die Regeln konnten nicht geladen werden: {error}",
-      "more_topics": "Weitere Themen",
-      "order_intro": "Hier zählt der Stand der Bestellung in Shopify. Die KI bekommt nur das Feld, das dazu passt.",
-      "rule_cancel_change": "Stornieren / Ändern",
-      "rule_damaged_wrong": "Beschädigt / falsch geliefert",
+      "name_hint": "Nur für dich: So heißt das Thema hier, im Postfach und auf den Entwürfen. Leer heißt wieder wie vorher.",
+      "no_rule": "Noch keine Regel",
+      "order_intro": "Hier zählt der Stand der Bestellung in Shopify. Die KI bekommt nur das Feld, das dazu passt, und zwar genau so, wie du es schreibst.",
+      "other_intro": "Hier landet jede Mail, die zu keinem Thema passt. Deshalb gibt es hier keine Erkennungswörter.",
+      "rule_intro": "Dein Text geht genau so an die KI, wenn eine Mail zu diesem Thema gehört. Schreib hinein, was in deinem Shop wirklich gilt.",
+      "rule_off": "Ausgeschaltet",
       "rule_order_status_late": "Dauert zu lange",
       "rule_order_status_shipped": "Versendet",
       "rule_order_status_unpaid": "Noch nicht bezahlt",
       "rule_order_status_unshipped": "Bezahlt, noch nicht versendet",
-      "rule_other": "Sonstiges",
-      "rule_payment": "Zahlung",
-      "rule_product_question": "Frage zum Produkt",
-      "rule_return_exchange": "Umtausch / Rückgabe",
-      "rule_size_fit": "Größe",
+      "rule_title": "Das bekommt die KI",
       "saved": "Gespeichert. Gilt ab der nächsten Antwort.",
+      "senders_builtin": "Fest eingebaut ({count}), jeweils der Teil vor dem @. Ein Klick schaltet ihn aus oder wieder an:",
+      "senders_own": "Deine Absender, mit Komma getrennt",
       "ship_days": "Zu lange, wenn nach so vielen Tagen noch nicht versendet",
-      "topics_intro": "Brieftaube erkennt das Thema einer Mail und gibt der KI nur die passenden Regeln. Schreib hinein, was in deinem Shop wirklich gilt, denn die KI darf es Kunden so mitteilen.",
-      "topics_title": "Regeln pro Thema",
+      "skipped_intro": "Für diese Mails schreibt die Automatik keine Antwort, die KI bekommt sie nur, wenn du selbst auf „Antwort vorschlagen“ klickst. Erkannt werden sie auch an technischen Kennzeichen in der Mail, die fest eingebaut sind:",
+      "skipped_title": "Wird ausgelassen",
+      "topics_title": "Themen",
       "transit_days": "Zu lange, wenn so viele Tage nach dem Versand noch unterwegs",
-      "words_hint": "Es zählt der Wortanfang: „Sendung“ findet auch „Sendungsnummer“. Ein eigenes Wort zählt stark. Passen mehrere Themen, gewinnt das mit den meisten Treffern. Bei jeder Mail siehst du unter „Datenschutz“, woran sie erkannt wurde.",
-      "words_intro": "An diesen Wörtern erkennt Brieftaube das Thema einer Mail, ohne KI. Viele kennt es schon. Trag hier ein, was deine Kunden sonst noch schreiben, mit Komma getrennt.",
-      "words_known": "Schon dabei, unter anderem: {words}",
-      "words_senders": "Nie ein Kunde: Absender, die die Automatik auslassen soll",
+      "words_builtin": "Fest eingebaut ({count}). Ein Klick schaltet ein Wort aus oder wieder an:",
+      "words_builtin_hint": "Ein Schrägstrich heißt „oder“, was in Klammern steht, kann fehlen. Durchgestrichen heißt aus.",
+      "words_hint": "Es zählt der Wortanfang: „Sendung“ findet auch „Sendungsnummer“. Ein eigenes Wort zählt stark.",
+      "words_own": "Deine Wörter, mit Komma getrennt",
+      "words_senders": "Absender, die nie Kunden sind",
       "words_senders_hint": "Eine Adresse oder ein Teil davon, zum Beispiel „@lieferant.de“. Vorsicht mit „@gmail.com“: Das träfe auch Kunden.",
       "words_title": "Erkennungswörter"
     },
@@ -753,47 +762,56 @@ const LOCALES = /* LOCALES:BEGIN */{
       "yours_what": "shop facts and matching writing rules ({count})"
     },
     "replies": {
-      "custom_add": "Add rule",
+      "always_more": "The mail, the order and your shop facts are added. For each mail in the mailbox, \"Privacy\" shows exactly what.",
+      "always_title": "What the AI also gets for every reply",
+      "custom_add": "New rule",
       "custom_delete": "Delete rule",
+      "custom_delete_ask": "Delete this rule for good?",
+      "custom_deleted": "Rule deleted.",
       "custom_enabled": "Rule is on",
-      "custom_intro": "For everything missing above: a topic of your own with your own keywords. The rule applies if one of them is in the subject or text of the mail. It is added to the rule of the topic.",
-      "custom_keywords": "Keywords, separated by commas",
+      "custom_intro": "The AI gets this text if one of your words is in the subject or text of the mail. It is added to the rule of the topic.",
+      "custom_keywords": "Your words, separated by commas",
       "custom_keywords_hint": "The start of a word counts: “gift” also finds “gifts”.",
       "custom_name": "Name",
-      "custom_none": "You have no own rules yet.",
+      "custom_none": "None yet. You can create one below.",
       "custom_text": "What should the AI write or consider then?",
       "custom_title": "Own rules",
+      "custom_unnamed": "New rule without a name",
       "custom_unsaved": "Not saved yet.",
       "days_hint": "Calendar days are counted. Empty means: no check. If an order is late, you also get a note on the card.",
       "empty_hint": "Empty fields mean: no rule. To delete a rule, clear the field and save.",
+      "fixed_hint": "They are built in so that the AI invents nothing and gives away no order data of others. Your rules are added to them.",
+      "fixed_title": "Fixed instructions",
       "general_intro": "How the AI should write in general. Applies to every reply it prepares for a customer mail.",
       "general_label": "Your rules, for example form of address, tone, length and what it must never write",
       "general_title": "General writing rules",
       "load_failed": "The rules could not be loaded: {error}",
-      "more_topics": "More topics",
-      "order_intro": "What counts here is the state of the order in Shopify. The AI only gets the field that matches.",
-      "rule_cancel_change": "Cancel / change",
-      "rule_damaged_wrong": "Damaged / wrong item",
+      "name_hint": "Only for you: the name of the topic here, in the mailbox and on the drafts. Empty means the original name.",
+      "no_rule": "No rule yet",
+      "order_intro": "What counts here is the state of the order in Shopify. The AI only gets the field that fits, exactly as you write it.",
+      "other_intro": "Every mail that fits no topic ends up here. That is why there are no words for it.",
+      "rule_intro": "Your text goes to the AI exactly like this if a mail belongs to this topic. Write what really applies in your shop.",
+      "rule_off": "Switched off",
       "rule_order_status_late": "Taking too long",
       "rule_order_status_shipped": "Shipped",
       "rule_order_status_unpaid": "Not paid yet",
       "rule_order_status_unshipped": "Paid, not shipped yet",
-      "rule_other": "Other",
-      "rule_payment": "Payment",
-      "rule_product_question": "Product question",
-      "rule_return_exchange": "Return / exchange",
-      "rule_size_fit": "Size",
+      "rule_title": "What the AI gets",
       "saved": "Saved. Applies from the next reply.",
+      "senders_builtin": "Built in ({count}), each the part before the @. A click switches it off or on again:",
+      "senders_own": "Your senders, separated by commas",
       "ship_days": "Too long if not shipped after this many days",
-      "topics_intro": "Brieftaube detects the topic of a mail and gives the AI only the matching rules. Write what really applies in your shop, because the AI may tell customers so.",
-      "topics_title": "Rules per topic",
+      "skipped_intro": "The automation writes no reply to these mails and the AI only gets them if you click \"Suggest a reply\" yourself. They are also recognised by technical marks in the mail, which are built in:",
+      "skipped_title": "Is skipped",
+      "topics_title": "Topics",
       "transit_days": "Too long if still in transit this many days after shipping",
-      "words_hint": "The start of a word counts: \"parcel\" also finds \"parcels\". A word of your own counts strongly. If several topics fit, the one with the most matches wins. \"Privacy\" above each mail shows what it was recognised by.",
-      "words_intro": "Brieftaube recognises the topic of a mail by these words, without AI. It already knows many. Enter what else your customers write, separated by commas.",
-      "words_known": "Already included, among others: {words}",
-      "words_senders": "Never a customer: senders the automation should skip",
+      "words_builtin": "Built in ({count}). A click switches a word off or on again:",
+      "words_builtin_hint": "A slash means \"or\", what is in brackets may be missing. Struck through means off.",
+      "words_hint": "The start of a word counts: \"parcel\" also finds \"parcels\". A word of your own counts strongly.",
+      "words_own": "Your words, separated by commas",
+      "words_senders": "Senders that are never customers",
       "words_senders_hint": "An address or a part of one, for example \"@supplier.com\". Careful with \"@gmail.com\": that would also hit customers.",
-      "words_title": "Words for recognising topics"
+      "words_title": "Words for recognising"
     },
     "roles": {
       "all": "All mail",
@@ -992,7 +1010,7 @@ function LegacyDraftCard({ encoded }) {
   )
 }
 
-function CaseFacts({ summary, t }) {
+function CaseFacts({ summary, names, t }) {
   if (!summary?.method) return null
   const methodKey = {
     order_number: 'card.lookup_order_number',
@@ -1002,7 +1020,7 @@ function CaseFacts({ summary, t }) {
   const orders = (summary.orders || []).join(', ')
   const withheld = (summary.withheld_numbers || []).join(', ')
   const notFound = (summary.not_found_numbers || []).join(', ')
-  const concern = summary.category ? t(`categories.${summary.category}`) : t('card.none')
+  const concern = summary.category ? topicName(names, summary.category, t) : t('card.none')
   const klarna = (summary.sub_intents || []).includes('payment.klarna')
   return h('div', null,
     h('dl', { className: 'bt-card-facts' },
@@ -1148,7 +1166,7 @@ function DraftCard({ id, rest, onDraft }) {
     h('style', null, CARD_CSS),
     h('div', { className: 'bt-card-title' }, h('span', null, t('card.title'), draft.test && h('span', { className: 'bt-test' }, t('card.test'))), h('span', null, draft.rewriting ? t('card.rewriting_short') : statusLabel)),
     draft.test && draft.status !== 'sent' && h('div', { className: 'bt-card-meta' }, t('card.test_note', { to: draft.to })),
-    h(CaseFacts, { summary: draft.case_summary, t }),
+    h(CaseFacts, { summary: draft.case_summary, names: draft.topic_names, t }),
     open && !editing && draft.can_rewrite && withheld.length > 0 && h('div', { 'data-assign': true },
       h('div', { className: 'bt-card-meta' }, t('card.assign_hint')),
       h('div', { className: 'bt-actions', style: { margin: '8px 0 12px' } },
@@ -1274,6 +1292,15 @@ const PAGE_CSS = `
 .bt-drafts{display:flex;flex-direction:column;flex:1;min-height:0}
 .bt-drafts[hidden]{display:none}
 .bt-drafts .bt-layout{grid-template-columns:minmax(260px,360px) minmax(0,1fr)}
+.bt-rules{height:100%}
+.bt-rules .bt-setup{overflow:visible;max-width:900px;padding:0;gap:14px;grid-template-columns:minmax(0,1fr)}
+.bt-rules textarea.bt-input{min-height:78px}
+.bt-save{position:sticky;bottom:-20px;border-top:1px solid var(--ui-stroke-secondary);background:var(--ui-bg-editor);padding:12px 0}
+.bt-words{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.bt-word{border:1px solid var(--ui-stroke-secondary);border-radius:999px;background:var(--ui-bg-quaternary);padding:3px 9px;color:var(--ui-text-primary);cursor:pointer;font:inherit;font-size:12px}
+.bt-word:hover{border-color:var(--ui-accent-secondary)}
+.bt-word[aria-pressed=false]{background:transparent;color:var(--ui-text-tertiary);text-decoration:line-through}
+.bt-prompt{max-height:320px;overflow:auto;margin:4px 0;border:1px solid var(--ui-stroke-secondary);border-radius:6px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:monospace;font-size:11px}
 .bt-filters{display:flex;flex-wrap:wrap;gap:4px;padding:8px;border-bottom:1px solid var(--ui-stroke-secondary);background:var(--ui-bg-chrome)}
 .bt-delete{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--ui-stroke-secondary);font-size:12px}
 .bt-delete span{flex:1 1 100%}
@@ -1368,8 +1395,8 @@ function PrivacyDetails({ info, t }) {
         c.same === true && t('privacy.same'), c.same === false && t('privacy.changed')].filter(Boolean).join(' · ')))),
     h('h3', null, t('privacy.sorted')),
     facts([
-      ['concern', t(`categories.${sorting.primary}`)],
-      sorting.secondary.length > 0 && ['also', list(sorting.secondary.map(c => t(`categories.${c}`)))],
+      ['concern', topicName(info.topic_names, sorting.primary, t)],
+      sorting.secondary.length > 0 && ['also', list(sorting.secondary.map(c => topicName(info.topic_names, c, t)))],
       sorting.primary !== 'other' && ['sure', `${Math.round(sorting.confidence * 100)} %`],
       ['words', sorting.primary === 'not_customer' ? list(sorting.reasons.map(r => t(`privacy.reason_${r}`)))
         : list([...new Set(sorting.words.map(w => `"${w[1]}"`))]) || t('privacy.no_words')],
@@ -1928,7 +1955,6 @@ function SetupView({ rest, os, t }) {
 // ------------------------------------------------------------- reply rules and signature
 
 const ORDER_RULES = ['order_status_unpaid', 'order_status_unshipped', 'order_status_shipped', 'order_status_late']
-const OTHER_RULES = ['payment', 'return_exchange', 'damaged_wrong', 'size_fit', 'cancel_change', 'product_question', 'other']
 const LOGO_MAX_BYTES = 500000
 const LOGO_WIDTH = [40, 600]
 
@@ -1991,105 +2017,200 @@ function WritingView({ rest, t }) {
       h(Result, { result })))
 }
 
+const TOPICS = ['order_status', 'payment', 'return_exchange', 'damaged_wrong', 'size_fit', 'cancel_change', 'product_question', 'other', 'not_customer']
+const topicName = (names, topic, t) => names?.[topic] || t(`categories.${topic}`)
+const wordGroup = topic => (topic === 'not_customer' ? 'not_customer_senders' : topic)
+const ruleKeys = topic => (topic === 'order_status' ? ORDER_RULES : topic === 'not_customer' ? [] : [topic])
 let ruleCounter = 0
-const editableRule = rule => ({ ...rule, key: rule.id, keywords: (rule.keywords || []).join(', ') })
 
-function CustomRules({ rest, t, stored }) {
-  const [rules, setRules] = useState(() => stored.map(editableRule))
-  const [dirty, setDirty] = useState(false)
-  const { save, button, result, clear } = useSave(rest, t)
-  const change = next => { setRules(next); setDirty(true); clear() }
-  const set = (key, part) => change(rules.map(r => (r.key === key ? { ...r, ...part } : r)))
-  const submit = async () => {
-    const r = await save('/replies/custom/save', { custom_rules: rules.map(({ key, ...rule }) => rule) }, t('replies.saved'))
-    if (r) { setRules(r.custom_rules.map(editableRule)); setDirty(false) }
+// What the form of one topic starts with.
+function topicForm(data, topic, t) {
+  const group = wordGroup(topic)
+  return {
+    name: topicName(data.topic_names, topic, t),
+    rules: Object.fromEntries(ruleKeys(topic).map(key => [key, data.topic_rules[key] || ''])),
+    days: { ship_days: data.order_deadlines.ship_days ?? '', transit_days: data.order_deadlines.transit_days ?? '' },
+    words: (data.keywords[group] || []).join(', '),
+    ignored: data.ignored_words[group] || []
   }
-  return h('section', { className: 'bt-span', 'data-custom': true },
-    h('h2', null, t('replies.custom_title')),
-    h('p', null, t('replies.custom_intro')),
-    rules.length === 0 && h('p', { className: 'bt-muted' }, t('replies.custom_none')),
-    rules.map(rule => h('div', { key: rule.key, className: 'bt-rule' },
+}
+
+const ruleForm = rule => ({ ...rule, keywords: (rule.keywords || []).join(', ') })
+
+// Loaded when opened: the general rules may have been changed in the other tab.
+function AlwaysSent({ rest, t }) {
+  const [open, setOpen] = useState(false)
+  const state = useResource(rest, open ? '/replies' : '', 0)
+  return h('details', { className: 'bt-privacy', style: { margin: 0 }, open, onToggle: e => { if (e.target === e.currentTarget) setOpen(e.currentTarget.open) } },
+    h('summary', null, t('replies.always_title')),
+    open && h('div', null,
+      state.loading && h('p', { className: 'bt-muted', role: 'status' }, t('setup.loading')),
+      state.error && h('p', { role: 'alert' }, t('replies.load_failed', { error: state.error })),
+      state.data && !state.error && h('div', null,
+        h('h3', null, t('replies.general_title')),
+        h('pre', { className: 'bt-prompt' }, state.data.general || t('privacy.empty')),
+        h('h3', null, t('replies.fixed_title')),
+        h('p', { className: 'bt-muted' }, t('replies.fixed_hint')),
+        h('pre', { className: 'bt-prompt' }, state.data.instructions),
+        h('p', { className: 'bt-muted' }, t('replies.always_more')))))
+}
+
+function TopicDetail({ topic, value, builtin, change, t }) {
+  const text = (key, label) => h(Field, { key, label, wide: true },
+    h('textarea', { className: 'bt-input', rows: 4, maxLength: 2000, 'data-rule': key, value: value.rules[key], onChange: e => change({ rules: { ...value.rules, [key]: e.target.value } }) }))
+  const days = key => h(Field, { key, label: t(`replies.${key}`) },
+    h('input', { className: 'bt-input', inputMode: 'numeric', 'data-days': key, value: value.days[key], onChange: e => change({ days: { ...value.days, [key]: e.target.value.replace(/[^0-9]/g, '').slice(0, 3) } }) }))
+  const senders = topic === 'not_customer'
+  const toggle = id => change({ ignored: value.ignored.includes(id) ? value.ignored.filter(x => x !== id) : [...value.ignored, id] })
+  return [
+    h('section', { key: 'rule' },
+      h('h2', null, t(senders ? 'replies.skipped_title' : 'replies.rule_title')),
+      h('p', null, t(senders ? 'replies.skipped_intro' : topic === 'order_status' ? 'replies.order_intro' : topic === 'other' ? 'replies.other_intro' : 'replies.rule_intro')),
+      senders
+        ? h('ul', null, ['list_header', 'auto_submitted', 'precedence_bulk'].map(key => h('li', { key }, t(`privacy.reason_${key}`))))
+        : h('div', { className: 'bt-grid' },
+          topic === 'order_status' ? ORDER_RULES.map(key => text(key, t(`replies.rule_${key}`))) : text(topic, t('replies.custom_text')),
+          topic === 'order_status' && ['ship_days', 'transit_days'].map(days)),
+      topic === 'order_status' && h('p', { className: 'bt-muted' }, t('replies.days_hint')),
+      !senders && h('p', { className: 'bt-muted' }, t('replies.empty_hint'))),
+    topic !== 'other' && h('section', { key: 'words' },
+      h('h2', null, t(senders ? 'replies.words_senders' : 'replies.words_title')),
       h('div', { className: 'bt-grid' },
-        h(Field, { label: t('replies.custom_name') },
-          h('input', { className: 'bt-input', maxLength: 60, 'data-custom-field': 'name', value: rule.name, onChange: e => set(rule.key, { name: e.target.value }) })),
-        h(Field, { label: t('replies.custom_keywords') },
-          h('input', { className: 'bt-input', 'data-custom-field': 'keywords', value: rule.keywords, onChange: e => set(rule.key, { keywords: e.target.value }) })),
+        h(Field, { label: t(senders ? 'replies.senders_own' : 'replies.words_own'), wide: true },
+          h('input', { className: 'bt-input', 'data-words': wordGroup(topic), value: value.words, onChange: e => change({ words: e.target.value }) }),
+          h('span', { className: 'bt-muted' }, t(senders ? 'replies.words_senders_hint' : 'replies.words_hint')))),
+      h('p', null, t(senders ? 'replies.senders_builtin' : 'replies.words_builtin', { count: builtin.length })),
+      h('div', { className: 'bt-words' }, builtin.map(word => h('button', {
+        key: word.id, type: 'button', className: 'bt-word', 'aria-pressed': !value.ignored.includes(word.id), onClick: () => toggle(word.id)
+      }, word.text))),
+      h('p', { className: 'bt-muted' }, t('replies.words_builtin_hint')))
+  ]
+}
+
+function OwnRuleDetail({ value, change, t }) {
+  return [
+    h('section', { key: 'rule' },
+      h('h2', null, t('replies.rule_title')),
+      h('p', null, t('replies.custom_intro')),
+      h('div', { className: 'bt-grid' },
         h(Field, { label: t('replies.custom_text'), wide: true },
-          h('textarea', { className: 'bt-input', rows: 4, maxLength: 2000, 'data-custom-field': 'text', value: rule.text, onChange: e => set(rule.key, { text: e.target.value }) }))),
-      h('div', { className: 'bt-status' },
-        h('label', { className: 'bt-check' },
-          h('input', { type: 'checkbox', checked: rule.enabled, onChange: e => set(rule.key, { enabled: e.target.checked }) }), ' ', t('replies.custom_enabled')),
-        h('button', { className: 'bt-button', type: 'button', onClick: () => change(rules.filter(r => r.key !== rule.key)) }, t('replies.custom_delete'))))),
-    rules.length > 0 && h('p', { className: 'bt-muted' }, t('replies.custom_keywords_hint')),
-    h('div', { className: 'bt-actions' },
-      h('button', {
-        className: 'bt-button', type: 'button',
-        onClick: () => change([...rules, { key: `new-${++ruleCounter}`, name: '', keywords: '', text: '', enabled: true }])
-      }, t('replies.custom_add')),
-      (rules.length > 0 || dirty) && button(submit)),
-    dirty && !result && h('p', { className: 'bt-muted' }, t('replies.custom_unsaved')),
-    h(Result, { result }))
+          h('textarea', { className: 'bt-input', rows: 6, maxLength: 2000, 'data-custom-field': 'text', value: value.text, onChange: e => change({ text: e.target.value }) }))),
+      h('label', { className: 'bt-check' },
+        h('input', { type: 'checkbox', checked: value.enabled, onChange: e => change({ enabled: e.target.checked }) }), ' ', t('replies.custom_enabled'))),
+    h('section', { key: 'words' },
+      h('h2', null, t('replies.words_title')),
+      h('div', { className: 'bt-grid' },
+        h(Field, { label: t('replies.custom_keywords'), wide: true },
+          h('input', { className: 'bt-input', 'data-custom-field': 'keywords', value: value.keywords, onChange: e => change({ keywords: e.target.value }) }),
+          h('span', { className: 'bt-muted' }, t('replies.custom_keywords_hint')))))
+  ]
 }
 
-const WORD_TOPICS = ['order_status', 'payment', 'return_exchange', 'damaged_wrong', 'size_fit', 'cancel_change', 'product_question']
-
-// The words by which the plugin recognises a topic: the shop owner's own ones, next to the built-in ones.
-function TopicWords({ rest, t, stored, known }) {
-  const asText = words => Object.fromEntries(Object.entries(words).map(([key, list]) => [key, list.join(', ')]))
-  const [words, setWords] = useState(() => asText(stored))
-  const { save, button, result, clear } = useSave(rest, t)
-  const field = (key, label, hint) => h(Field, { key, label, wide: true },
-    h('input', { className: 'bt-input', 'data-words': key, value: words[key] || '', onChange: e => { setWords({ ...words, [key]: e.target.value }); clear() } }),
-    h('span', { className: 'bt-muted' }, hint))
-  const submit = async () => {
-    const r = await save('/replies/keywords/save', { keywords: words }, t('replies.saved'))
-    if (r) setWords(asText(r.keywords))
-  }
-  return h('section', { className: 'bt-span' },
-    h('h2', null, t('replies.words_title')),
-    h('p', null, t('replies.words_intro')),
-    h('div', { className: 'bt-grid' },
-      WORD_TOPICS.map(key => field(key, t(`categories.${key}`), t('replies.words_known', { words: (known[key] || []).slice(0, 12).join(', ') }))),
-      field('not_customer_senders', t('replies.words_senders'), t('replies.words_senders_hint'))),
-    h('p', { className: 'bt-muted' }, t('replies.words_hint')),
-    h('div', { className: 'bt-actions' }, button(submit)),
-    h(Result, { result }))
-}
-
+// All rules in a list, the chosen one next to it. Unsaved changes stay with their rule when another one is opened.
 function TopicsView({ rest, t }) {
-  const { data, error } = useReplies(rest)
-  const [form, setForm] = useState(null)
+  const { data: loaded, error } = useReplies(rest)
+  const [saved, setSaved] = useState(null)
+  const [edits, setEdits] = useState({})
+  const [selected, setSelected] = useState('order_status')
+  const [asking, setAsking] = useState(false)
   const { save, button, result, clear } = useSave(rest, t)
+  const data = saved || loaded
   if (!data) return h(LoadState, { error, t })
-  const value = form || {
-    rules: data.topic_rules,
-    days: { ship_days: data.order_deadlines.ship_days ?? '', transit_days: data.order_deadlines.transit_days ?? '' }
+
+  const stored = Object.fromEntries((data.custom_rules || []).map(rule => [`rule-${rule.id}`, ruleForm(rule)]))
+  const ownIds = [...Object.keys(stored), ...Object.keys(edits).filter(id => id.startsWith('new-'))]
+  const isTopic = TOPICS.includes(selected)
+  const value = edits[selected] || (isTopic ? topicForm(data, selected, t) : stored[selected])
+  const drop = id => setEdits(current => Object.fromEntries(Object.entries(current).filter(([key]) => key !== id)))
+  const pick = id => { setSelected(id); setAsking(false); clear() }
+  const change = part => { setEdits(current => ({ ...current, [selected]: { ...value, ...part } })); clear() }
+  const add = () => {
+    const id = `new-${++ruleCounter}`
+    setEdits(current => ({ ...current, [id]: { name: '', keywords: '', text: '', enabled: true } }))
+    pick(id)
   }
-  const setRule = (key, text) => { setForm({ ...value, rules: { ...value.rules, [key]: text } }); clear() }
-  const setDays = (key, text) => { setForm({ ...value, days: { ...value.days, [key]: text.replace(/[^0-9]/g, '').slice(0, 3) } }); clear() }
-  const ruleField = key => h(Field, { key, label: t(`replies.rule_${key}`) },
-    h('textarea', { className: 'bt-input', rows: 4, maxLength: 2000, 'data-rule': key, value: value.rules[key] || '', onChange: e => setRule(key, e.target.value) }))
-  const daysField = key => h(Field, { key, label: t(`replies.${key}`) },
-    h('input', { className: 'bt-input', inputMode: 'numeric', 'data-days': key, value: value.days[key], onChange: e => setDays(key, e.target.value) }))
-  return h('div', { className: 'bt-setup' },
-    h('section', { className: 'bt-span' },
-      h('h2', null, t('replies.topics_title')),
-      h('p', null, t('replies.topics_intro')),
-      h('p', { className: 'bt-muted' }, t('replies.empty_hint'))),
-    h('section', { className: 'bt-span' },
-      h('h2', null, t('categories.order_status')),
-      h('p', null, t('replies.order_intro')),
-      h('div', { className: 'bt-grid' }, ORDER_RULES.map(ruleField), ['ship_days', 'transit_days'].map(daysField)),
-      h('p', { className: 'bt-muted' }, t('replies.days_hint'))),
-    h('section', { className: 'bt-span' },
-      h('h2', null, t('replies.more_topics')),
-      h('div', { className: 'bt-grid' }, OTHER_RULES.map(ruleField))),
-    h('section', { className: 'bt-span' },
-      h('div', { className: 'bt-actions', style: { marginTop: 0 } },
-        button(() => save('/replies/topics/save', { topic_rules: value.rules, order_deadlines: value.days }, t('replies.saved')))),
-      h(Result, { result })),
-    h(TopicWords, { rest, t, stored: data.keywords || {}, known: data.known_words || {} }),
-    h(CustomRules, { rest, t, stored: data.custom_rules || [] }))
+  // What was typed while saving stays as an unsaved change.
+  const finish = (id, sent) => setEdits(current => (current[id] === sent ? Object.fromEntries(Object.entries(current).filter(([key]) => key !== id)) : current))
+  const submit = async () => {
+    const id = selected
+    const sent = edits[id]
+    if (isTopic) {
+      const name = value.name.trim() === t(`categories.${id}`) ? '' : value.name
+      const r = await save('/replies/topic/save', { topic: id, ...value, name }, t('replies.saved'))
+      if (r) { setSaved(r); finish(id, sent) }
+      return
+    }
+    const rules = ownIds.filter(key => stored[key] || key === id).map(key => (key === id ? value : stored[key]))
+    const r = await save('/replies/custom/save', { custom_rules: rules }, t('replies.saved'))
+    if (!r) return
+    setSaved({ ...data, custom_rules: r.custom_rules })
+    if (stored[id]) finish(id, sent)
+    else {
+      drop(id)
+      setSelected(current => (current === id ? `rule-${r.custom_rules[r.custom_rules.length - 1].id}` : current))
+    }
+  }
+  const remove = async () => {
+    const id = selected
+    if (stored[id]) {
+      const r = await save('/replies/custom/save', { custom_rules: Object.keys(stored).filter(key => key !== id).map(key => stored[key]) }, t('replies.custom_deleted'))
+      if (!r) return
+      setSaved({ ...data, custom_rules: r.custom_rules })
+    }
+    drop(id)
+    setAsking(false)
+    setSelected('order_status')
+  }
+
+  const row = (id, form, note) => h('div', { key: id, className: 'bt-mail', 'data-active': selected === id },
+    h('button', { className: 'bt-mail-main', 'data-entry': id, onClick: () => pick(id) },
+      h('div', { className: 'bt-mail-top' }, h('span', null, form.name || t('replies.custom_unnamed')),
+        edits[id] && h('span', { className: 'bt-dot', role: 'img', title: t('replies.custom_unsaved'), 'aria-label': t('replies.custom_unsaved') })),
+      h('div', { className: 'bt-date bt-subject' }, note)))
+  const topicRow = id => {
+    const form = edits[id] || topicForm(data, id, t)
+    const rule = ruleKeys(id).map(key => form.rules[key]).find(text => text.trim())
+    return row(id, { ...form, name: form.name.trim() || t(`categories.${id}`) }, id === 'not_customer' ? t('replies.skipped_title') : rule || t('replies.no_rule'))
+  }
+  const ownRow = id => {
+    const form = edits[id] || stored[id]
+    return row(id, form, form.enabled ? form.text || t('replies.no_rule') : t('replies.rule_off'))
+  }
+  const detail = { value, change, t }
+  return h('div', { className: 'bt-drafts bt-rules' },
+    h('div', { className: 'bt-layout' },
+      h('section', { className: 'bt-list' },
+        h('div', { className: 'bt-scroll' },
+          h('div', { className: 'bt-section-title' }, t('replies.topics_title')),
+          TOPICS.map(topicRow),
+          h('div', { className: 'bt-section-title' }, t('replies.custom_title')),
+          ownIds.length === 0 && h('div', { className: 'bt-empty' }, t('replies.custom_none')),
+          ownIds.map(ownRow)),
+        h('div', { className: 'bt-pagination' },
+          h('button', { className: 'bt-button', type: 'button', style: { flex: 1 }, onClick: add }, t('replies.custom_add')))),
+      h('main', { className: 'bt-detail', key: selected },
+        h('div', { className: 'bt-setup' },
+          h('section', null,
+            h('div', { className: 'bt-grid', style: { marginTop: 0 } },
+              h(Field, { label: t('replies.custom_name'), wide: true },
+                h('input', { className: 'bt-input', maxLength: 60, 'data-name': true, value: value.name, placeholder: isTopic ? t(`categories.${selected}`) : '', onChange: e => change({ name: e.target.value }) }),
+                isTopic && h('span', { className: 'bt-muted' }, t('replies.name_hint'))))),
+          isTopic
+            ? h(TopicDetail, { ...detail, topic: selected, builtin: data.builtin_words[wordGroup(selected)] || [] })
+            : h(OwnRuleDetail, detail),
+          selected !== 'not_customer' && h(AlwaysSent, { rest, t }),
+          h('div', { className: 'bt-save' },
+            h('div', { className: 'bt-actions', style: { marginTop: 0, alignItems: 'center' } },
+              !isTopic && (asking
+                ? [
+                  h('span', { key: 'ask', role: 'alert' }, t('replies.custom_delete_ask')),
+                  h('button', { key: 'no', className: 'bt-button', type: 'button', onClick: () => setAsking(false) }, t('card.cancel')),
+                  h('button', { key: 'yes', className: 'bt-button', type: 'button', onClick: remove }, t('drafts.delete'))
+                ]
+                : h('button', { className: 'bt-button', type: 'button', onClick: () => (stored[selected] ? setAsking(true) : remove()) }, t('replies.custom_delete'))),
+              !asking && button(submit)),
+            edits[selected] && !result && h('p', { className: 'bt-muted' }, t('replies.custom_unsaved')),
+            h(Result, { result }))))))
 }
 
 function SignatureView({ rest, t }) {
@@ -2233,6 +2354,7 @@ function AutomationStatus({ auto, t, busy, onRun, onSetup }) {
 
 function DraftsView({ rest, t, active, onSetup, target }) {
   const [rows, setRows] = useState(null)
+  const [names, setNames] = useState(null)
   const [auto, setAuto] = useState(null)
   const [error, setError] = useState('')
   const [filter, setFilter] = useState('open')
@@ -2246,7 +2368,7 @@ function DraftsView({ rest, t, active, onSetup, target }) {
   const load = useCallback(async () => {
     try {
       const [list, state] = await Promise.all([rest('/drafts'), rest('/automation')])
-      if (list?.ok) setRows(list.drafts)
+      if (list?.ok) { setRows(list.drafts); setNames(list.topic_names) }
       if (state?.ok) setAuto(state)
       setError(list?.ok ? '' : (list?.error || '?'))
     } catch (e) {
@@ -2331,7 +2453,7 @@ function DraftsView({ rest, t, active, onSetup, target }) {
               h('div', { className: 'bt-subject' }, d.subject || t('mailbox.no_subject')),
               h('div', { className: 'bt-date' }, dateLabel(d.sent_at || d.created_at)),
               h('div', { className: 'bt-tags' },
-                d.category && h('span', { className: 'bt-count' }, t(`categories.${d.category}`)),
+                d.category && h('span', { className: 'bt-count' }, topicName(names, d.category, t)),
                 d.test && h('span', { className: 'bt-count', style: { color: 'var(--ui-accent-secondary)' } }, t('card.test')),
                 d.rewriting && h('span', { className: 'bt-count' }, t('card.rewriting_short')),
                 d.auto && h('span', { className: 'bt-count' }, t('drafts.auto')),
