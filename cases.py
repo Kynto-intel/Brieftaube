@@ -41,6 +41,8 @@ INSTRUCTIONS = [
     "If signature.appended_automatically is true, end with your last sentence: no closing formula, no name, "
     "no signature. The plugin adds them on sending.",
     "If classification.primary is 'not_customer', do not draft a customer reply unless the user asks.",
+    "Greet the customer with customer_name (from the mail or the order) and no other name. If it is empty, greet without "
+    "a name. A name in the greeting of the mail is somebody at the shop, never the customer.",
     "Reply in customer_language when it is known.",
     "Pass a subject that says what your reply is about (at most 60 characters, no 'Re:', no customer name). The rules "
     "for facts and ownership apply to it as well.",
@@ -86,13 +88,27 @@ def test_mark(mail: dict, settings: dict) -> dict:
     return {"test": True, "test_to": orders.sender_address(mail.get("from_addr") or "")}
 
 
+def customer_name(mail: dict, text: str, order_names: list[str], test: bool) -> tuple[str, str]:
+    """(name, where it is from): the name in the mail, else the one of the order, else the sender's display name.
+
+    The display name comes last, because it often is a nickname, a company or another person with the same mail
+    program. For a test mail it is the shop owner's and is not used at all."""
+    sender, address = str(mail.get("from_name") or ""), orders.sender_address(mail.get("from_addr") or "")
+    signed = textutil.signed_name(text, [sender, address.split("@")[0], *order_names])
+    ordered = next((name for name in order_names if name), "")
+    for name, source in ((signed, "mail"), (ordered, "order"), ("" if test else textutil.clean_name(sender), "sender")):
+        if name:
+            return name, source
+    return "", ""
+
+
 def build_case(mail: dict, settings: dict, shopify, signature: bool = False, confirmed=()) -> dict:
     """Case package for one parsed mail (see mailcore.parse_message). ``shopify`` may be None.
     ``signature``: a signature is set up and will be appended on sending.
     ``confirmed``: orders the shop owner has assigned to this sender."""
     settings = settings or {}
     full_text = mail.get("text") or ""
-    text = textutil.strip_quotes(full_text)
+    text = whole_text = textutil.strip_quotes(full_text)
     if len(text) > MAX_TEXT:
         text = text[:MAX_TEXT] + "\n[... shortened]"
     subject = mail.get("subject") or ""
@@ -111,6 +127,8 @@ def build_case(mail: dict, settings: dict, shopify, signature: bool = False, con
                                named=named, confirmed=confirmed)
     deadlines = replies.order_deadlines(settings)
     found_orders = [{**o, **replies.order_stage(o, deadlines)} for o in lookup.pop("orders", [])]
+    name, name_source = customer_name(mail, whole_text, [o.pop("customer_name", "") for o in found_orders],
+                                      trusted_owner or bool(owner_note))
     notes = [owner_note] if owner_note else []
     if lookup.get("ownership") == "owner":
         notes.append("Owner test address: the check whether the order belongs to the sender was skipped.")
@@ -126,13 +144,14 @@ def build_case(mail: dict, settings: dict, shopify, signature: bool = False, con
         "mail": {
             "uid": mail.get("uid"),
             "folder": mail.get("folder") or "INBOX",
-            "from_name": mail.get("from_name") or "",
             "from_addr": mail.get("from_addr") or "",
             "subject": subject,
             "date": mail.get("date"),
             "text_without_quotes": text,
             "attachments": [a.get("name") for a in mail.get("attachments") or []],
         },
+        "customer_name": name,
+        "customer_name_from": name_source,
         "customer_language": textutil.guess_language(text),
         "classification": {
             "primary": classification["primary"],

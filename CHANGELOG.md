@@ -27,6 +27,11 @@
   Every reply is now written in a Hermes process of its own, which takes a few seconds longer.
 
 ### Fixed
+- **Wrong name in the greeting.** The model got the name of the sender's mail account, so a test mail was always answered
+  with the shop owner's name. The plugin now takes the name written in the mail, else the one of the order, and only then
+  the sender's name, but never in a test mail. For the name of the order, the Shopify app needs the field **Name** under
+  "Protected customer data".
+- Very short German mails such as "Hi, was kostet der Versand?" could get an English reply.
 - **After an update the page could stop working until Hermes was restarted** ("got an unexpected keyword argument").
   Hermes loads a changed page backend while it runs, but the plugin kept using its old code behind it.
 - **A mail could go to another model than the chosen one.** If the chosen model was overloaded, too slow or unreachable,

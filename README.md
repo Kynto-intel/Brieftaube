@@ -36,6 +36,8 @@ Built with AI, and open about it: see [Built with AI](#built-with-ai).
   the agent never guesses them.
 - **Your rules.** General writing rules and rules per topic, edited in the app. The agent only gets the rules that fit
   the mail; "where is my order" is split by the state of the order (unpaid, not shipped, shipped, late).
+- **The right name.** The greeting uses the name written in the mail, else the one of the order, and only then the
+  sender's name. In a test mail the name of your own mail account is never used.
 - **Every word in view.** Under "Topics" each topic shows its rule and all words it is recognised by, built-in ones too.
   Add your own, switch built-in ones off, rename topics, and list senders that are never customers.
 - **Your own rules.** Add rules with keywords for anything the topics do not cover.
@@ -110,7 +112,8 @@ and caches it in the plugin's data folder. There is no refresh token to manage.
 2. Give it the access scope `read_orders`. Add `read_all_orders` only if you need orders older than 60 days.
    Brieftaube needs nothing else and never writes to your shop: give the app no other scopes.
 3. Under **Settings → Access requests → Protected customer data**, request access to customer data and to the
-   **Email** field. Brieftaube needs the e-mail address to match an order to the sender. Shopify only grants this
+   fields **Email** and **Name**. Brieftaube needs the e-mail address to match an order to the sender, and the name to
+   greet the customer when the mail has none. Without the name field everything else still works. Shopify only grants this
    level of customer data to merchant-created apps on some plans; check what your plan allows.
 4. Release a version and install the app on your shop.
 5. In **Brieftaube → Setup**, enter the shop domain (`your-shop.myshopify.com`), the **Client ID** and the

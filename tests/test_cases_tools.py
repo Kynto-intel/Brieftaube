@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from brieftaube import cases, drafts, mailcore, tools
+from brieftaube import cases, drafts, mailcore, tools, writer
 
 
 def mail(subject="Frage", text="Hallo", sender="kunde@example.org", **extra):
@@ -275,3 +275,50 @@ def test_case_contains_only_matching_rules_and_late_hint(isolated_runtime):
     foreign = cases.build_case(mail("Bestellung #1234", "Wo ist meine Bestellung #1234?", sender="x@example.net"),
                                settings, FakeShop([old]))
     assert foreign["orders"] == [] and cases.case_summary(foreign)["late_orders"] == []
+
+
+# ------------------------------------------------------------------ the customer's name
+
+def named_node(name="#1234", first="Kim", last="Muster", **extra):
+    return {**node(name, **extra), "billingAddress": {"firstName": first, "lastName": last}}
+
+
+def name_of(case):
+    return case["customer_name"], case["customer_name_from"]
+
+
+def test_name_in_the_mail_wins_then_order_then_sender():
+    question = "Wo ist meine Bestellung #1234?"
+    shop = FakeShop([named_node()])
+    m = mail(text=f"{question}\n\nViele Grüße\nToni Beispiel", from_name="Handy von Alex")
+    assert name_of(cases.build_case(m, SETTINGS, shop)) == ("Toni Beispiel", "mail")
+    m = mail(text=question, from_name="Alex Test")
+    assert name_of(cases.build_case(m, SETTINGS, shop)) == ("Kim Muster", "order")
+    assert name_of(cases.build_case(m, SETTINGS, None)) == ("Alex Test", "sender")
+    assert name_of(cases.build_case(mail(text=question, from_name="alex@example.org"), SETTINGS, None)) == ("", "")
+
+
+def test_test_mail_never_uses_the_name_of_the_mail_account():
+    settings = {**SETTINGS, "owner_addresses": ["chef@example.com"]}
+    m = mail(text="Wo ist meine Bestellung #1234?", sender="chef@example.com", from_name="Robin Chefin")
+    case = cases.build_case(m, settings, FakeShop([named_node()]))
+    assert case["test"] and name_of(case) == ("Kim Muster", "order")
+    assert "Robin" not in json.dumps([case, writer.messages(case)], ensure_ascii=False)
+    # Neither without an order nor when Reply-To switches the test mode off.
+    assert name_of(cases.build_case(m, settings, None)) == ("", "")
+    m["reply_to_addr"] = "andere@example.org"
+    assert name_of(cases.build_case(m, settings, None)) == ("", "")
+
+
+def test_name_of_a_withheld_order_stays_secret():
+    shop = FakeShop([named_node(email="fremd@example.net")])
+    case = cases.build_case(mail(text="Wo ist #1234?", from_name=""), SETTINGS, shop)
+    assert case["lookup"]["ownership"] == "mismatch" and name_of(case) == ("", "")
+    assert "Muster" not in json.dumps(case, ensure_ascii=False)
+
+
+def test_model_gets_one_name_and_not_where_it_is_from():
+    case = cases.build_case(mail(text="Wo ist #1234?", from_name="Alex Test"), SETTINGS, FakeShop([named_node()]))
+    data = writer.package(case)
+    assert data["customer_name"] == "Kim Muster" and "customer_name_from" not in data
+    assert "Alex" not in json.dumps(data) and "customer_name" not in data["orders"][0]

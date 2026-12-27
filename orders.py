@@ -15,6 +15,8 @@ from __future__ import annotations
 import re
 from email.utils import parseaddr
 
+from . import textutil
+
 DEFAULT_PREFIX = "#"
 DEFAULT_MIN_DIGITS = 3
 DEFAULT_MAX_DIGITS = 7
@@ -99,9 +101,21 @@ def _nodes(value) -> list:
     return value or []
 
 
+def customer_name(node: dict) -> str:
+    """Who ordered: name of the billing address, else of the customer account. Not the shipping address, a gift
+    goes to somebody else."""
+    for person in (node.get("billingAddress"), node.get("customer")):
+        name = textutil.clean_name(" ".join(str((person or {}).get(k) or "") for k in ("firstName", "lastName")))
+        if name:
+            return name
+    return ""
+
+
 def minimize(node: dict) -> dict:
-    """Only the fields the reply needs: no address lines, no phone, no customer name."""
+    """Only the fields the reply needs: no address lines, no phone. ``customer_name`` is only for the greeting,
+    ``cases.build_case`` takes it out of the order again."""
     return {
+        "customer_name": customer_name(node),
         "name": node.get("name"),
         "created_at": node.get("createdAt"),
         "cancelled_at": node.get("cancelledAt"),

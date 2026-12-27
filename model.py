@@ -198,7 +198,7 @@ def sample_case(language: str) -> dict:
     subject, text = SAMPLES.get(language, SAMPLES["en"])
     settings = runtime.settings()
     signature = replies.load_signature(settings, runtime.data_dir())
-    return cases.build_case({"from_name": text.rsplit("\n", 1)[-1], "from_addr": "kim@example.com",
+    return cases.build_case({"from_addr": "kim@example.com",
                              "subject": subject, "text": text}, settings, None, signature=signature["enabled"])
 
 

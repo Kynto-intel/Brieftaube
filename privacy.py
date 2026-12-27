@@ -77,7 +77,7 @@ def describe(mail: dict, shopify_factory=prepare.shopify) -> dict:
     lookup, text = case["lookup"], case["mail"]["text_without_quotes"]
     sorted_as = classify.classify(mail.get("subject"), text, mail.get("headers"), mail.get("from_addr"),
                                   runtime.settings())
-    address = str(mail.get("from_addr") or "")
+    address, sender = str(mail.get("from_addr") or ""), str(mail.get("from_name") or "").strip()
     return {
         "log": {"since": drafts._iso(log["since"]),
                 "calls": [{**{k: v for k, v in c.items() if k != "fingerprint"}, "at": drafts._iso(c["at"]),
@@ -93,6 +93,8 @@ def describe(mail: dict, shopify_factory=prepare.shopify) -> dict:
                  "error": setup_error or lookup.get("error") or ""},
         "model": model.destination(),
         "data": user,
+        "name_from": case["customer_name_from"],
+        "sender_name": sender if sender and sender.casefold() not in user.casefold() else "",
         "instructions": system,
         "address": address,
         "address_in_data": bool(address) and address.casefold() in user.casefold(),

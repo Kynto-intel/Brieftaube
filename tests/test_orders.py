@@ -163,3 +163,12 @@ def test_confirmed_covers_only_the_named_order():
     res = orders.lookup(["#1234", "#1235"], "kunde@example.org", client, confirmed=["#1234"])
     assert res["ownership"] == "mismatch" and res["withheld_numbers"] == ["#1235"]
     assert orders.lookup(["#1234"], "kunde@example.org", client, confirmed=["#1234"])["ownership"] == "confirmed"
+
+
+def test_customer_name_is_who_ordered_not_who_gets_the_parcel():
+    person = {"billingAddress": {"firstName": "KIM", "lastName": "MUSTER"}, "customer": {"firstName": "Alt", "lastName": "Konto"},
+              "shippingAddress": {"firstName": "Oma", "lastName": "Muster", "countryCodeV2": "DE"}}
+    assert orders.customer_name(person) == "Kim Muster"
+    assert orders.customer_name({**person, "billingAddress": None}) == "Alt Konto"
+    assert orders.customer_name({"shippingAddress": person["shippingAddress"], "customer": None}) == ""
+    assert orders.customer_name({"billingAddress": {"firstName": None, "lastName": "Muster GmbH"}}) == ""

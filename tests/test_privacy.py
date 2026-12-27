@@ -1,6 +1,7 @@
 """The privacy details have to be true: they show exactly what a model gets, and every request is in the log."""
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -110,10 +111,22 @@ def test_shopify_problem_is_reported(store):
 
 
 def test_text_about_shopify_is_true():
-    """The page says: no street, no phone number, no name of the customer."""
+    """The page says: the name, but no street and no phone number. The parcel's recipient is not asked for either."""
     asked = shopify_client.ORDER_FIELDS.lower()
-    for field in ("address1", "address2", "zip", "city", "phone", "firstname", "lastname", "displayname", "note"):
+    for field in ("address1", "address2", "zip", "city", "phone", "displayname", "note"):
         assert field not in asked
+    assert "shippingaddress { countrycodev2 }" in asked and asked.count("firstname") == 2
+    for language in ("de", "en"):
+        texts = json.loads((Path(__file__).parent.parent / "locales" / f"{language}.json").read_text(encoding="utf-8"))
+        assert "name" in texts["privacy"]["shop_what"].lower()
+
+
+def test_shows_where_the_name_is_from(store, isolated_runtime):
+    info = describe(mail("Frage", "Wie lange dauert es?\n\nLG Toni", sender=CUSTOMER, from_name="Alex Test"))
+    assert json.loads(info["data"])["customer_name"] == "Toni" and info["name_from"] == "mail"
+    assert info["sender_name"] == "Alex Test" and "Alex" not in info["data"]
+    info = describe(mail("Frage", "Wie lange dauert es?", sender=CUSTOMER, from_name="Alex Test"), lambda: FakeShop([]))
+    assert info["name_from"] == "sender" and info["sender_name"] == ""
 
 
 def test_old_entries_are_deleted(store, monkeypatch):

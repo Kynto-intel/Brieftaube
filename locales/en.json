@@ -102,7 +102,7 @@
     "shop_steps_title": "How to create the app",
     "shop_step1": "Open the Shopify Dev Dashboard (same organization as your shop) and create an app.",
     "shop_step2": "Give it the access scope read_orders (read_all_orders only if you need orders older than 60 days).",
-    "shop_step3": "Under Settings > Access requests > Protected customer data, enable customer data and the Email field (needed to match orders to the sender).",
+    "shop_step3": "Under Settings > Access requests > Protected customer data, enable customer data and the fields Email (needed to match orders to the sender) and Name (for the greeting).",
     "shop_step4": "Release a version and install the app on your shop.",
     "shop_step5": "Copy Client ID and Client secret from the app settings into the fields below, then test and save.",
     "shop_open_dashboard": "Open Dev Dashboard",
@@ -426,7 +426,7 @@
     "shop_number": "{shop}: searched for {numbers}",
     "shop_email": "{shop}: searched for the sender's address",
     "shop_both": "{shop}: searched for {numbers}, then for the sender's address",
-    "shop_what": "Requested are number, date, payment, total, items, shipping with tracking number, country, refunds and the mail address of the order. No street, no phone number.",
+    "shop_what": "Requested are number, date, payment, total, items, shipping with tracking number, country, refunds, and the name and mail address of the order. No street, no phone number.",
     "found": "Found",
     "found_none": "no order",
     "withheld": "{numbers} found but withheld: it does not provably belong to the sender",
@@ -435,7 +435,6 @@
     "gets": "What the AI gets",
     "gets_when": "Only when a reply is written. Looking at this sends nothing to an AI.",
     "model": "Model",
-    "sender_name": "Name",
     "subject": "Subject",
     "date": "Date",
     "text": "Text",
@@ -465,6 +464,12 @@
     "chat": "This does not hold for the chat: if you have a mail read or answered there, the model of the chat also gets the sender's address, and with lists the sender and subject of several mails. The log notes mails that were read or prepared, but not lists.",
     "named": "The order belongs to a different address. But both the number and the address of the order are in the mail, so it counts as their own.",
     "confirmed": "The order belongs to a different address. You assigned it to this person.",
-    "own_rules": "Your own rules"
+    "own_rules": "Your own rules",
+    "customer_name": "Name",
+    "name_mail": "written in the mail",
+    "name_order": "from the order",
+    "name_sender": "sender's name, no other one was found",
+    "name_none": "none found, the AI greets without a name",
+    "not_sender": "The name in the sender's mail account ({name})"
   }
 }

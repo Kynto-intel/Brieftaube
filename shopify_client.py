@@ -26,7 +26,8 @@ _API_VERSION_RE = re.compile(r"^(\d{4}-(01|04|07|10)|unstable)$")
 
 ORDER_FIELDS = """
   name createdAt cancelledAt email
-  customer { defaultEmailAddress { emailAddress } }
+  customer { firstName lastName defaultEmailAddress { emailAddress } }
+  billingAddress { firstName lastName }
   displayFinancialStatus displayFulfillmentStatus
   totalPriceSet { shopMoney { amount currencyCode } }
   paymentGatewayNames
