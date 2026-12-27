@@ -136,3 +136,17 @@ def test_switched_off_words_survive_saving_another_topic():
     new = words.clean_words({"size_fit": "oversize"}, stored, {"size_fit": ["xl"]})
     assert new["ignored_words"]["payment"] == ["raten"] and new["keywords"]["size_fit"] == ["oversize"]
     assert set(new["ignored_words"]) == {*words.KEYWORDS, words.SENDERS}  # complete, because Hermes merges
+
+
+@pytest.mark.parametrize("text", [
+    "Mein Shirt hat ein Loch an der Naht. Muss ich es zurückschicken?", "Der Druck blättert ab, ich will es zurückschicken.",
+    "Das Shirt kam defekt an. Umtausch oder Rücksendung, Erstattung wäre auch ok.", "Die Naht ist offen, kann ich umtauschen?",
+    "My shirt has a hole. Do I have to send it back?",
+])
+def test_damage_wins_over_sending_back(text):
+    assert classify("", text)["primary"] == "damaged_wrong"
+
+
+@pytest.mark.parametrize("text", ["Das Shirt ist zu klein, ich möchte es zurückschicken.", "Wie läuft die Rückgabe ab?"])
+def test_plain_return_stays_a_return(text):
+    assert classify("", text)["primary"] == "return_exchange"

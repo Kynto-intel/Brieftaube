@@ -306,8 +306,8 @@
     "logo_none": "Kein Logo"
   },
   "drafts": {
-    "off": "Die Automatik ist aus. Du kannst sie in der Einrichtung einschalten.",
-    "job_missing": "Die Automatik ist eingeschaltet, aber der Zeitplan dafür fehlt. Speichere sie in der Einrichtung noch einmal.",
+    "off": "Die Automatik ist aus. Einschalten kannst du sie oben rechts mit dem Schalter.",
+    "job_missing": "Die Automatik ist an, aber der Zeitplan dafür fehlt. Schalte sie oben rechts einmal aus und wieder ein.",
     "on": "Schaut alle {minutes} Minuten nach neuen Mails.",
     "running": "Läuft gerade.",
     "never": "Noch kein Lauf.",
@@ -356,13 +356,14 @@
   "auto": {
     "title": "Automatik",
     "intro": "Brieftaube schaut selbst ins Postfach und schreibt für neue Kundenmails einen Entwurf. Gesendet wird nie automatisch, das machst immer du.",
-    "enabled": "Neue Mails automatisch vorbereiten",
     "start_hint": "Es zählen nur Mails, die nach dem Einschalten ankommen. Ältere Mails bleiben unberührt.",
     "minutes": "Nachsehen alle",
     "minutes_option": "{count} Minuten",
     "saved_on": "Gespeichert. Die Automatik ist an.",
     "saved_off": "Gespeichert. Die Automatik ist aus.",
-    "old_job": "Wenn du noch einen älteren Hermes-Auftrag für Mailentwürfe hast, schalte ihn aus. Sonst arbeiten beide."
+    "old_job": "Wenn du noch einen älteren Hermes-Auftrag für Mailentwürfe hast, schalte ihn aus. Sonst arbeiten beide.",
+    "now_on": "Die Automatik ist an. Neue Kundenmails bekommen ab jetzt einen Entwurf. Gesendet wird nur, wenn du klickst.",
+    "now_off": "Die Automatik ist aus."
   },
   "model": {
     "title": "KI-Modell",

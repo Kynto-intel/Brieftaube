@@ -42,8 +42,10 @@ KEYWORDS: dict[str, dict[str, float]] = {
         r"beschädigt": 4, r"defekt": 4, r"kaputt": 4, r"fehldruck": 4, r"reklamation": 3, r"reklamieren": 3,
         r"falsch(e|es|en|er)? (artikel|motiv|produkt|shirt|t-shirt|hoodie|farbe|ware)": 4,
         r"falsche größe (geliefert|bekommen|erhalten|geschickt)": 5, r"falsch geliefert": 4,
+        r"loch\b": 4, r"löcher": 4, r"(ein|auf|zer)?gerissen": 4, r"riss\b": 4, r"naht (ist |geht )?(offen|auf)": 4,
+        r"blättert ab": 4, r"abgeblättert": 4, r"löst sich": 4, r"mangel(haft)?\b": 4, r"mängel": 4,
         r"damaged": 4, r"faulty": 4, r"defective": 4, r"broken": 3, r"misprint": 4,
-        r"wrong (item|product|shirt|hoodie|colou?r)": 4,
+        r"wrong (item|product|shirt|hoodie|colou?r)": 4, r"holes?\b": 4, r"torn": 4, r"ripped": 4, r"peeling": 4,
         r"(sent|received|got|delivered) (me )?(the |a )?wrong": 5,
     },
     "return_exchange": {
@@ -266,6 +268,10 @@ def classify(subject: str, text: str, headers: dict | None = None, from_addr: st
             scores[category] = score
     if "payment.klarna" in sub_intents and "klarna" not in ignored["payment"]:
         scores["payment"] = max(scores.get("payment", 0.0), THRESHOLD + 1)
+
+    # "It has a hole, do I have to send it back?" is about the damage, however often sending back is mentioned.
+    if scores.get("damaged_wrong", 0) >= THRESHOLD:
+        scores["damaged_wrong"] = max(scores["damaged_wrong"], scores.get("return_exchange", 0))
 
     ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
     if not ranked or ranked[0][1] < THRESHOLD:

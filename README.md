@@ -174,7 +174,8 @@ the model of the chat keeps writing.
 
 ## Automation
 
-Switch it on in **Setup > Automation** and choose how often to check. Only mails that arrive after that are handled. The
+Switch it on and off with the switch at the top right of the page, it works at once. **Setup > Automation** sets how often
+it checks. Only mails that arrive after switching it on are handled. The
 plugin then creates a Hermes job without an agent (`Brieftaube: Mails prüfen`) and a small
 script in the profile's `scripts` folder; switching the automation off removes the job. The job needs the Hermes
 gateway to be running. The SDK can only schedule jobs that start an agent, so the plugin creates and starts this one

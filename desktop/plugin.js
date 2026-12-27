@@ -8,10 +8,11 @@ const DEV_DASHBOARD_URL = 'https://dev.shopify.com/dashboard'
 const LOCALES = /* LOCALES:BEGIN */{
   "de": {
     "auto": {
-      "enabled": "Neue Mails automatisch vorbereiten",
       "intro": "Brieftaube schaut selbst ins Postfach und schreibt für neue Kundenmails einen Entwurf. Gesendet wird nie automatisch, das machst immer du.",
       "minutes": "Nachsehen alle",
       "minutes_option": "{count} Minuten",
+      "now_off": "Die Automatik ist aus.",
+      "now_on": "Die Automatik ist an. Neue Kundenmails bekommen ab jetzt einen Entwurf. Gesendet wird nur, wenn du klickst.",
       "old_job": "Wenn du noch einen älteren Hermes-Auftrag für Mailentwürfe hast, schalte ihn aus. Sonst arbeiten beide.",
       "saved_off": "Gespeichert. Die Automatik ist aus.",
       "saved_on": "Gespeichert. Die Automatik ist an.",
@@ -114,14 +115,14 @@ const LOCALES = /* LOCALES:BEGIN */{
       "empty_log": "Noch keine Einträge.",
       "empty_open": "Keine offenen Entwürfe.",
       "empty_sent": "Noch nichts gesendet.",
-      "job_missing": "Die Automatik ist eingeschaltet, aber der Zeitplan dafür fehlt. Speichere sie in der Einrichtung noch einmal.",
+      "job_missing": "Die Automatik ist an, aber der Zeitplan dafür fehlt. Schalte sie oben rechts einmal aus und wieder ein.",
       "last": "Letzter Lauf: {time}",
       "last_counts": "{drafted} neue Entwürfe, {skipped} übersprungen, {failed} fehlgeschlagen",
       "last_error": "Der letzte Lauf hatte einen Fehler: {error}",
       "log": "Verlauf",
       "never": "Noch kein Lauf.",
       "next": "Nächster Lauf: {time}",
-      "off": "Die Automatik ist aus. Du kannst sie in der Einrichtung einschalten.",
+      "off": "Die Automatik ist aus. Einschalten kannst du sie oben rechts mit dem Schalter.",
       "on": "Schaut alle {minutes} Minuten nach neuen Mails.",
       "open": "Offen",
       "open_setup": "Zur Einrichtung",
@@ -483,10 +484,11 @@ const LOCALES = /* LOCALES:BEGIN */{
   },
   "en": {
     "auto": {
-      "enabled": "Prepare new mails automatically",
       "intro": "Brieftaube checks the mailbox itself and writes a draft for new customer mails. Nothing is ever sent automatically, that is always up to you.",
       "minutes": "Check every",
       "minutes_option": "{count} minutes",
+      "now_off": "The automation is off.",
+      "now_on": "The automation is on. New customer mails get a draft from now on. Nothing is sent unless you click.",
       "old_job": "If you still have an older Hermes job for mail drafts, switch it off. Otherwise both will work.",
       "saved_off": "Saved. The automation is off.",
       "saved_on": "Saved. The automation is on.",
@@ -589,14 +591,14 @@ const LOCALES = /* LOCALES:BEGIN */{
       "empty_log": "No entries yet.",
       "empty_open": "No open drafts.",
       "empty_sent": "Nothing sent yet.",
-      "job_missing": "The automation is on, but its schedule is missing. Save it again in the setup.",
+      "job_missing": "The automation is on, but its schedule is missing. Turn it off and on again with the switch at the top right.",
       "last": "Last run: {time}",
       "last_counts": "{drafted} new drafts, {skipped} skipped, {failed} failed",
       "last_error": "The last run had an error: {error}",
       "log": "History",
       "never": "No run yet.",
       "next": "Next run: {time}",
-      "off": "The automation is off. You can switch it on in the setup.",
+      "off": "The automation is off. Turn it on with the switch at the top right.",
       "on": "Checks for new mails every {minutes} minutes.",
       "open": "Open",
       "open_setup": "Open setup",
@@ -1268,7 +1270,14 @@ const PAGE_CSS = `
 .bt-title-block{border-left:3px solid var(--ui-accent-secondary);padding-left:10px}
 .bt-head h1{margin:0;font-size:16px;font-weight:650}
 .bt-muted{color:var(--ui-text-tertiary);font-size:12px}
-.bt-tabs{display:flex;flex-wrap:wrap;gap:4px}
+.bt-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+.bt-switch{display:inline-flex;align-items:center;gap:7px;flex:none;border:1px solid var(--ui-stroke-secondary);border-radius:999px;background:var(--ui-bg-quaternary);padding:4px 11px 4px 6px;color:var(--ui-text-primary);cursor:pointer;font:inherit;font-size:12px}
+.bt-switch:hover:not(:disabled){border-color:var(--ui-accent-secondary)}
+.bt-switch:disabled{opacity:.6;cursor:default}
+.bt-switch-track{position:relative;width:28px;height:16px;border-radius:999px;background:var(--ui-text-tertiary);transition:background .15s}
+.bt-switch-track::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--ui-bg-editor);transition:left .15s}
+.bt-switch[aria-checked=true] .bt-switch-track{background:var(--ui-accent-secondary)}
+.bt-switch[aria-checked=true] .bt-switch-track::after{left:14px}
 .bt-editor{flex:1;min-height:0;overflow:auto}
 .bt-editor[hidden]{display:none}
 .bt-tab{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--ui-text-secondary);padding:6px 10px;cursor:pointer;font:inherit}
@@ -1795,37 +1804,82 @@ function ModelSection({ rest, t, report }) {
       })))
 }
 
-// Which mails are prepared and how often.
-function AutomationSection({ rest, t, report }) {
-  const stored = useResource(rest, '/automation', 0)
+// The one state of the automation for the switch in the header, the setup and the drafts.
+function useAutomation(rest, t) {
+  const [state, setState] = useState({ data: null, error: '' })
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState(null)
+  const changes = useRef(0) // an answer from before a change must not undo it on the page
+  const load = useCallback(async () => {
+    const before = changes.current
+    const r = await rest('/automation').catch(e => ({ ok: false, error: e?.message }))
+    if (before === changes.current) setState(now => (r?.ok ? { data: r, error: '' } : { ...now, error: r?.error || '?' }))
+  }, [rest])
+  const show = useCallback(data => { changes.current += 1; setState({ data, error: '' }) }, [])
+  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    if (!result?.ok) return
+    const timer = setTimeout(() => setResult(null), 10000)
+    return () => clearTimeout(timer)
+  }, [result])
+  const toggle = async () => {
+    if (busy || !state.data) return
+    const enabled = !state.data.enabled
+    setBusy(true); setResult(null)
+    changes.current += 1
+    try {
+      const r = await rest('/automation/save', { method: 'POST', body: { enabled, minutes: state.data.minutes } })
+      if (!r?.ok) throw new Error(r?.error || '?')
+      show(r)
+      setResult({ ok: true, text: t(enabled ? 'auto.now_on' : 'auto.now_off') })
+    } catch (e) {
+      changes.current += 1
+      setResult({ ok: false, text: automationError(e?.message, t) })
+    } finally {
+      setBusy(false)
+    }
+  }
+  return { ...state, busy, result, load, show, toggle }
+}
+
+function AutomationSwitch({ automation, t }) {
+  const { data, error, busy, toggle } = automation
+  const on = !!data?.enabled
+  return h('button', {
+    type: 'button', role: 'switch', className: 'bt-switch', 'aria-checked': on, 'aria-label': t('auto.title'), 'aria-busy': busy,
+    title: data ? t('auto.intro') : error, disabled: busy || !data, onClick: toggle
+  }, h('span', { className: 'bt-switch-track', 'aria-hidden': true }), h('span', null, t('auto.title')),
+  h('span', { className: 'bt-muted' }, busy || !data ? '…' : t(on ? 'setup.note_on' : 'setup.note_off')))
+}
+
+// Which mails are prepared and how often. The switch works at once, the interval is saved.
+function AutomationSection({ rest, t, report, automation: stored }) {
   const [form, setForm] = useState(null)
-  const [current, setCurrent] = useState(null)
   const { save, button, result, clear } = useSave(rest, t)
-  const saved = current || { enabled: !!stored.data?.enabled, minutes: stored.data?.minutes }
-  const dirty = !!form && (form.enabled !== saved.enabled || form.minutes !== saved.minutes)
-  const note = !stored.data || stored.error ? '' : saved.enabled ? `${t('setup.note_on')}, ${t('auto.minutes_option', { count: saved.minutes })}` : t('setup.note_off')
+  const saved = { enabled: !!stored.data?.enabled, minutes: stored.data?.minutes }
+  const minutes = form ?? saved.minutes
+  const dirty = minutes !== saved.minutes
+  const note = !stored.data ? '' : saved.enabled ? `${t('setup.note_on')}, ${t('auto.minutes_option', { count: saved.minutes })}` : t('setup.note_off')
   useEffect(() => { report('automation', { note, dirty }) }, [report, note, dirty])
+  useEffect(() => { clear() }, [saved.enabled]) // "Saved, it is on" is wrong once the switch was used
   const title = h('h2', null, t('auto.title'))
-  if (!stored.data || stored.error) {
+  if (!stored.data) {
     return h('section', null, title,
       h('div', { className: 'bt-empty', role: stored.error ? 'alert' : 'status' }, stored.error || t('setup.loading')))
   }
-  const value = form || saved
-  const set = change => { setForm({ ...value, ...change }); clear() }
   return h(Fragment, null,
     h('section', null, title,
       h('p', null, t('auto.intro')),
-      h('label', { className: 'bt-check' },
-        h('input', { type: 'checkbox', 'data-auto': 'enabled', checked: value.enabled, onChange: e => set({ enabled: e.target.checked }) }), ' ', t('auto.enabled')),
+      h(AutomationSwitch, { automation: stored, t }),
       h('p', { className: 'bt-muted' }, t('auto.start_hint')),
       h('div', { className: 'bt-grid' },
         h(Field, { label: t('auto.minutes') },
-          h('select', { className: 'bt-input', 'data-auto': 'minutes', value: value.minutes, onChange: e => set({ minutes: Number(e.target.value) }) },
+          h('select', { className: 'bt-input', 'data-auto': 'minutes', value: minutes, onChange: e => { setForm(Number(e.target.value)); clear() } },
             stored.data.choices.map(n => h('option', { key: n, value: n }, t('auto.minutes_option', { count: n })))))),
       h('p', { className: 'bt-muted' }, t('auto.old_job'))),
     h(SaveBar, { dirty, result, t }, button(async () => {
-      const r = await save('/automation/save', value, t(value.enabled ? 'auto.saved_on' : 'auto.saved_off'))
-      if (r) { setCurrent({ enabled: r.enabled, minutes: r.minutes }); setForm(sent => (sent === form ? null : sent)) }
+      const r = await save('/automation/save', { enabled: saved.enabled, minutes }, t(saved.enabled ? 'auto.saved_on' : 'auto.saved_off'))
+      if (r) { stored.show(r); setForm(sent => (sent === form ? null : sent)) }
     })))
 }
 
@@ -1844,7 +1898,7 @@ function setupForms({ mail, shopify, owner_addresses: owner }) {
   }
 }
 
-function SetupView({ rest, os, t }) {
+function SetupView({ rest, os, t, automation }) {
   const [state, setState] = useState(null)
   const [error, setError] = useState('')
   const [edits, setEdits] = useState({})
@@ -1960,7 +2014,7 @@ function SetupView({ rest, os, t }) {
           h('input', { className: 'bt-input', type: 'password', autoComplete: 'new-password', value: shop.client_secret, placeholder: state.shopify.client_secret_saved ? t('setup.secret_saved') : '', onChange: e => setS('client_secret', e.target.value) })))),
       bar('shop', saveShop, h('button', { className: 'bt-button', disabled: !!busy, onClick: testShop }, busy === 'shop-test' ? t('setup.testing') : t('setup.shop_test')))),
     h(Pane, { hidden: selected !== 'model' }, h(ModelSection, { rest, t, report })),
-    h(Pane, { hidden: selected !== 'automation' }, h(AutomationSection, { rest, t, report })),
+    h(Pane, { hidden: selected !== 'automation' }, h(AutomationSection, { rest, t, report, automation })),
     h(Pane, { hidden: selected !== 'owner' }, h('section', null,
       h('h2', null, t('setup.owner_title')),
       h('p', null, t('setup.owner_intro')),
@@ -2456,10 +2510,10 @@ function AutomationStatus({ auto, t, busy, onRun, onSetup }) {
       : h('button', { className: 'bt-button', onClick: onSetup }, t('drafts.open_setup')))
 }
 
-function DraftsView({ rest, t, active, onSetup, target }) {
+function DraftsView({ rest, t, active, onSetup, target, automation }) {
   const [rows, setRows] = useState(null)
   const [names, setNames] = useState(null)
-  const [auto, setAuto] = useState(null)
+  const { data: auto, load: loadAuto, show: showAuto } = automation
   const [error, setError] = useState('')
   const [filter, setFilter] = useState('open')
   const [selected, setSelected] = useState('')
@@ -2471,14 +2525,13 @@ function DraftsView({ rest, t, active, onSetup, target }) {
   // Keeps the old list while loading and never touches the open card, so edits survive.
   const load = useCallback(async () => {
     try {
-      const [list, state] = await Promise.all([rest('/drafts'), rest('/automation')])
+      const [list] = await Promise.all([rest('/drafts'), loadAuto()])
       if (list?.ok) { setRows(list.drafts); setNames(list.topic_names) }
-      if (state?.ok) setAuto(state)
       setError(list?.ok ? '' : (list?.error || '?'))
     } catch (e) {
       setError(e?.message || '?')
     }
-  }, [rest])
+  }, [rest, loadAuto])
   useEffect(() => {
     if (!active) return
     load()
@@ -2503,7 +2556,7 @@ function DraftsView({ rest, t, active, onSetup, target }) {
     setBusy(true); setNotice('')
     try {
       const r = await rest('/automation/run', { method: 'POST', body: entry ? { uid: entry.uid, folder: entry.folder } : {} })
-      if (r?.ok) setAuto(r)
+      if (r?.ok) showAuto(r)
       setNotice(r?.ok ? t('drafts.run_started') : automationError(r?.error, t))
     } catch (e) {
       setNotice(automationError(e?.message, t))
@@ -2592,6 +2645,7 @@ function BrieftaubePage({ rest, os }) {
   // The settings tabs stay mounted once opened, so unsaved text survives a tab change.
   const [opened, setOpened] = useState([])
   const [target, setTarget] = useState(null)
+  const automation = useAutomation(rest, t)
   useEffect(() => {
     const follow = () => {
       if (!jump.target) return
@@ -2609,10 +2663,12 @@ function BrieftaubePage({ rest, os }) {
     h('header', { className: 'bt-head' },
       h('div', { className: 'bt-title-block' }, h('h1', null, t('page.title'))),
       h('nav', { className: 'bt-tabs' },
-        ['mailbox', 'drafts', 'writing', 'topics', 'signature', 'setup'].map(key => h('button', { key, className: 'bt-tab', 'data-active': tab === key, onClick: () => open(key) }, t(`tabs.${key}`))))),
+        ['mailbox', 'drafts', 'writing', 'topics', 'signature', 'setup'].map(key => h('button', { key, className: 'bt-tab', 'data-active': tab === key, onClick: () => open(key) }, t(`tabs.${key}`)))),
+      h(AutomationSwitch, { automation, t })),
+    automation.result && h('div', { className: 'bt-banner', role: automation.result.ok ? 'status' : 'alert' }, automation.result.text),
     tab === 'mailbox' && h(MailboxView, { rest, t, onSetup: () => open('setup') }),
-    h(DraftsView, { rest, t, active: tab === 'drafts', onSetup: () => open('setup'), target }),
-    opened.map(key => h('div', { key, className: 'bt-editor', hidden: tab !== key }, h(EDITORS[key], { rest, os, t }))))
+    h(DraftsView, { rest, t, active: tab === 'drafts', onSetup: () => open('setup'), target, automation }),
+    opened.map(key => h('div', { key, className: 'bt-editor', hidden: tab !== key }, h(EDITORS[key], { rest, os, t, automation }))))
 }
 
 // Looks for new automatic drafts while the app is open and says so once per draft. Any error is

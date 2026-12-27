@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- **A switch for the automation** at the top right of the page, visible in every tab. It works at once, without saving.
 - **Customers who ordered with another e-mail address.** If the mail names the order number and the address of the order,
   the order is used. Otherwise the reply asks for that address, and a button on the draft lets you assign the order to
   the person yourself. That holds for later mails of the same sender until the draft is deleted.
@@ -36,6 +37,8 @@
   with the shop owner's name. The plugin now takes the name written in the mail, else the one of the order, and only then
   the sender's name, but never in a test mail. For the name of the order, the Shopify app needs the field **Name** under
   "Protected customer data".
+- **Damaged goods sorted as a return.** "It has a hole, do I have to send it back?" now gets your rule for damaged goods.
+  More words for damage are recognised, such as hole, torn and peeling.
 - Very short German mails such as "Hi, was kostet der Versand?" could get an English reply.
 - **After an update the page could stop working until Hermes was restarted** ("got an unexpected keyword argument").
   Hermes loads a changed page backend while it runs, but the plugin kept using its old code behind it.

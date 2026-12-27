@@ -306,8 +306,8 @@
     "logo_none": "No logo"
   },
   "drafts": {
-    "off": "The automation is off. You can switch it on in the setup.",
-    "job_missing": "The automation is on, but its schedule is missing. Save it again in the setup.",
+    "off": "The automation is off. Turn it on with the switch at the top right.",
+    "job_missing": "The automation is on, but its schedule is missing. Turn it off and on again with the switch at the top right.",
     "on": "Checks for new mails every {minutes} minutes.",
     "running": "Running now.",
     "never": "No run yet.",
@@ -356,13 +356,14 @@
   "auto": {
     "title": "Automation",
     "intro": "Brieftaube checks the mailbox itself and writes a draft for new customer mails. Nothing is ever sent automatically, that is always up to you.",
-    "enabled": "Prepare new mails automatically",
     "start_hint": "Only mails that arrive after switching on count. Older mails stay untouched.",
     "minutes": "Check every",
     "minutes_option": "{count} minutes",
     "saved_on": "Saved. The automation is on.",
     "saved_off": "Saved. The automation is off.",
-    "old_job": "If you still have an older Hermes job for mail drafts, switch it off. Otherwise both will work."
+    "old_job": "If you still have an older Hermes job for mail drafts, switch it off. Otherwise both will work.",
+    "now_on": "The automation is on. New customer mails get a draft from now on. Nothing is sent unless you click.",
+    "now_off": "The automation is off."
   },
   "model": {
     "title": "AI model",
