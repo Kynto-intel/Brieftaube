@@ -66,6 +66,12 @@ def test_setup_declares_the_model_slot(host):
     assert [s.name for s in slots] == [writer.TASK_KEY] and slots[0].defaults == {"timeout": 180}
 
 
+def test_hermes_may_load_the_plugin_again_while_it_runs(host):
+    with TestHost(brieftaube.plugin, services=FakeServices(), plugin_id="brieftaube"):
+        pass  # used to fail with "Duplicate AuxiliaryTask", and all tools were gone
+    assert [e.name for e in brieftaube.plugin.extensions].count(writer.TASK_KEY) == 1
+
+
 def test_check_command_is_silent_unless_something_failed(host, monkeypatch):
     (command,) = [e for e in brieftaube.plugin.extensions if e.name == "brieftaube check"]
     from types import SimpleNamespace

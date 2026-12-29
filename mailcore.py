@@ -7,6 +7,7 @@ from the BRIEFTAUBE_* values in the profile .env (see providers.py).
 from __future__ import annotations
 
 import base64
+import calendar
 import imaplib
 import re
 import smtplib
@@ -15,17 +16,19 @@ import time
 from email import policy
 from email.message import EmailMessage
 from email.parser import BytesParser
-from email.utils import formatdate, make_msgid, parseaddr, parsedate_to_datetime
+from email.utils import formatdate, getaddresses, make_msgid, parseaddr, parsedate_to_datetime
 from html.parser import HTMLParser
 
 from . import providers, replies, runtime
 from .providers import MailConfigError
 
 TIMEOUT = 30
+IMAGE_MAX = 12_000_000
 
 __all__ = [
     "MailConfigError", "MailConnectionError", "config", "check_config", "test_connection",
     "list_folders", "list_mails", "read_mail", "fetch_messages", "move_mail_to_trash",
+    "headers_after", "read_known", "mail_image", "picture",
     "build_message", "send_message", "send_mail", "save_to_sent", "mark_answered", "status",
 ]
 
@@ -327,6 +330,12 @@ def html_to_text(html: str) -> str:
     return text.strip()
 
 
+def _is_attachment(part) -> bool:
+    """Attached files, and pictures pasted into the text (many phones do that) even if they have no name."""
+    return bool(part.get_filename()) or part.get_content_disposition() == "attachment" \
+        or part.get_content_maintype() == "image"
+
+
 def parse_message(raw: bytes, uid: str = "", folder: str = "INBOX", flags: str = "",
                   include_html: bool = False) -> dict:
     """Parse raw RFC 822 bytes into the dict the tools and the case builder use."""
@@ -342,12 +351,13 @@ def parse_message(raw: bytes, uid: str = "", folder: str = "INBOX", flags: str =
         ctype = part.get_content_type()
         disposition = part.get_content_disposition()
         filename = part.get_filename()
-        if filename or disposition == "attachment":
+        if _is_attachment(part):
             try:
                 size = len(part.get_payload(decode=True) or b"")
             except Exception:
                 size = 0
-            attachments.append({"name": filename or ctype, "type": ctype, "size": size})
+            attachments.append({"name": filename or ctype, "type": ctype, "size": size,
+                                **({} if filename or disposition == "attachment" else {"nameless": True})})
         elif disposition != "inline" or ctype in ("text/plain", "text/html"):
             if ctype == "text/plain" and text_body is None:
                 text_body = _part_text(part)
@@ -569,6 +579,167 @@ def position(folder="INBOX", after_uid=None) -> dict:
                 "max_uid": max(newest, start), "uids": uids}
     finally:
         _close(m)
+
+
+_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+_INTERNALDATE = re.compile(r'INTERNALDATE "\s?(\d{1,2})-(\w{3})-(\d{4}) (\d\d):(\d\d):(\d\d) ([+-])(\d\d)(\d\d)"')
+
+
+def _arrived(meta: str) -> float | None:
+    """When the server took the mail. Unlike the Date header the sender cannot choose it."""
+    found = _INTERNALDATE.search(meta)
+    if not found or found[2] not in _MONTHS:
+        return None
+    day, month, year, hour, minute, second, sign, off_h, off_m = found.groups()
+    local = calendar.timegm((int(year), _MONTHS.index(month) + 1, int(day), int(hour), int(minute), int(second)))
+    offset = (int(off_h) * 60 + int(off_m)) * 60
+    return float(local - offset if sign == "+" else local + offset)
+
+
+def headers_after(role, after_uid=0, uidvalidity="", days=365, limit=50, address="") -> dict:
+    """Headers of the mails in the inbox, the trash or the Sent folder (``role``) that came after ``after_uid``, oldest first.
+    Changes nothing. If the server renumbered the folder, it starts again ``days`` back. ``address``:
+    only mails from this address, in the Sent folder to it; the server also returns similar ones. ``max_uid`` is where the next
+    call goes on, ``more`` tells whether there is something left."""
+    m = _imap(config())
+    try:
+        folder = "INBOX" if role == "inbox" else _find_role(m, role)
+        if not folder:
+            return {"folder": "", "uidvalidity": "", "max_uid": 0, "more": False, "mails": []}
+        typ, _ = m.select(_quote(folder), readonly=True)
+        if typ != "OK":
+            raise MailConnectionError(f"Folder '{folder}' not found")
+        validity = (m.response("UIDVALIDITY")[1] or [None])[0]
+        validity = validity.decode() if isinstance(validity, bytes) else str(validity or "")
+        start = int(after_uid or 0) if validity == str(uidvalidity or "") else 0
+        day = time.gmtime(time.time() - days * 86400)
+        since = f"{day.tm_mday:02d}-{_MONTHS[day.tm_mon - 1]}-{day.tm_year}"
+        person = []
+        if address:
+            if not re.fullmatch(r'[^\s"\\\x00-\x1f\x7f-\uffff]+@[^\s"\\\x00-\x1f\x7f-\uffff]+', address):
+                return {"folder": folder, "uidvalidity": validity, "max_uid": start, "more": False, "mails": []}
+            person = ["TO" if role == "sent" else "FROM", f'"{address}"']
+        typ, data = m.uid("search", None, "UID", f"{start + 1}:*", "SINCE", since, "UNDELETED", *person)
+        if typ != "OK":
+            raise MailConnectionError("IMAP search failed")
+        uids = sorted(u for u in (int(x) for x in (data[0].split() if data and data[0] else [])) if u > start)
+        page = uids[:limit]
+        mails = []
+        if page:
+            typ, data = m.uid("fetch", ",".join(map(str, page)), "(UID INTERNALDATE BODY.PEEK[HEADER])")
+            if typ != "OK":
+                raise MailConnectionError("IMAP fetch failed")
+            for item in data or []:
+                if not isinstance(item, tuple) or len(item) < 2:
+                    continue
+                meta = bytes(item[0]).decode("utf-8", "replace")
+                uid = re.search(r"UID (\d+)", meta)
+                if not uid:
+                    continue
+                head = parse_message(item[1], uid=uid.group(1), folder=folder)
+                head["ts"] = _arrived(meta) or time.time()
+                head["to_addrs"] = [a for _, a in getaddresses([head["to"], head["cc"]]) if "@" in a]
+                mails.append(head)
+        mails.sort(key=lambda x: int(x["uid"]))
+        return {"folder": folder, "uidvalidity": validity, "max_uid": page[-1] if page else start,
+                "more": len(uids) > len(page), "mails": mails}
+    finally:
+        _close(m)
+
+
+def _find_moved(m, message_id: str, folders: list[str]) -> dict | None:
+    """The mail with this Message-ID, wherever it is now."""
+    if not re.fullmatch(r"<[\x21-\x7e]{1,500}>", message_id):
+        return None
+    quoted = '"' + message_id.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    for folder in folders:
+        try:
+            if m.select(_quote(folder), readonly=True)[0] != "OK":
+                continue
+            typ, data = m.uid("search", None, "HEADER", "Message-ID", quoted)
+        except imaplib.IMAP4.error:
+            continue
+        for uid in (data[0].split() if typ == "OK" and data and data[0] else []):
+            raw, flags = _fetch_raw(m, uid.decode())
+            if raw is not None:
+                found = parse_message(raw, uid=uid.decode(), folder=folder, flags=flags)
+                if found["message_id"] == message_id:
+                    return {**found, "raw": bytes(raw)}
+    return None
+
+
+def read_known(items: list[dict]) -> list[dict | None]:
+    """Complete mails for ``{folder, uid, message_id}`` in one connection, nothing is marked as read. A mail that was
+    moved is looked for by its Message-ID, except in trash, spam and drafts. None: it is no longer in the mailbox. ``raw`` is the mail as the server sent it."""
+    if not items:
+        return []
+    m = _imap(config())
+    try:
+        out, open_folder, elsewhere = [], None, None
+        for item in items:
+            wanted, found = str(item.get("message_id") or ""), None
+            if open_folder != item["folder"]:
+                open_folder = item["folder"] if m.select(_quote(item["folder"]), readonly=True)[0] == "OK" else None
+            if open_folder is not None:
+                raw, flags = _fetch_raw(m, _check_uid(item["uid"]))
+                if raw is not None:
+                    found = parse_message(raw, uid=str(item["uid"]), folder=item["folder"], flags=flags)
+                    found["raw"] = bytes(raw)
+                    if wanted and found["message_id"] != wanted:  # the server renumbered the folder
+                        found = None
+            if found is None and wanted:
+                if elsewhere is None:
+                    elsewhere = [e["name"] for e in _list_entries(m)
+                                 if e["selectable"] and e["role"] not in ("trash", "junk", "drafts")]
+                found, open_folder = _find_moved(m, wanted, elsewhere), None
+            out.append(found)
+        return out
+    finally:
+        _close(m)
+
+
+def _image_type(data: bytes) -> str:
+    """Type by content, not by name. Other files, also SVG, are never handed to the page."""
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "png"
+    if data[:3] == b"\xff\xd8\xff":
+        return "jpeg"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "webp"
+    if data[4:8] == b"ftyp" and data[8:12] in (b"heic", b"heix", b"hevc", b"mif1", b"msf1"):
+        return "heic"
+    return ""
+
+
+def mail_image(uid, folder="INBOX", index=0) -> dict:
+    """One picture of a mail in the mailbox, see ``picture``."""
+    m = _imap(config())
+    try:
+        if m.select(_quote(folder), readonly=True)[0] != "OK":
+            raise MailConnectionError(f"Folder '{folder}' not found")
+        raw, _ = _fetch_raw(m, _check_uid(uid))
+    finally:
+        _close(m)
+    if raw is None:
+        raise MailConnectionError(f"Mail {uid} not found in {folder}")
+    return picture(raw, index)
+
+
+def picture(raw: bytes, index=0) -> dict:
+    """One picture of a mail as a data URL. ``index`` is its place in ``attachments``."""
+    msg = BytesParser(policy=policy.default).parsebytes(bytes(raw))
+    parts = [p for p in msg.walk() if not p.is_multipart() and _is_attachment(p)]
+    if not 0 <= int(index) < len(parts):
+        return {"ok": False, "code": "missing", "error": "No such attachment."}
+    data = parts[int(index)].get_payload(decode=True) or b""
+    kind = _image_type(data)
+    if kind == "heic":
+        return {"ok": False, "code": "heic", "error": "HEIC photos cannot be shown here."}
+    if not kind:
+        return {"ok": False, "code": "type", "error": "Only PNG, JPG and WebP pictures are shown."}
+    if len(data) > IMAGE_MAX:
+        return {"ok": False, "code": "size", "error": "The picture is too large."}
+    return {"ok": True, "image": f"data:image/{kind};base64,{base64.b64encode(data).decode()}"}
 
 
 def move_mail_to_trash(uid, folder="INBOX") -> dict:

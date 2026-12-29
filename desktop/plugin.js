@@ -26,6 +26,14 @@ const LOCALES = /* LOCALES:BEGIN */{
       "assign_hint": "Kennst du die Person oder passt der Name in Shopify? Dann ordne die Bestellung zu. Die Antwort wird mit den Bestelldaten neu geschrieben, gesendet wird nichts. War das ein Test von dir, trag deine Adresse in der Einrichtung als Admin-Mail ein.",
       "body": "Nachricht",
       "cancel": "Abbrechen",
+      "check_answer": "Deine Angabe",
+      "check_apply": "Mit diesen Angaben neu schreiben",
+      "check_drop": "Erledigt, Hinweis entfernen",
+      "check_dropped": "Hinweis entfernt. Prüfe den Entwurf vor dem Senden.",
+      "check_no": "Nein",
+      "check_yes": "Ja",
+      "checks_hint": "Beantworte, was du weißt. Danach wird die Antwort passend neu geschrieben. Gesendet wird dabei nichts.",
+      "checks_title": "Das musst du noch klären",
       "click_to_edit": "Zum Bearbeiten klicken",
       "concern": "Anliegen",
       "confirm_send": "Bestätigen & senden",
@@ -98,6 +106,68 @@ const LOCALES = /* LOCALES:BEGIN */{
       "product_question": "Frage zum Produkt",
       "return_exchange": "Umtausch / Rückgabe",
       "size_fit": "Größe"
+    },
+    "customers": {
+      "case_dates": "{first} bis {last}",
+      "cases": "Fälle",
+      "cases_many": "{count} Fälle",
+      "delete": "Akte löschen",
+      "delete_all": "Alle Akten löschen",
+      "delete_all_ask": "Alle Akten mit Notizen und gespeicherten Mails endgültig löschen und die Kundenliste ausschalten? In deinem Postfach ändert sich nichts.",
+      "delete_ask": "Akte mit allen gespeicherten Mails endgültig löschen? In deinem Postfach ändert sich nichts. Schreibt der Kunde wieder, entsteht eine neue Akte.",
+      "deleted": "Akte gelöscht.",
+      "delivered": "zugestellt am {date}",
+      "empty": "Hier ist niemand.",
+      "filter_all": "Alle",
+      "filter_complaint": "Reklamation",
+      "filter_many": "Mehrfach",
+      "filter_open": "Offen",
+      "from_customer": "Kunde",
+      "from_shop": "Du",
+      "history": "Verlauf",
+      "history_loading": "Mails werden geladen…",
+      "history_older": "{count} ältere Mails werden nicht gezeigt.",
+      "last": "Zuletzt gelesen: {time}",
+      "last_error": "Beim Lesen gab es einen Fehler: {error}",
+      "late": "dauert zu lange",
+      "load_failed": "Das konnte nicht geladen werden: {error}",
+      "mails_many": "{count} Mails",
+      "mails_one": "1 Mail",
+      "missing": "Diese Mail ist weder gespeichert noch im Postfach.",
+      "note": "Deine Notiz",
+      "note_hint": "Nur für dich. Die KI bekommt Notiz und Ergebnis nie.",
+      "ordered": "bestellt am {date}",
+      "orders": "Bestellungen",
+      "orders_loading": "Bestellungen werden geladen…",
+      "orders_none": "Zu dieser Mailadresse gibt es keine Bestellung.",
+      "orders_off": "Shopify ist nicht eingerichtet.",
+      "orders_recent": "Shopify zeigt dieser App nur Bestellungen der letzten 60 Tage. Ältere fehlen hier. Dafür braucht die App das Recht read_all_orders.",
+      "orders_withheld": "{numbers} läuft auf eine andere Mailadresse. Die Daten bleiben deshalb verborgen.",
+      "outcome": "Ergebnis",
+      "outcome_example": "z. B. Ersatz in XL geschickt",
+      "refresh": "Aktualisieren",
+      "running": "Das Postfach wird gelesen…",
+      "saved": "Gespeichert.",
+      "search": "Name oder Mailadresse suchen",
+      "select": "Kunden auswählen, um die Akte zu öffnen.",
+      "stage_cancelled": "Storniert",
+      "stage_delivered": "Zugestellt",
+      "stage_partly_shipped": "Teilweise versendet",
+      "stage_refunded": "Erstattet",
+      "stage_shipped": "Versendet",
+      "stage_unpaid": "Nicht bezahlt",
+      "stage_unshipped": "Noch nicht versendet",
+      "start": "Kundenliste anlegen",
+      "start_deleted": "Ein Fall wird mit seinen Mails 12 Monate nach der letzten Mail gelöscht. Die Liste geht an keine KI. Schreibt die KI eine Antwort, bekommt sie höchstens die letzten 3 Mails desselben Falls.",
+      "start_intro": "Brieftaube geht Posteingang, Papierkorb und Gesendet der letzten 12 Monate durch und legt für jeden Kunden, der dir geschrieben hat, eine Akte an. Als Kunde zählt, wer mit seiner Mailadresse bestellt hat oder eine echte Bestellnummer nennt. Das wird in Shopify geprüft. Von allen anderen wird nichts gespeichert, ihre Mails bleiben im Postfach. Das kann beim ersten Mal ein paar Minuten dauern. An deinen Mails ändert sich nichts.",
+      "start_stored": "Auf diesem Rechner gespeichert werden Name, Mailadresse, Thema, Bestellnummer, Status, deine Notizen und eine Kopie jeder Mail mit Fotos. Löschst du eine Mail in deinem Postfach, bleibt sie hier erhalten. Bestelldaten werden nur beim Öffnen geladen.",
+      "start_title": "Kundenliste anlegen",
+      "status": "Status",
+      "status_done": "Erledigt",
+      "status_open": "Offen",
+      "status_waiting": "Wartet auf Kunde",
+      "topic": "Thema",
+      "tracking": "Sendung {number}"
     },
     "drafts": {
       "auto": "automatisch",
@@ -225,6 +295,17 @@ const LOCALES = /* LOCALES:BEGIN */{
     "page": {
       "title": "Brieftaube"
     },
+    "photos": {
+      "alt": "Foto aus der Mail: {name}",
+      "failed": "{name} konnte nicht geladen werden: {error}",
+      "heic": "{name}: Dieses iPhone-Format (HEIC) kann die App nicht anzeigen. Öffne die Mail in deinem Postfach.",
+      "loading": "Fotos werden geladen…",
+      "show_many": "{count} Fotos anzeigen",
+      "show_one": "Foto anzeigen",
+      "size": "{name}: Das Bild ist zu groß für die Vorschau.",
+      "type": "{name}: Das ist kein Bild, das hier gezeigt werden kann.",
+      "zoom": "Zum Vergrößern klicken"
+    },
     "privacy": {
       "address_inside": "Achtung: Die Mailadresse des Absenders steht in den Daten und geht deshalb mit ({address}).",
       "also": "Außerdem",
@@ -247,6 +328,8 @@ const LOCALES = /* LOCALES:BEGIN */{
       "gets": "Das bekommt die KI",
       "gets_when": "Erst wenn eine Antwort geschrieben wird. Das Ansehen hier schickt nichts an eine KI.",
       "here": "auf diesem Rechner",
+      "history": "Vorgeschichte",
+      "history_what": "{count} frühere Mails desselben Falls, gekürzt und ohne Zitate. Du siehst sie unten in den genauen Daten.",
       "instructions": "Feste Anweisungen ansehen",
       "loading": "Wird zusammengestellt…",
       "log": "Bisher an eine KI gegangen",
@@ -474,6 +557,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "width_range": "Die Breite muss zwischen 40 und 600 liegen."
     },
     "tabs": {
+      "customers": "Kunden",
       "drafts": "Entwürfe",
       "mailbox": "Postfach",
       "setup": "Einrichtung",
@@ -502,6 +586,14 @@ const LOCALES = /* LOCALES:BEGIN */{
       "assign_hint": "Do you know the person, or does the name in Shopify match? Then assign the order. The reply is written again with the order data, nothing is sent. If this was a test of yours, enter your address as admin address in the setup.",
       "body": "Message",
       "cancel": "Cancel",
+      "check_answer": "Your answer",
+      "check_apply": "Write again with these answers",
+      "check_drop": "Done, remove this note",
+      "check_dropped": "Note removed. Check the draft before you send it.",
+      "check_no": "No",
+      "check_yes": "Yes",
+      "checks_hint": "Answer what you know. The reply is then written again to fit. Nothing is sent.",
+      "checks_title": "You still have to settle this",
       "click_to_edit": "Click to edit",
       "concern": "Concern",
       "confirm_send": "Confirm & send",
@@ -574,6 +666,68 @@ const LOCALES = /* LOCALES:BEGIN */{
       "product_question": "Product question",
       "return_exchange": "Return / exchange",
       "size_fit": "Size"
+    },
+    "customers": {
+      "case_dates": "{first} to {last}",
+      "cases": "Cases",
+      "cases_many": "{count} cases",
+      "delete": "Delete file",
+      "delete_all": "Delete all files",
+      "delete_all_ask": "Delete all files with notes and stored mails for good and switch the customer list off? Nothing changes in your mailbox.",
+      "delete_ask": "Delete this file with all stored mails for good? Nothing changes in your mailbox. If the customer writes again, a new file is created.",
+      "deleted": "File deleted.",
+      "delivered": "delivered on {date}",
+      "empty": "Nobody here.",
+      "filter_all": "All",
+      "filter_complaint": "Complaint",
+      "filter_many": "Repeated",
+      "filter_open": "Open",
+      "from_customer": "Customer",
+      "from_shop": "You",
+      "history": "History",
+      "history_loading": "Loading mails…",
+      "history_older": "{count} older mails are not shown.",
+      "last": "Last read: {time}",
+      "last_error": "There was an error while reading: {error}",
+      "late": "takes too long",
+      "load_failed": "This could not be loaded: {error}",
+      "mails_many": "{count} mails",
+      "mails_one": "1 mail",
+      "missing": "This mail is neither stored nor in the mailbox.",
+      "note": "Your note",
+      "note_hint": "Only for you. The AI never gets the note or the outcome.",
+      "ordered": "ordered on {date}",
+      "orders": "Orders",
+      "orders_loading": "Loading orders…",
+      "orders_none": "There is no order for this mail address.",
+      "orders_off": "Shopify is not set up.",
+      "orders_recent": "Shopify shows this app only orders of the last 60 days. Older ones are missing here. For them the app needs the scope read_all_orders.",
+      "orders_withheld": "{numbers} runs on another mail address, so its data stay hidden.",
+      "outcome": "Outcome",
+      "outcome_example": "e.g. sent a replacement in XL",
+      "refresh": "Refresh",
+      "running": "Reading the mailbox…",
+      "saved": "Saved.",
+      "search": "Search name or mail address",
+      "select": "Select a customer to open the file.",
+      "stage_cancelled": "Cancelled",
+      "stage_delivered": "Delivered",
+      "stage_partly_shipped": "Partly shipped",
+      "stage_refunded": "Refunded",
+      "stage_shipped": "Shipped",
+      "stage_unpaid": "Not paid",
+      "stage_unshipped": "Not shipped yet",
+      "start": "Create the customer list",
+      "start_deleted": "A case is deleted with its mails 12 months after the last mail. The list goes to no AI. When the AI writes a reply, it gets at most the last 3 mails of the same case.",
+      "start_intro": "Brieftaube goes through the inbox, the trash and the Sent folder of the last 12 months and creates a file for each customer who wrote to you. A customer is who ordered with that mail address or names a real order number. This is looked up in Shopify. Nothing is stored about anyone else, their mails stay in the mailbox. The first time this can take a few minutes. Your mails are not changed.",
+      "start_stored": "Stored on this computer are name, mail address, topic, order number, status, your notes and a copy of each mail with its photos. If you delete a mail in your mailbox, it stays here. Order data are only loaded when you open a file.",
+      "start_title": "Create the customer list",
+      "status": "Status",
+      "status_done": "Done",
+      "status_open": "Open",
+      "status_waiting": "Waiting for customer",
+      "topic": "Topic",
+      "tracking": "Parcel {number}"
     },
     "drafts": {
       "auto": "automatic",
@@ -701,6 +855,17 @@ const LOCALES = /* LOCALES:BEGIN */{
     "page": {
       "title": "Brieftaube"
     },
+    "photos": {
+      "alt": "Photo from the mail: {name}",
+      "failed": "{name} could not be loaded: {error}",
+      "heic": "{name}: the app cannot show this iPhone format (HEIC). Open the mail in your mailbox.",
+      "loading": "Loading photos…",
+      "show_many": "Show {count} photos",
+      "show_one": "Show photo",
+      "size": "{name}: the picture is too large for the preview.",
+      "type": "{name}: this is not a picture that can be shown here.",
+      "zoom": "Click to enlarge"
+    },
     "privacy": {
       "address_inside": "Note: the sender's mail address is part of the data and therefore goes along ({address}).",
       "also": "Also",
@@ -723,6 +888,8 @@ const LOCALES = /* LOCALES:BEGIN */{
       "gets": "What the AI gets",
       "gets_when": "Only when a reply is written. Looking at this sends nothing to an AI.",
       "here": "on this computer",
+      "history": "Earlier mails",
+      "history_what": "{count} earlier mails of the same case, shortened and without quotes. You can see them below in the exact data.",
       "instructions": "Show the fixed instructions",
       "loading": "Putting it together…",
       "log": "Sent to an AI so far",
@@ -950,6 +1117,7 @@ const LOCALES = /* LOCALES:BEGIN */{
       "width_range": "The width must be between 40 and 600."
     },
     "tabs": {
+      "customers": "Customers",
       "drafts": "Drafts",
       "mailbox": "Mailbox",
       "setup": "Setup",
@@ -1014,6 +1182,8 @@ textarea.bt-edit{min-height:300px;line-height:1.5}
 .bt-signature pre{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#222}
 .bt-signature img{display:block}
 .bt-signature-note{color:#666;font-size:12px}
+.bt-checks{margin-top:10px;padding:10px 12px;border:1px solid var(--ui-accent-secondary);border-radius:6px;font-size:13px}
+.bt-check-row{margin-top:10px;overflow-wrap:anywhere}
 `
 
 const DRAFT_ID_RE = /^[0-9a-f]{32}$/
@@ -1181,6 +1351,10 @@ function DraftCard({ id, rest, onDraft }) {
   const rewrite = () => call('rewrite', `/draft/${id}/rewrite`, { method: 'POST', body: { note: wish || '' } }, () => setWish(null))
   // The user knows that a withheld order belongs to this customer: write again, now with its data.
   const assign = () => call('rewrite', `/draft/${id}/rewrite`, { method: 'POST', body: { confirm_orders: withheld } }, () => setWish(null))
+  const applyAnswers = answers => call('rewrite', `/draft/${id}/rewrite`, { method: 'POST', body: { answers } }, () => setWish(null))
+  const dropCheck = mark => call('drop', `/draft/${id}/drop_check`, { method: 'POST', body: { mark } }, () => {
+    setNotice({ text: t('card.check_dropped'), error: false })
+  })
   const previous = () => call('previous', `/draft/${id}/previous`, { method: 'POST', body: {} }, () => {
     setNotice({ text: t('card.previous_notice'), error: false })
   })
@@ -1229,7 +1403,8 @@ function DraftCard({ id, rest, onDraft }) {
     open && !busy && draft.rewrite_error && h('div', { className: 'bt-notice', 'data-error': true, role: 'alert' }, t('card.rewrite_failed', { error: draft.rewrite_error })),
     // Only what is still in the text: after an edit the warning goes away by itself.
     open && unsupported.length > 0 && h('div', { className: 'bt-card-warning', style: { margin: '10px 0 0' }, role: 'alert' }, t('card.unsupported', { list: unsupported.join(', ') })),
-    open && draft.needs_check && h('div', { className: 'bt-card-warning', style: { margin: '10px 0 0' }, role: 'alert' }, t('card.needs_check')),
+    open && !editing && draft.checks?.length > 0 && h(OpenChecks, { key: draft.updated_at, checks: draft.checks, canAnswer: !!draft.can_rewrite, busy: !!busy, onApply: applyAnswers, onDrop: dropCheck, t }),
+    open && draft.needs_check && (editing || !draft.checks?.length) && h('div', { className: 'bt-card-warning', style: { margin: '10px 0 0' }, role: 'alert' }, t('card.needs_check')),
     notice.text && h('div', { className: 'bt-notice', 'data-error': notice.error, role: notice.error ? 'alert' : 'status' }, notice.text),
     !editing && wish !== null && h('div', { className: 'bt-card-fields', style: { marginTop: 12 } },
       h('label', null, t('card.wish'), h('input', {
@@ -1255,6 +1430,27 @@ function DraftCard({ id, rest, onDraft }) {
           h('button', { key: 'send', className: 'bt-button bt-primary', disabled: !!busy || !!draft.needs_check || empty, onClick: send }, busy === 'send' ? t('card.sending') : t('card.confirm_send'))
         ])
   )
+}
+
+// What the reply still asks the shop owner. The answers are facts for a new version, a mere note can be taken out.
+function OpenChecks({ checks, canAnswer, busy, onApply, onDrop, t }) {
+  const [answers, setAnswers] = useState({})
+  const set = (question, answer) => setAnswers(now => ({ ...now, [question]: answer }))
+  const given = checks.filter(c => (answers[c.question] || '').trim()).map(c => ({ question: c.question, answer: answers[c.question].trim() }))
+  return h('div', { className: 'bt-checks', 'data-checks': true },
+    h('strong', null, t('card.checks_title')),
+    canAnswer && h('div', { className: 'bt-card-meta' }, t('card.checks_hint')),
+    checks.map(c => h('div', { key: c.question, className: 'bt-check-row' },
+      h('div', null, c.question || c.mark),
+      h('div', { className: 'bt-actions', style: { marginTop: 6 } },
+        canAnswer && c.kind === 'yes_no' && ['check_yes', 'check_no'].map(key => h('button', {
+          key, type: 'button', className: `bt-button${answers[c.question] === t(`card.${key}`) ? ' bt-primary' : ''}`, 'aria-pressed': answers[c.question] === t(`card.${key}`),
+          disabled: busy, onClick: () => set(c.question, t(`card.${key}`)) }, t(`card.${key}`))),
+        canAnswer && c.question && h('input', { className: 'bt-input', style: { flex: '1 1 160px', width: 'auto' }, maxLength: 300, placeholder: t('card.check_answer'), 'aria-label': `${t('card.check_answer')}: ${c.question}`,
+          disabled: busy, value: answers[c.question] || '', onChange: e => set(c.question, e.target.value) }),
+        c.kind === 'note' && h('button', { type: 'button', className: 'bt-button', disabled: busy, onClick: () => onDrop(c.mark) }, t('card.check_drop'))))),
+    canAnswer && given.length > 0 && h('div', { className: 'bt-actions' },
+      h('button', { type: 'button', className: 'bt-button bt-primary', disabled: busy, onClick: () => onApply(given) }, t('card.check_apply'))))
 }
 
 function DraftDirective({ attrs, rest }) {
@@ -1355,6 +1551,23 @@ const PAGE_CSS = `
 .bt-size .bt-input{width:64px}
 .bt-check{display:block;margin-top:10px;font-size:13px}
 .bt-result{margin-top:8px;font-size:12px}
+.bt-photos{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;font-size:12px}
+.bt-photo{border:1px solid var(--ui-stroke-secondary);border-radius:6px;background:transparent;padding:0;cursor:zoom-in;overflow:hidden}
+.bt-photo img{display:block;width:120px;height:120px;object-fit:cover}
+.bt-photo[aria-pressed=true]{flex:1 1 100%;cursor:zoom-out}
+.bt-photo[aria-pressed=true] img{width:100%;height:auto;object-fit:contain}
+.bt-search{padding:8px;border-bottom:1px solid var(--ui-stroke-secondary)}
+.bt-person{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px}
+.bt-person h2{margin:0;font-size:18px;overflow-wrap:anywhere}
+.bt-person .bt-actions{margin-top:0}
+.bt-case+.bt-case{margin-top:16px;border-top:1px solid var(--ui-stroke-secondary);padding-top:14px}
+.bt-order{padding:8px 0;font-size:13px;line-height:1.5}
+.bt-order+.bt-order{border-top:1px solid var(--ui-stroke-quaternary)}
+.bt-talk{margin-top:10px;border:1px solid var(--ui-stroke-secondary);border-radius:8px;padding:10px 12px}
+.bt-talk[data-from=out]{margin-left:32px;border-left:3px solid var(--ui-accent-secondary)}
+.bt-talk[data-from=in]{margin-right:32px}
+.bt-talk pre{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;line-height:1.5}
+.bt-strong{color:var(--ui-accent-secondary);font-weight:600}
 .bt-result[data-ok=false]{font-weight:600}
 @media(max-width:850px){.bt-layout{grid-template-columns:140px minmax(0,1fr)}.bt-detail{grid-column:1/-1}.bt-compose-layout,.bt-grid{grid-template-columns:1fr}.bt-drafts .bt-layout{grid-template-columns:minmax(0,1fr);overflow:auto}}
 @media(max-width:1300px){.bt-review{grid-template-columns:minmax(0,1fr)}}
@@ -1394,6 +1607,36 @@ function automationError(message, t) {
   if (/already has a draft|draft for this mail already exists/i.test(message || '')) return t('mailbox.suggest_exists')
   return message || '?'
 }
+
+// Pictures a customer has sent. Nothing is loaded before the click, `path` gives the address
+// of one picture.
+function Photos({ mail, path, rest, t }) {
+  const list = (mail.attachments || []).map((a, index) => ({ ...a, index })).filter(a => /^image\//.test(a.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(a.name))
+  const [state, setState] = useState(null) // null: closed; else {index: result}
+  const [large, setLarge] = useState(-1)
+  const alive = useRef(true)
+  useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
+  if (!list.length) return null
+  const show = async () => {
+    setState({})
+    for (const a of list) {
+      const r = await rest(path(a.index)).catch(error => ({ error: error?.message || '?' }))
+      if (!alive.current) return
+      setState(now => ({ ...now, [a.index]: r || { error: '?' } }))
+    }
+  }
+  if (!state) return h('div', { className: 'bt-photos' }, h('button', { type: 'button', className: 'bt-button', 'data-photos': true, onClick: show }, list.length === 1 ? t('photos.show_one') : t('photos.show_many', { count: list.length })))
+  return h('div', { className: 'bt-photos' },
+    list.map(a => {
+      const r = state[a.index]
+      if (!r) return null
+      if (r.ok) return h('button', { key: a.index, type: 'button', className: 'bt-photo', title: t('photos.zoom'), 'aria-pressed': large === a.index, onClick: () => setLarge(now => (now === a.index ? -1 : a.index)) }, h('img', { src: r.image, alt: t('photos.alt', { name: a.name }) }))
+      return h('div', { key: a.index, role: 'alert' }, ['heic', 'type', 'size'].includes(r.code) ? t(`photos.${r.code}`, { name: a.name }) : t('photos.failed', { name: a.name, error: r.error || '?' }))
+    }),
+    list.some(a => !state[a.index]) && h('span', { className: 'bt-muted', role: 'status' }, t('photos.loading')))
+}
+
+const fileNames = mail => (mail.attachments || []).filter(a => !a.nameless).map(a => a.name).join(', ')
 
 // What the plugin does with one mail and what a model gets. Loaded when opened, because it asks Shopify.
 function MailPrivacy({ mail, folder, rest, t }) {
@@ -1461,6 +1704,7 @@ function PrivacyDetails({ info, t }) {
       ['date', dateLabel(data.mail.date)],
       ['text', `${t('privacy.text_what', { count: (data.mail.text || '').length })}. ${t('privacy.text_warning')}`],
       data.mail.attachments?.length > 0 && ['attachments', t('privacy.attachments_what', { list: list(data.mail.attachments) })],
+      data.history?.length > 0 && ['history', t('privacy.history_what', { count: data.history.length })],
       ['orders', orders ? t('privacy.orders_what', { names: orders }) : t('privacy.orders_none')],
       ['plugin_adds', t('privacy.plugin_adds_what')],
       ['yours', t('privacy.yours_what', { count: ruleCount })]]),
@@ -1664,7 +1908,8 @@ function MailboxView({ rest, t, onSetup }) {
                   h('h2', null, message.data.subject || t('mailbox.no_subject')),
                   h('div', { className: 'bt-muted' }, `${message.data.from_name || ''} <${message.data.from_addr || ''}>`),
                   h('div', { className: 'bt-date' }, dateLabel(message.data.date)),
-                  message.data.attachments?.length > 0 && h('p', { className: 'bt-muted' }, t('mailbox.attachments', { list: message.data.attachments.map(a => a.name).join(', ') })),
+                  fileNames(message.data) && h('p', { className: 'bt-muted' }, t('mailbox.attachments', { list: fileNames(message.data) })),
+                  h(Photos, { key: `photos/${folder}/${message.data.uid}`, mail: message.data, path: n => `/mail/${encodeURIComponent(message.data.uid)}/image/${n}?folder=${encodeURIComponent(folder)}`, rest, t }),
                   h('hr', { style: { border: 0, borderTop: '1px solid var(--ui-stroke-secondary)', margin: '16px 0' } }),
                   h('pre', null, message.data.text),
                   h('div', { className: 'bt-actions' },
@@ -2474,8 +2719,8 @@ function openDraft(id, status) {
   jump.listener?.()
 }
 
-function OriginalMail({ source, rest, t }) {
-  const path = source?.uid ? `/mail/${encodeURIComponent(source.uid)}?folder=${encodeURIComponent(source.folder || 'INBOX')}&mark_seen=false` : ''
+function OriginalMail({ id, source, rest, t }) {
+  const path = source?.uid ? `/draft/${id}/original` : ''
   const mail = useResource(rest, path, 0)
   if (!path) return null
   return h('section', { className: 'bt-reply-preview' },
@@ -2486,7 +2731,8 @@ function OriginalMail({ source, rest, t }) {
       h('div', { className: 'bt-muted' }, `${mail.data.from_name || ''} <${mail.data.from_addr || ''}>`),
       h('div', { className: 'bt-date' }, dateLabel(mail.data.date)),
       h('p', null, mail.data.subject || t('mailbox.no_subject')),
-      h('pre', null, mail.data.text)))
+      h('pre', null, mail.data.text),
+      h(Photos, { mail: mail.data, path: n => `${path}/image/${n}`, rest, t })))
 }
 
 function AutomationStatus({ auto, t, busy, onRun, onSetup }) {
@@ -2633,8 +2879,220 @@ function DraftsView({ rest, t, active, onSetup, target, automation }) {
         selected
           ? h('div', { className: 'bt-review' },
             h(DraftCard, { key: selected, id: selected, rest, onDraft }),
-            source && h(OriginalMail, { key: `${source.folder}/${source.uid}`, source, rest, t }))
+            source && h(OriginalMail, { key: `original/${selected}`, id: selected, source, rest, t }))
           : h('div', { className: 'bt-empty' }, t('drafts.select')))))
+}
+
+// ---------------------------------------------------------------------------- customers
+
+const CASE_TOPICS = ['order_status', 'payment', 'return_exchange', 'damaged_wrong', 'size_fit', 'cancel_change', 'product_question', 'other']
+const CASE_STATUSES = ['open', 'waiting', 'done']
+const CUSTOMER_FILTERS = {
+  open: c => c.status === 'open',
+  complaint: c => c.topics.includes('damaged_wrong'),
+  many: c => c.received > 1,
+  all: () => true
+}
+const dayLabel = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString() }
+const mailCount = (count, t) => (count === 1 ? t('customers.mails_one') : t('customers.mails_many', { count }))
+
+function CustomerCase({ value, names, onSave, t }) {
+  const [edits, setEdits] = useState({})
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState(null)
+  const form = { ...value, ...edits }
+  const dirty = Object.keys(edits).some(key => edits[key] !== value[key])
+  const set = (key, text) => { setEdits(now => ({ ...now, [key]: text })); setResult(null) }
+  const submit = async () => {
+    setBusy(true); setResult(null)
+    const error = await onSave({ case: value.id, ...edits })
+    if (!error) setEdits(now => (now === edits ? {} : now)) // what was typed meanwhile stays
+    setResult(error ? { ok: false, lines: [error] } : { ok: true, lines: [t('customers.saved')] })
+    setBusy(false)
+  }
+  return h('div', { className: 'bt-case', 'data-case': value.id },
+    h('div', { className: 'bt-muted' }, [mailCount(value.mails, t), t('customers.case_dates', { first: dayLabel(value.first_at), last: dayLabel(value.last_at) }), value.orders.join(', ')].filter(Boolean).join(' · ')),
+    h('div', { className: 'bt-grid' },
+      h(Field, { label: t('customers.topic') }, h('select', { className: 'bt-input', 'data-field': 'topic', value: form.topic, onChange: e => set('topic', e.target.value) },
+        CASE_TOPICS.map(key => h('option', { key, value: key }, topicName(names, key, t))))),
+      h(Field, { label: t('customers.status') }, h('select', { className: 'bt-input', 'data-field': 'status', value: form.status, onChange: e => set('status', e.target.value) },
+        CASE_STATUSES.map(key => h('option', { key, value: key }, t(`customers.status_${key}`))))),
+      h(Field, { label: t('customers.outcome'), wide: true }, h('input', { className: 'bt-input', 'data-field': 'outcome', maxLength: 300, placeholder: t('customers.outcome_example'), value: form.outcome, onChange: e => set('outcome', e.target.value) })),
+      h(Field, { label: t('customers.note'), wide: true }, h('textarea', { className: 'bt-input', 'data-field': 'note', style: { minHeight: 60 }, rows: 2, maxLength: 2000, value: form.note, onChange: e => set('note', e.target.value) }),
+        h('span', { className: 'bt-muted' }, t('customers.note_hint')))),
+    (dirty || busy) && h('div', { className: 'bt-actions' }, h('button', { type: 'button', className: 'bt-button bt-primary', disabled: busy, onClick: submit }, t(busy ? 'setup.saving' : 'setup.save'))),
+    h(Result, { result }))
+}
+
+function CustomerOrders({ id, refresh, rest, t }) {
+  const { loading, error, data } = useResource(rest, `/contacts/${id}/orders`, refresh)
+  const line = o => {
+    const parcel = (o.fulfillments || []).flatMap(f => f.tracking || []).find(x => x.number)
+    const delivered = (o.fulfillments || []).map(f => f.delivered_at).filter(Boolean).pop()
+    return h('div', { key: o.name, className: 'bt-order', 'data-order': o.name },
+      h('div', null, h('strong', null, o.name), ' · ', t(`customers.stage_${o.stage}`), o.late && h('span', { className: 'bt-strong' }, ` · ${t('customers.late')}`)),
+      h('div', { className: 'bt-muted' }, [t('customers.ordered', { date: dayLabel(o.created_at) }), delivered && t('customers.delivered', { date: dayLabel(delivered) }),
+        o.total && `${o.total.amount} ${o.total.currency}`, parcel && t('customers.tracking', { number: parcel.number })].filter(Boolean).join(' · ')),
+      (o.line_items || []).map((item, i) => h('div', { key: i }, `${item.quantity} × ${[item.title, item.variant].filter(Boolean).join(', ')}`)))
+  }
+  return h('section', { 'data-section': 'orders' },
+    h('h2', null, t('customers.orders')),
+    loading && h('p', { role: 'status' }, t('customers.orders_loading')),
+    error && h('p', { role: 'alert' }, t('customers.load_failed', { error })),
+    data && !error && h('div', null,
+      !data.available ? h('p', null, t('customers.orders_off')) : data.orders.length === 0 && h('p', null, t('customers.orders_none')),
+      data.orders.map(line),
+      data.withheld.length > 0 && h('p', null, t('customers.orders_withheld', { numbers: data.withheld.join(', ') })),
+      data.recent_only && h('p', { className: 'bt-muted' }, t('customers.orders_recent'))))
+}
+
+function CustomerHistory({ id, refresh, rest, t }) {
+  const { loading, error, data } = useResource(rest, `/contacts/${id}/mails`, refresh)
+  return h('section', { 'data-section': 'history' },
+    h('h2', null, t('customers.history')),
+    loading && h('p', { role: 'status' }, t('customers.history_loading')),
+    error && h('p', { role: 'alert' }, t('customers.load_failed', { error })),
+    data && !error && h('div', null,
+      data.older > 0 && h('p', { className: 'bt-muted' }, t('customers.history_older', { count: data.older })),
+      data.mails.map((m, i) => h('div', { key: i, className: 'bt-talk', 'data-from': m.dir },
+        h('div', { className: 'bt-mail-top' }, h('strong', null, t(m.dir === 'in' ? 'customers.from_customer' : 'customers.from_shop')), h('span', { className: 'bt-muted' }, dateLabel(m.at))),
+        m.missing
+          ? h('p', { className: 'bt-muted' }, t('customers.missing'))
+          : h('div', null,
+            h('div', { className: 'bt-muted' }, m.subject || t('mailbox.no_subject')),
+            h('pre', null, m.text),
+            fileNames(m) && h('div', { className: 'bt-muted', style: { marginTop: 6 } }, t('mailbox.attachments', { list: fileNames(m) })),
+            m.dir === 'in' && h(Photos, { mail: m, path: n => `/contacts/${id}/mails/${m.id}/image/${n}`, rest, t }))))))
+}
+
+function CustomerFile({ id, version, rest, t, onChanged, onDeleted }) {
+  const [state, setState] = useState({ contact: null, names: null, error: '' })
+  const [busy, setBusy] = useState(false)
+  const [asking, setAsking] = useState(false)
+  const [notice, setNotice] = useState('')
+  const show = r => setState({ contact: r.contact, names: r.topic_names, error: '' })
+  useEffect(() => {
+    let active = true
+    rest(`/contacts/${id}`).then(r => { if (active) { if (r?.ok) show(r); else setState(now => ({ ...now, error: r?.error || '?' })) } })
+      .catch(e => { if (active) setState(now => ({ ...now, error: e?.message || '?' })) })
+    return () => { active = false }
+  }, [id, version, rest])
+  // Returns what went wrong, or nothing.
+  const save = async body => {
+    try {
+      const r = await rest(`/contacts/${id}/save`, { method: 'POST', body })
+      if (!r?.ok) return r?.error || '?'
+      show(r); onChanged()
+      return ''
+    } catch (e) { return e?.message || '?' }
+  }
+  const remove = async () => {
+    setBusy(true)
+    try {
+      const r = await rest(`/contacts/${id}/delete`, { method: 'POST', body: {} })
+      if (!r?.ok) throw new Error(r?.error || '?')
+      onDeleted()
+    } catch (e) { setNotice(e?.message || '?'); setBusy(false); setAsking(false) }
+  }
+  const { contact, names, error } = state
+  if (!contact) return h('div', { className: 'bt-empty', role: error ? 'alert' : 'status' }, error ? t('customers.load_failed', { error }) : t('setup.loading'))
+  // A new mail changes the time of the last one: then orders and history are loaded again.
+  const refresh = `${contact.last_at}/${contact.received}`
+  return h('div', { className: 'bt-setup' },
+    h('section', null,
+      h('div', { className: 'bt-person' },
+        h('div', null, h('h2', null, contact.name || contact.address), h('div', { className: 'bt-muted' }, [contact.name && contact.address, mailCount(contact.received, t)].filter(Boolean).join(' · ')))),
+      (notice || error) && h('div', { className: 'bt-result', 'data-ok': false, role: 'alert' }, notice || error)),
+    h('section', { 'data-section': 'cases' }, h('h2', null, t('customers.cases')),
+      contact.case_list.map(c => h(CustomerCase, { key: c.id, value: c, names, onSave: save, t }))),
+    h(CustomerOrders, { id, refresh, rest, t }),
+    h(CustomerHistory, { id, refresh, rest, t }),
+    h('div', { className: 'bt-actions', style: { alignItems: 'center' } }, asking
+      ? h(Fragment, null, h('span', { role: 'alert' }, t('customers.delete_ask')),
+        h('button', { type: 'button', className: 'bt-button', disabled: busy, onClick: () => setAsking(false) }, t('card.cancel')),
+        h('button', { type: 'button', className: 'bt-button bt-primary', disabled: busy, onClick: remove }, t('drafts.delete')))
+      : h('button', { type: 'button', className: 'bt-button', onClick: () => setAsking(true) }, t('customers.delete'))))
+}
+
+function CustomersView({ rest, t, active }) {
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [filter, setFilter] = useState('open')
+  const [search, setSearch] = useState('')
+  const [selected, setSelected] = useState('')
+  const [asking, setAsking] = useState(false)
+  const [version, setVersion] = useState(0) // counts finished runs, the open file is loaded again then
+  const reading = useRef(false)
+  const ask = useCallback(async (path, options) => {
+    try {
+      const r = await rest(path, options)
+      if (!r?.ok) throw new Error(r?.error || '?')
+      if (reading.current && !r.running) setVersion(v => v + 1)
+      reading.current = r.running
+      setData(r); setError('')
+      return r
+    } catch (e) {
+      setError(e?.message || '?')
+      return null
+    }
+  }, [rest])
+  const sync = useCallback(start => ask('/contacts/sync', { method: 'POST', body: { start } }), [ask])
+  // Opening the tab reads new mails, but only if the list has been started.
+  useEffect(() => { if (active) ask('/contacts').then(r => { if (r?.started && !r.running) sync(false) }) }, [active, ask, sync])
+  useEffect(() => {
+    if (!active || !data?.running) return
+    const timer = setTimeout(() => ask('/contacts').then(r => { if (!r) setData(now => ({ ...now })) }), 2000)
+    return () => clearTimeout(timer)
+  }, [active, data, ask])
+  const removeAll = async () => {
+    setAsking(false)
+    if (await ask('/contacts/delete_all', { method: 'POST', body: {} })) setSelected('')
+  }
+
+  if (!data?.started) {
+    return h('div', { className: 'bt-editor', hidden: !active }, h(Pane, null,
+      error && h('div', { className: 'bt-card-warning', role: 'alert' }, error),
+      !data && !error && h('div', { className: 'bt-empty', role: 'status' }, t('setup.loading')),
+      data && h('section', { 'data-section': 'start' },
+        h('h2', null, t('customers.start_title')),
+        ['start_intro', 'start_stored', 'start_deleted'].map(key => h('p', { key }, t(`customers.${key}`))),
+        h('div', { className: 'bt-actions' }, h('button', { type: 'button', className: 'bt-button bt-primary', onClick: () => sync(true) }, t('customers.start'))))))
+  }
+  const people = data.contacts
+  const wanted = search.trim().toLowerCase()
+  const count = key => people.filter(CUSTOMER_FILTERS[key]).length
+  // A search looks everywhere, whatever filter is chosen.
+  const list = people.filter(c => (wanted ? `${c.name}\n${c.address}`.toLowerCase().includes(wanted) : CUSTOMER_FILTERS[filter](c)))
+  return h('div', { className: 'bt-drafts', hidden: !active },
+    h('div', { className: 'bt-banner bt-status' },
+      h('div', { className: 'bt-muted', role: 'status' }, data.running ? t('customers.running') : data.last ? t('customers.last', { time: dateLabel(data.last.at) }) : ''),
+      h('button', { type: 'button', className: 'bt-button', disabled: data.running, onClick: () => sync(false) }, t('customers.refresh'))),
+    (error || data.last?.error) && h('div', { className: 'bt-banner', role: 'alert' }, error || t('customers.last_error', { error: data.last.error })),
+    notice && h('div', { className: 'bt-banner', role: 'status' }, notice),
+    h('div', { className: 'bt-layout' },
+      h('section', { className: 'bt-list' },
+        h('div', { className: 'bt-search' }, h('input', { className: 'bt-input', type: 'search', placeholder: t('customers.search'), 'aria-label': t('customers.search'), value: search, onChange: e => setSearch(e.target.value) })),
+        h('div', { className: 'bt-filters' }, Object.keys(CUSTOMER_FILTERS).map(key =>
+          h('button', { key, type: 'button', className: 'bt-tab', 'data-filter': key, 'data-active': !wanted && filter === key, onClick: () => { setFilter(key); setSearch('') } }, `${t(`customers.filter_${key}`)} (${count(key)})`))),
+        h('div', { className: 'bt-scroll' },
+          list.length === 0 && h('div', { className: 'bt-empty' }, t(data.running ? 'customers.running' : 'customers.empty')),
+          list.map(c => h('div', { key: c.id, className: 'bt-mail', 'data-active': selected === c.id },
+            h('button', { type: 'button', className: 'bt-mail-main', 'data-contact': c.id, onClick: () => { setSelected(c.id); setNotice('') } },
+              h('div', { className: 'bt-mail-top' }, h('span', null, c.name || c.address), h('span', { className: 'bt-count' }, mailCount(c.received, t))),
+              h('div', { className: 'bt-subject' }, topicName(data.topic_names, c.topic, t)),
+              h('div', { className: 'bt-date' }, dateLabel(c.last_at)),
+              h('div', { className: 'bt-tags' }, h('span', { className: `bt-count${c.status === 'open' ? ' bt-strong' : ''}` }, t(`customers.status_${c.status}`)),
+                c.test && h('span', { className: 'bt-count' }, t('card.test')),
+                c.cases > 1 && h('span', { className: 'bt-count' }, t('customers.cases_many', { count: c.cases }))))))),
+        h('div', { className: 'bt-delete', style: { borderTop: '1px solid var(--ui-stroke-secondary)', borderBottom: 0 } }, asking
+          ? h(Fragment, null, h('span', { role: 'alert' }, t('customers.delete_all_ask')),
+            h('button', { type: 'button', className: 'bt-button', onClick: () => setAsking(false) }, t('card.cancel')),
+            h('button', { type: 'button', className: 'bt-button bt-primary', onClick: removeAll }, t('drafts.delete')))
+          : h('button', { type: 'button', className: 'bt-button', disabled: data.running, onClick: () => setAsking(true) }, t('customers.delete_all')))),
+      h('main', { className: 'bt-detail' }, selected
+        ? h(CustomerFile, { key: selected, id: selected, version, rest, t, onChanged: () => ask('/contacts'), onDeleted: () => { setSelected(''); setNotice(t('customers.deleted')); ask('/contacts') } })
+        : h('div', { className: 'bt-empty' }, t('customers.select')))))
 }
 
 const EDITORS = { writing: WritingView, topics: TopicsView, signature: SignatureView, setup: SetupView }
@@ -2663,11 +3121,12 @@ function BrieftaubePage({ rest, os }) {
     h('header', { className: 'bt-head' },
       h('div', { className: 'bt-title-block' }, h('h1', null, t('page.title'))),
       h('nav', { className: 'bt-tabs' },
-        ['mailbox', 'drafts', 'writing', 'topics', 'signature', 'setup'].map(key => h('button', { key, className: 'bt-tab', 'data-active': tab === key, onClick: () => open(key) }, t(`tabs.${key}`)))),
+        ['mailbox', 'drafts', 'customers', 'writing', 'topics', 'signature', 'setup'].map(key => h('button', { key, className: 'bt-tab', 'data-active': tab === key, onClick: () => open(key) }, t(`tabs.${key}`)))),
       h(AutomationSwitch, { automation, t })),
     automation.result && h('div', { className: 'bt-banner', role: automation.result.ok ? 'status' : 'alert' }, automation.result.text),
     tab === 'mailbox' && h(MailboxView, { rest, t, onSetup: () => open('setup') }),
     h(DraftsView, { rest, t, active: tab === 'drafts', onSetup: () => open('setup'), target, automation }),
+    h(CustomersView, { rest, t, active: tab === 'customers' }),
     opened.map(key => h('div', { key, className: 'bt-editor', hidden: tab !== key }, h(EDITORS[key], { rest, os, t, automation }))))
 }
 
@@ -2703,6 +3162,11 @@ function watchDrafts(ctx) {
   }
   ctx.setTimeout?.(look, 8000)
   ctx.setInterval(look, 60000)
+  // Copies the mails of customers while the app is open, before they are deleted in the mailbox. Without a customer
+  // list the server refuses, and nothing happens.
+  const copy = () => ctx.rest('/contacts/sync', { method: 'POST', body: {} }).catch(() => {})
+  ctx.setTimeout?.(copy, 20000)
+  ctx.setInterval(copy, 10 * 60000)
 }
 
 export default {

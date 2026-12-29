@@ -56,12 +56,18 @@ def test_every_used_key_exists():
 
 
 def test_dynamic_rule_and_tab_keys_exist():
-    from brieftaube import classify, replies
+    from brieftaube import classify, contacts, replies
 
     en = _keys(json.loads((ROOT / "locales" / "en.json").read_text(encoding="utf-8")))
     js = (ROOT / "desktop" / "plugin.js").read_text(encoding="utf-8")
     for key in replies.TOPIC_RULES:
         label = f"replies.rule_{key}" if key in replies.ORDER_RULES else f"categories.{key}"
         assert label in en and f"'{key}'" in js, key
-    assert {f"tabs.{x}" for x in ("mailbox", "drafts", "writing", "topics", "signature", "setup")} <= en
+    assert {f"tabs.{x}" for x in ("mailbox", "drafts", "customers", "writing", "topics", "signature", "setup")} <= en
     assert {f"categories.{c}" for c in classify.CATEGORIES} <= en
+    stages = {"unpaid", "unshipped", "partly_shipped", "shipped", "delivered", "cancelled", "refunded"}
+    source = (ROOT / "replies.py").read_text(encoding="utf-8")
+    assert set(re.findall(r'"?stage"?(?:: |, days, limit = |, limit = )"(\w+)"', source)) <= stages
+    assert {f"customers.stage_{s}" for s in stages} | {f"customers.status_{s}" for s in contacts.STATUSES} <= en
+    assert {f"customers.filter_{f}" for f in ("open", "complaint", "many", "all")} <= en
+    assert {"photos.heic", "photos.type", "photos.size"} <= en

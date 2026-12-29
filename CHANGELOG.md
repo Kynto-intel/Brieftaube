@@ -3,6 +3,18 @@
 ## Unreleased
 
 ### Added
+- **Customers.** A new tab shows which customers wrote to you, how often, about what and what is still open. A file holds the
+  cases with topic, status, outcome and your note, the orders live from Shopify, and all mails in order. It starts only
+  when you ask for it, and it needs Shopify: a customer is who has an order on the address or names a real order number.
+  Nothing is stored about anyone else. Names, addresses, topics, notes and a copy of each mail are stored on your computer,
+  so a file stays complete when you delete mails in your mailbox. Order data are not stored. A case is deleted 12 months
+  after its last mail, and you can delete one file or all of them at any time.
+- **Photos of customers** in the mailbox, next to the draft and in the customer's file, loaded when you click. PNG, JPG and
+  WebP. Photos pasted into the text without a file name are now recognised too.
+- **Buttons for open points.** Where the reply says "please check", the draft asks you: yes, no or your own words. The reply is
+  then written again to fit. A mere note can be taken out with a click. Nothing is sent by this.
+- **The model knows the earlier mails of a case** (at most 3, shortened) if you use the customer files, so it does not ask
+  again for photos it already got. Only if the answer goes back to the sender's own address. The privacy details show it.
 - **A switch for the automation** at the top right of the page, visible in every tab. It works at once, without saving.
 - **Customers who ordered with another e-mail address.** If the mail names the order number and the address of the order,
   the order is used. Otherwise the reply asks for that address, and a button on the draft lets you assign the order to
@@ -30,6 +42,8 @@
   Every reply is now written in a Hermes process of its own, which takes a few seconds longer.
 
 ### Fixed
+- **Brieftaube could drop out while Hermes was running** ("Duplicate AuxiliaryTask"). When Hermes loaded its plugins again,
+  for example after an update of another plugin, Brieftaube refused to load a second time.
 - **Updates that seemed to do nothing.** A running Hermes only loads a plugin again if a file in `dashboard/` changed, so
   most changes only worked after a restart. Now each change of the code is noticed for the page. The automation and the
   tools in the chat still need the restart.

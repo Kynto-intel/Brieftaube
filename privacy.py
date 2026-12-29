@@ -7,7 +7,6 @@ of the data. The fingerprint tells whether it was the same as what the page show
 
 from __future__ import annotations
 
-import hashlib
 import json
 import time
 
@@ -23,8 +22,7 @@ def _path():
     return runtime.data_dir() / "privacy.json"
 
 
-def _hash(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()[:32]
+_hash = drafts.fingerprint
 
 
 def _key(mail: dict) -> str:
@@ -71,7 +69,7 @@ def logged(complete, mail: dict, via: str, note: str = ""):
 
 def describe(mail: dict, shopify_factory=prepare.shopify) -> dict:
     """Everything the page shows for one mail. Looks up the order like a reply would, but calls no model."""
-    case, setup_error = prepare.build(mail, shopify_factory)
+    case, setup_error = prepare.build(mail, shopify_factory, history=True)
     system, user = (m["content"] for m in writer.messages(case, may_skip=False))
     log = _change(lambda mails: None)
     lookup, text = case["lookup"], case["mail"]["text_without_quotes"]

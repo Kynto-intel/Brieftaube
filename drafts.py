@@ -8,6 +8,7 @@ A test draft (``case_summary.test``) can only go to the admin address the test m
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -60,10 +61,14 @@ def read_json(path: Path):
 
 
 def write_json(path: Path, data: dict) -> None:
+    write_bytes(path, json.dumps(data, ensure_ascii=False, indent=1).encode("utf-8"))
+
+
+def write_bytes(path: Path, data: bytes) -> None:
     """Replace the whole file at once, so nobody ever reads half of it."""
     tmp = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
     try:
-        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        tmp.write_bytes(data)
         patient(lambda: os.replace(tmp, path))
     finally:
         tmp.unlink(missing_ok=True)
@@ -94,6 +99,10 @@ def file_lock(path: Path, stale: float = 120, wait: float = 10):
     finally:
         os.close(fd)
         path.unlink(missing_ok=True)
+
+
+def fingerprint(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()[:32]
 
 
 def new_id() -> str:
@@ -359,8 +368,9 @@ class Store:
         found = [d["confirmed"] for d in self._all_drafts() if isinstance(d.get("confirmed"), dict)]
         return [n for c in found if c.get("sender") == _sender(mail) for n in c.get("orders") or []]
 
-    def begin_rewrite(self, draft_id: str) -> dict:
-        """Mark a draft as being written again. A discarded one is open again from here on."""
+    def begin_rewrite(self, draft_id: str, answers=None) -> dict:
+        """Mark a draft as being written again. A discarded one is open again from here on. ``answers``: what the shop
+        owner has checked. It stays with the draft, so the next version knows it too."""
         with _LOCK, self._file_lock("create"), self._file_lock(draft_id):
             draft = self.get(draft_id)
             if draft["status"] not in ("draft", "discarded"):
@@ -374,6 +384,8 @@ class Store:
                 raise DraftExists(others[0])
             draft["status"] = "draft"
             draft["error"] = ""
+            if answers is not None:
+                draft["answers"] = answers
             draft["rewrite"] = {"state": "running", "token": new_id(), "started_ts": _now()}
             return self._save(draft)
 

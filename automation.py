@@ -12,7 +12,7 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from . import drafts, mailcore, prepare, privacy, runtime, writer
+from . import contacts, drafts, mailcore, prepare, privacy, runtime, writer
 
 FOLDER = "INBOX"
 MINUTES = (5, 10, 15, 30, 60)
@@ -87,7 +87,7 @@ def _log(state: dict, mail: dict, outcome: str, reason: str = "") -> None:
 def handle_mail(mail: dict, folder: str, complete, store, shopify_factory, requested: bool) -> dict:
     """One mail: {"outcome": drafted | skipped | exists, "reason", "draft_id"}.
     Raises on anything that may work on the next try. ``requested``: the user asked for this mail."""
-    ready = prepare.prepare(mail, folder, store, shopify_factory)
+    ready = prepare.prepare(mail, folder, store, shopify_factory, history=True)
     case = ready["case"]
     if ready["existing"]:
         return {"outcome": "exists"}
@@ -279,6 +279,8 @@ def request(jobs, uid=None, folder: str = FOLDER) -> dict:
 
 def cli_run(complete) -> str:
     """One run for the scheduled job. Returns what went wrong, or an empty text."""
+    if config()["enabled"]:
+        contacts.refresh()  # first, so that a reply knows the earlier mails of its case
     try:
         return check(complete)["error"]
     except Busy:

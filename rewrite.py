@@ -9,7 +9,7 @@ from __future__ import annotations
 import contextvars
 import threading
 
-from . import cases, drafts, mailcore, prepare, privacy, runtime, writer
+from . import cases, contacts, drafts, mailcore, prepare, privacy, replies, runtime, writer
 
 MAX_NOTE = 500
 
@@ -26,13 +26,13 @@ def clean_note(value) -> str:
     return note
 
 
-def start(draft_id: str, note="", *, complete, confirm=(), store=None, spawn=_spawn, mail=mailcore,
+def start(draft_id: str, note="", *, complete, confirm=(), answers=(), store=None, spawn=_spawn, mail=mailcore,
           shopify_factory=prepare.shopify) -> dict:
     """Begin a new version of a draft and return at once. The old text stays until the new one is there.
-    ``confirm``: withheld orders the user says belong to this customer."""
+    ``confirm``: withheld orders the user says belong to this customer. ``answers``: open points the user has checked."""
     store = store or drafts.default_store()
     note = clean_note(note)
-    draft = store.begin_rewrite(draft_id)
+    draft = store.begin_rewrite(draft_id, replies.clean_answers(answers, store.get(draft_id)))
     token = draft["rewrite"]["token"]
 
     def job():
@@ -50,16 +50,20 @@ def start(draft_id: str, note="", *, complete, confirm=(), store=None, spawn=_sp
 
 def _write(store, draft, token, note, complete, mail, shopify_factory, confirm=()) -> None:
     source = draft["source"]
-    original = mail.read_mail(uid=source["uid"], folder=source.get("folder") or "INBOX", mark_seen=False)
+    # The copy first: the mail may have been deleted in the mailbox in the meantime.
+    original = contacts.kept(draft) or mail.read_mail(uid=source["uid"], folder=source.get("folder") or "INBOX", mark_seen=False)
     if draft.get("in_reply_to") and (original.get("message_id") or "") != draft["in_reply_to"]:
         raise drafts.DraftError("The original mail is no longer in this folder.")  # the server renumbered it
     if confirm:
         store.confirm_orders(draft["id"], confirm, original)
-    ready = prepare.prepare(original, source.get("folder") or "INBOX", store, shopify_factory)
+    contacts.refresh()
+    ready = prepare.prepare(original, source.get("folder") or "INBOX", store, shopify_factory, history=True)
     prepare.require_order_data(ready)
     case = ready["case"]
-    out = writer.write(case, privacy.logged(complete, original, "page", note), may_skip=False, note=note)
-    summary = {**cases.case_summary(case), "unsupported": writer.unsupported(out, case, note)}
+    answers = draft.get("answers") or []
+    hint = " ".join([note, *(a["answer"] for a in answers)]).strip()
+    out = writer.write(case, privacy.logged(complete, original, "page", hint), may_skip=False, note=note, answers=answers)
+    summary = {**cases.case_summary(case), "unsupported": writer.unsupported(out, case, hint)}
     store.finish_rewrite(draft["id"], token, body=out["reply"], subject=out["subject"], case_id=ready["case_id"], case_summary=summary)
 
 

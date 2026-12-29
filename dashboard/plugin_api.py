@@ -48,6 +48,7 @@ rewrite = importlib.import_module(f"{_PKG}.rewrite")
 model = importlib.import_module(f"{_PKG}.model")
 writer = importlib.import_module(f"{_PKG}.writer")
 privacy = importlib.import_module(f"{_PKG}.privacy")
+contacts = importlib.import_module(f"{_PKG}.contacts")
 logo = importlib.import_module(f"{_PKG}.logo")
 
 _routes = APIRouter()
@@ -140,6 +141,15 @@ async def get_mail_privacy(uid: str, folder: str = "INBOX"):
     """What the plugin does with this mail and what a model gets. Asks Shopify, but no model."""
     try:
         return await _run(_privacy, uid, folder)
+    except Exception as e:
+        return _fail(e)
+
+
+@_routes.get("/mail/{uid}/image/{index}")
+async def get_mail_image(uid: str, index: int, folder: str = "INBOX"):
+    """One picture of a mail, loaded when the user wants to see it."""
+    try:
+        return await _run(mailcore.mail_image, uid, folder, index)
     except Exception as e:
         return _fail(e)
 
@@ -652,6 +662,88 @@ async def get_model_test():
         return _fail(e)
 
 
+# ------------------------------------------------------------------------------- customers
+
+def _contacts(data: dict) -> dict:
+    return {"ok": True, **data, "topic_names": replies.topic_names(runtime.settings())}
+
+
+@_routes.get("/contacts")
+async def get_contacts():
+    try:
+        return await _run(lambda: _contacts(contacts.overview()))
+    except Exception as e:
+        return _fail(e)
+
+
+@_routes.post("/contacts/sync")
+async def post_contacts_sync(body: dict | None = None):
+    """Read new mails into the customer files. ``start`` is the user's yes to have such files at all."""
+    try:
+        first = (body or {}).get("start") is True
+        return await _run(lambda: _contacts(contacts.start_sync(first)))
+    except Exception as e:
+        return _fail(e)
+
+
+@_routes.post("/contacts/delete_all")
+async def post_contacts_delete_all():
+    try:
+        await _run(contacts.delete_all)
+        return await _run(lambda: _contacts(contacts.overview()))
+    except Exception as e:
+        return _fail(e)
+
+
+@_routes.get("/contacts/{contact}")
+async def get_contact(contact: str):
+    try:
+        return await _run(lambda: _contacts({"contact": contacts.details(contact)}))
+    except Exception as e:
+        return _fail(e)
+
+
+@_routes.get("/contacts/{contact}/mails")
+async def get_contact_mails(contact: str):
+    try:
+        return {"ok": True, **await _run(contacts.mails_of, contact)}
+    except Exception as e:
+        return _fail(e)
+
+
+@_routes.get("/contacts/{contact}/orders")
+async def get_contact_orders(contact: str):
+    try:
+        return {"ok": True, **await _run(contacts.orders_of, contact)}
+    except Exception as e:
+        return _fail(e)
+
+
+@_routes.get("/contacts/{contact}/mails/{mail_id}/image/{index}")
+async def get_contact_image(contact: str, mail_id: str, index: int):
+    try:
+        return await _run(contacts.picture, contact, mail_id, index)
+    except Exception as e:
+        return _fail(e)
+
+
+@_routes.post("/contacts/{contact}/save")
+async def post_contact_save(contact: str, body: dict):
+    try:
+        return await _run(lambda: _contacts({"contact": contacts.save(contact, body or {})}))
+    except Exception as e:
+        return _fail(e)
+
+
+@_routes.post("/contacts/{contact}/delete")
+async def post_contact_delete(contact: str):
+    try:
+        await _run(contacts.delete, contact)
+        return {"ok": True}
+    except Exception as e:
+        return _fail(e)
+
+
 # --------------------------------------------------------------------------------- drafts
 
 def _needs_check(draft: dict) -> bool:
@@ -679,6 +771,7 @@ def _public(draft: dict) -> dict:
             "sent_at", "error", "after_send")
     out = {k: draft.get(k) for k in keys}
     out["needs_check"] = draft.get("status") == "draft" and _needs_check(draft)
+    out["checks"] = replies.open_checks(draft.get("body")) if draft.get("status") == "draft" else []
     out["source"] = draft.get("source")
     out["test"] = bool(drafts.test_recipient(draft))
     out["topic_names"] = replies.topic_names(runtime.settings())
@@ -697,6 +790,37 @@ def _public(draft: dict) -> dict:
 async def get_draft(draft_id: str):
     try:
         return await _run(lambda: _public(_store().get(draft_id)))
+    except Exception as e:
+        return _fail(e)
+
+
+def _original(draft_id: str) -> dict:
+    """The mail a draft answers: the copy in the customer file, or else from the mailbox."""
+    draft = _store().get(draft_id)
+    source, copy = draft.get("source") or {}, contacts.kept(draft)
+    if copy:
+        return {"ok": True, **{k: v for k, v in copy.items() if k != "raw"}}
+    return mailcore.read_mail(source.get("uid"), source.get("folder") or "INBOX", mark_seen=False)
+
+
+def _original_image(draft_id: str, index: int) -> dict:
+    draft = _store().get(draft_id)
+    source, copy = draft.get("source") or {}, contacts.kept(draft)
+    return mailcore.picture(copy["raw"], index) if copy else mailcore.mail_image(source.get("uid"), source.get("folder") or "INBOX", index)
+
+
+@_routes.get("/draft/{draft_id}/original")
+async def get_draft_original(draft_id: str):
+    try:
+        return await _run(_original, draft_id)
+    except Exception as e:
+        return _fail(e)
+
+
+@_routes.get("/draft/{draft_id}/original/image/{index}")
+async def get_draft_original_image(draft_id: str, index: int):
+    try:
+        return await _run(_original_image, draft_id, index)
     except Exception as e:
         return _fail(e)
 
@@ -742,7 +866,22 @@ async def post_rewrite(draft_id: str, body: dict | None = None):
     """Start a new version and return at once; the page asks for the draft until ``rewriting`` is false."""
     try:
         return await _run(lambda: _public(rewrite.start(
-            draft_id, (body or {}).get("note"), complete=model.complete, confirm=_numbers(body))))
+            draft_id, (body or {}).get("note"), complete=model.complete, confirm=_numbers(body),
+            answers=(body or {}).get("answers") or [])))
+    except Exception as e:
+        return _fail(e)
+
+
+def _drop_check(draft_id: str, mark: str) -> dict:
+    store = _store()
+    return store.update(draft_id, body=replies.drop_check(store.get(draft_id)["body"], mark))
+
+
+@_routes.post("/draft/{draft_id}/drop_check")
+async def post_drop_check(draft_id: str, body: dict):
+    """Take out one mark the user has dealt with. Sends nothing."""
+    try:
+        return await _run(lambda: _public(_drop_check(draft_id, (body or {}).get("mark"))))
     except Exception as e:
         return _fail(e)
 

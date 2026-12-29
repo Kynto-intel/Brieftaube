@@ -148,7 +148,7 @@ def build_case(mail: dict, settings: dict, shopify, signature: bool = False, con
             "subject": subject,
             "date": mail.get("date"),
             "text_without_quotes": text,
-            "attachments": [a.get("name") for a in mail.get("attachments") or []],
+            "attachments": [a.get("name") for a in mail.get("attachments") or [] if not a.get("nameless")],
         },
         "customer_name": name,
         "customer_name_from": name_source,

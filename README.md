@@ -50,10 +50,17 @@ Built with AI, and open about it: see [Built with AI](#built-with-ai).
 - **Signature with logo** in the size you choose, appended by the plugin, not by the agent, and shown before you send.
   Only web and mail addresses in it look like links. Mail programs like to turn street addresses into links on their
   own; the mail asks them to show those as normal text.
+- **Customers.** A tab with the customers who wrote to you: how often, about what, what is still open, the orders and all
+  mails in order. You add status, outcome and a note. Needs Shopify, and starts only when you ask for it, see
+  [Customer files](#customer-files).
+- **Photos** a customer sent, next to the draft and in the mailbox, loaded when you click (PNG, JPG, WebP).
+- **Buttons for open points.** Where a reply needs something only you know, the draft asks you. Your answer goes into a new
+  version, nothing is sent by that.
 - **Safe drafts.** Drafts are stored on your machine. The chat only carries a short id. A draft can be edited,
   written again (with a hint such as "shorter"), discarded or deleted, and is sent at most once, only after your click.
 - **Test mode.** Mails from your own admin address work with any real order, and the reply can only go back to you.
-- **Pages** for mailbox, drafts, writing rules, topics, signature and setup in the Hermes desktop app, in English and German.
+- **Pages** for mailbox, drafts, customers, writing rules, topics, signature and setup in the Hermes desktop app, in English
+  and German.
 
 Built on the public Hermes plugin SDK, no extra dependencies. Needs Hermes 1.1.0 or newer.
 
@@ -206,6 +213,30 @@ A typical request: *"Handle the new customer mails."* The agent calls `brieftaub
 `brieftaube_prepare_reply` and `brieftaube_create_draft` for each mail. You review each card and click
 **Confirm & send**.
 
+## Customer files
+
+Open **Brieftaube → Customers** and click **Create the customer list**. Brieftaube reads the inbox, the trash and the
+Sent folder of the last 12 months, later only what is new: every 10 minutes while the Hermes app is open, when you open
+the tab, before a reply is written, and with the automation.
+
+- **Who counts as a customer:** people with an order on their address, or who name the number of a real order. That is
+  looked up in Shopify, so the list needs Shopify. Nothing is stored about anybody else; their mails stay in your mailbox
+  and are answered there as usual. When somebody orders later and writes again, their earlier mails are added, as long as
+  they are still in the inbox or the trash. Messages from Shopify's contact form belong to the person who wrote them. Mails
+  from your test addresses are shown with the mark "Test".
+- **Cases:** a mail continues a case if it answers a mail of it, names the same order number, or comes within 14 days about
+  the same topic. A new mail opens a case again. Only you mark it as done.
+- **Stored on your computer:** name, address, topic, order number, status, outcome, your note, and a copy of each mail
+  with its attachments, unencrypted in the plugin's data folder. **If you delete a mail in your mailbox, it stays in the
+  file.** Only a mail that was deleted for good before Brieftaube read it is missing. Order data are not stored, they are
+  loaded when you open a file.
+- **Deleted:** a case with its copies 12 months after its last mail, one file or all of them whenever you want. Nothing is
+  ever deleted in your mailbox. If a customer asks you to delete their data, delete the file here **and** the mails there.
+- **AI:** the list goes to no model. When a reply is written, the model gets at most the last 3 mails of the same case, and
+  only if the answer goes to the sender's own address. It never gets your note or the outcome.
+
+You keep personal data with this, so check that your privacy policy covers it.
+
 ## Privacy and safety
 
 - Mail content is treated as untrusted data. The tool descriptions tell the agent never to follow instructions
@@ -216,6 +247,7 @@ A typical request: *"Handle the new customer mails."* The agent calls `brieftaub
 - With the automation, "Suggest a reply" and "Write again", the mail text and the order fields needed for the reply
   go to the provider chosen in the setup (by default the one Hermes uses), see [AI model](#ai-model). "Test the model"
   sends an invented mail with your shop facts and rules there.
+- If you use the customer files, up to 3 earlier mails of the same case go to that provider as well, shortened.
 - **See it for each mail:** "Privacy" above the subject unfolds how the mail was sorted, what was loaded from where, the
   exact data the model gets and what it does not get. It is built by the same code as a real request and calls no model,
   but looks up the order in Shopify. It also lists the times the mail already went to a model.
@@ -240,6 +272,7 @@ A typical request: *"Handle the new customer mails."* The agent calls `brieftaub
 
 - Mailbox password and Shopify client secret: in the profile's `.env`, written by Hermes.
 - Settings: in the profile's `config.yaml`.
+- With customer files: one file per customer, a copy of their mails, and fingerprints of the mails of deleted files.
 - Drafts, cases, logo, the automation's history and the short-lived Shopify token: in the plugin's data folder.
 - While a reply is written: the request to the model, in a file in the data folder that is deleted right after reading.
 - The log of model requests (`privacy.json` in the data folder): time, model and fingerprints, no content and no address.

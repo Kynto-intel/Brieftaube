@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from . import cases, drafts, replies, runtime, shopify_client
+from . import cases, contacts, drafts, replies, runtime, shopify_client
 
 
 def shopify():
@@ -17,8 +17,9 @@ def require_order_data(ready: dict) -> None:
         raise shopify_client.ShopifyError("Shopify: " + str(problem))
 
 
-def build(mail: dict, shopify_factory=shopify, store=None) -> tuple[dict, str]:
-    """(case, setup_error) for one mail. Stores nothing."""
+def build(mail: dict, shopify_factory=shopify, store=None, history: bool = False) -> tuple[dict, str]:
+    """(case, setup_error) for one mail. Stores nothing. ``history``: with the earlier mails of the same case, for the
+    model that writes the reply. The tools of the chat do not ask for it."""
     settings = runtime.settings()
     client, setup_error = None, ""
     try:
@@ -30,12 +31,20 @@ def build(mail: dict, shopify_factory=shopify, store=None) -> tuple[dict, str]:
                             confirmed=(store or drafts.default_store()).confirmed_orders(mail))
     if setup_error:
         case["notes"].append("Shopify setup error: " + setup_error)
+    if history and case["classification"]["primary"] != "not_customer":
+        try:
+            earlier = contacts.history(mail)
+        except Exception as e:  # a reply without the history is better than none
+            earlier = []
+            case["notes"].append("Earlier mails could not be loaded: " + str(e)[:200])
+        if earlier:
+            case["history"] = earlier
     return case, setup_error
 
 
-def prepare(mail: dict, folder: str, store, shopify_factory=shopify) -> dict:
+def prepare(mail: dict, folder: str, store, shopify_factory=shopify, history: bool = False) -> dict:
     """{case_id, case, existing, setup_error}. ``existing``: status of a draft this mail already has."""
-    case, setup_error = build(mail, shopify_factory, store)
+    case, setup_error = build(mail, shopify_factory, store, history)
     existing = store.source_status().get((str(mail.get("uid")), str(mail.get("folder") or folder)))
     store.cleanup()
     case_id = store.save_case({"reply": cases.reply_context(mail), "summary": cases.case_summary(case)})

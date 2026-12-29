@@ -110,6 +110,8 @@ def brieftaube_complete(ctx: CliContext, args) -> CliResult:
 def setup(ctx: SetupContext) -> None:
     """The model slot for the replies depends on the profile: it takes the model chosen on the Brieftaube
     page, empty means the model Hermes uses. Hermes reads this once per process, see model.py."""
+    if any(item.name == writer.TASK_KEY for item in plugin.extensions):
+        return  # Hermes loads its plugins again while it runs, for example after an update of another one
     with runtime.using(ctx.services):
         defaults = writer.slot_defaults(runtime.setting("writer"))
     plugin.auxiliary_task(writer.TASK_KEY, display_name="Brieftaube", defaults=defaults,

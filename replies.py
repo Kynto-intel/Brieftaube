@@ -21,6 +21,7 @@ import os
 import re
 import struct
 import uuid
+from difflib import SequenceMatcher
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -50,8 +51,69 @@ KEYWORD_LENGTH = (3, 60)
 CHECK_MARK = re.compile(r"\[\s*(?:bitte\s+prüfen|please\s+check)\b", re.I)
 
 
+_CHECK = re.compile(r"\[\s*(?:bitte\s+prüfen|please\s+check)\b\s*:?\s*([^\[\]]*)\]", re.I)
+_OPEN_QUESTION = re.compile(r"(?:wo|wann|was|wie|wer|wen|wem|warum|wieso|weshalb|wohin|woher|welche[rsnm]?|where|when|what|how|"
+                            r"who|why|which)\b", re.I)
+ANSWERS_MAX = 10
+ANSWER_MAX = 300
+
+
 class ReplySettingsError(ValueError):
     """A value from the settings form is not acceptable."""
+
+
+def open_checks(text: str) -> list[dict]:
+    """The marks the shop owner has to settle: {mark, question, kind}. ``yes_no`` and ``open`` are questions, ``note`` is
+    a remark that can simply be taken out."""
+    out = {}
+    for found in _CHECK.finditer(str(text or "")):
+        question = " ".join(found[1].split())
+        kind = "note" if not question.endswith("?") else "open" if _OPEN_QUESTION.match(question) else "yes_no"
+        out.setdefault(question, {"mark": found[0], "question": question, "kind": kind})
+    return list(out.values())
+
+
+def drop_check(text: str, mark: str) -> str:
+    """The text without this mark."""
+    if not _CHECK.fullmatch(str(mark or "")) or mark not in text:
+        raise ReplySettingsError("This mark is no longer in the draft.")
+    text = re.sub(re.escape(mark) + r"[.!]?", "", text)
+    return re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]+(?=\n|$)", "", re.sub(r"(?<=\S)[ \t]{2,}", " ", text))).strip()
+
+
+def _same_question(a: str, b: str) -> bool:
+    """A model does not always repeat a question word by word."""
+    a, b = (" ".join(re.findall(r"\w+", x.casefold())) for x in (a, b))
+    return a == b or SequenceMatcher(None, a, b).ratio() >= 0.8
+
+
+def settle(text: str, answers) -> str:
+    """A writing rule in which the marks the shop owner has answered are replaced by the answer."""
+    def answer(mark):
+        found = next((a for a in answers if _same_question(a["question"], mark[1])), None)
+        return f"(SETTLED: {found['question']} Answer: {found['answer']})" if found else mark[0]
+    return _CHECK.sub(answer, text)
+
+
+def asked_again(text: str, answers) -> bool:
+    return any(_same_question(a["question"], c["question"]) for c in open_checks(text) for a in answers)
+
+
+def clean_answers(value, draft: dict) -> list[dict]:
+    """[{question, answer}]: what is known already plus the new ones. Only questions the draft really asks."""
+    known = {a["question"]: a["answer"] for a in draft.get("answers") or []}
+    if not isinstance(value, (list, tuple)):
+        raise ReplySettingsError("answers: expected a list")
+    asked = {c["question"] for c in open_checks(draft.get("body"))} | set(known)
+    for item in value:
+        item = item if isinstance(item, dict) else {}
+        question, answer = str(item.get("question") or ""), " ".join(str(item.get("answer") or "").split())
+        if question not in asked:
+            raise ReplySettingsError("This question is no longer in the draft.")
+        if not answer or len(answer) > ANSWER_MAX:
+            raise ReplySettingsError(f"answer: 1 to {ANSWER_MAX} characters")
+        known[question] = answer
+    return [{"question": q, "answer": a} for q, a in list(known.items())[-ANSWERS_MAX:]]
 
 
 def _text(value, limit: int, field: str) -> str:
