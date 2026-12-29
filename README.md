@@ -19,6 +19,27 @@ only) and hands the agent a ready case. The agent only writes the reply text. No
 
 Built with AI, and open about it: see [Built with AI](#built-with-ai).
 
+![Mailbox with an open customer mail and photos](docs/screenshots/mailbox.png)
+
+<details>
+<summary>More screenshots</summary>
+
+**Draft:** where the model cannot know something, it asks you instead of guessing.
+
+![Draft with open points to settle](docs/screenshots/draft.png)
+
+**Customers:** the orders and all mails in order.
+
+![Customer file with order and history](docs/screenshots/customer.png)
+
+**Topics:** your rules for each kind of mail.
+
+![Rules for each topic](docs/screenshots/topics.png)
+
+</details>
+
+All names, addresses and orders in the screenshots are invented.
+
 ## What it does
 
 - **Any IMAP mailbox.** Presets for IONOS, Gmail, GMX, WEB.DE, STRATO, iCloud and Yahoo, or your own server
@@ -72,9 +93,9 @@ hermes plugins install Kynto-intel/Brieftaube --enable
 
 Restart Hermes if it asks you to. The desktop app then shows **Brieftaube** in the sidebar.
 
-**Known issue in Hermes:** with a profile other than the default one, the Brieftaube pages can fail with
-`502 ... could not run in this profile's plugin host`. The cause is in Hermes itself, see
-[hermes-agent#174894](https://github.com/NousResearch/hermes-agent/issues/174894).
+**Pages fail with `502 ... could not run in this profile's plugin host`?** That was a bug in Hermes 1.1.0 and 1.1.1 with
+profiles other than the default one, see [hermes-agent#174894](https://github.com/NousResearch/hermes-agent/issues/174894)
+(closed). Update Hermes.
 
 ## Set up your mailbox
 

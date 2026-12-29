@@ -1542,7 +1542,7 @@ const PAGE_CSS = `
 .bt-mail-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0;font-size:13px}
 .bt-mail-top>span:first-child{overflow:hidden;min-width:0;text-overflow:ellipsis;white-space:nowrap;font-weight:560}
 .bt-subject{overflow:hidden;margin-top:1px;color:var(--ui-text-secondary);text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
-.bt-date{flex:none;color:var(--ui-text-tertiary);font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bt-date{flex:none;margin-left:auto;color:var(--ui-text-tertiary);font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bt-date.bt-subject{color:var(--ui-text-tertiary)}
 .bt-unread .bt-mail-top>span:first-child{font-weight:720}
 .bt-unread .bt-subject{color:var(--ui-text-primary);font-weight:600}

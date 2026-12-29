@@ -149,3 +149,11 @@ def test_parse_message_html_only():
 def test_test_connection_without_values():
     res = mailcore.test_connection(providers.resolve({}))
     assert res["ok"] is False and "Missing" in res["imap"]["error"]
+
+
+@pytest.mark.parametrize("header, expected", [
+    ("Tue, 29 Dec 2026 19:45:00 -0000", "2026-12-29T19:45:00+00:00"),  # UTC, the sender's own zone is unknown (RFC 5322)
+    ("Tue, 29 Dec 2026 20:45:00 +0100", "2026-12-29T20:45:00+01:00"),
+])
+def test_date_always_names_its_time_zone(header, expected):
+    assert mailcore._date_iso(header) == expected

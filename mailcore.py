@@ -16,6 +16,7 @@ import time
 from email import policy
 from email.message import EmailMessage
 from email.parser import BytesParser
+from datetime import timezone
 from email.utils import formatdate, getaddresses, make_msgid, parseaddr, parsedate_to_datetime
 from html.parser import HTMLParser
 
@@ -276,7 +277,9 @@ def _date_iso(value):
     if not value:
         return None
     try:
-        return parsedate_to_datetime(str(value)).isoformat()
+        date = parsedate_to_datetime(str(value))
+        # "-0000" means UTC, but Python returns it without a zone, and the page would read it as local time.
+        return (date if date.tzinfo else date.replace(tzinfo=timezone.utc)).isoformat()
     except Exception:
         return str(value)
 
