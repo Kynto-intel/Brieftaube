@@ -24,13 +24,15 @@
   `config.yaml`; there they can now also be a plain list without weights. "New rule" is at the bottom of the list.
 - **AI model** has its own section in the setup. It says whether a model runs on this computer or where the mail goes, and
   "Test the model" lets it answer an invented customer mail.
-- **Privacy details for each mail.** A section to unfold above the subject shows how the mail was sorted and by which
+- **Privacy details for each mail.** A section to unfold below the mail shows how the mail was sorted and by which
   words, what is loaded from the mail server and Shopify, the exact data a model gets, on which computer it runs, and
   what it does not get. Opening it calls no model.
 - A log of when a mail went to a model, and to which one. It holds no content and no address, and starts with this version.
 - The size of the logo in the signature can be set with a slider next to the preview, which shows the real size.
 
 ### Changed
+- **A new look for all pages**, in light and dark: calm surfaces instead of lines, initials for senders, short dates, clear
+  buttons and coloured states. In a narrow window the list and the open mail take turns. It follows the colours of Hermes.
 - **Payment methods and shop facts** moved from "Setup" to "Writing rules", as a model gets them for every reply. Your
   entries stay as they are.
 - Writing rules, signature and setup look like the mailbox and "Topics": a list on the left with the current state of each

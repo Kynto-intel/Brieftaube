@@ -24,14 +24,11 @@
     "all": "Alle Mails"
   },
   "mailbox": {
-    "summary": "{total} Mails in {folder}",
     "unread": "{count} ungelesen",
     "refresh": "Aktualisieren",
     "compose": "Schreiben",
     "resume": "Entwurf fortsetzen",
-    "folders": "Ordner",
     "loading_folders": "Ordner werden geladen…",
-    "mails": "Mails",
     "unread_only": "Ungelesen",
     "loading_mails": "Mails werden geladen…",
     "empty_unread": "Keine ungelesenen Mails.",
@@ -39,7 +36,6 @@
     "newer": "Neuere",
     "older": "Ältere",
     "range": "{from} bis {to} von {total}",
-    "no_mails": "0 Mails",
     "new_count": "{count} neu",
     "select_mail": "Mail auswählen, um sie zu lesen.",
     "loading_mail": "Mail wird geladen…",
@@ -58,7 +54,6 @@
     "send_failed": "Versand fehlgeschlagen.",
     "moved_to_trash": "Mail wurde in den Papierkorb verschoben.",
     "move_failed": "Verschieben fehlgeschlagen.",
-    "trash_title": "In den Papierkorb verschieben",
     "trash_label": "Mail von {sender} in den Papierkorb verschieben",
     "original": "Ursprüngliche Nachricht",
     "draft_kept": "Entwurf gespeichert.",
@@ -69,7 +64,9 @@
     "suggest_exists": "Für diese Mail gibt es schon einen Entwurf. Du findest ihn im Reiter Entwürfe.",
     "answered": "Diese Mail hast du schon beantwortet. Noch eine Antwort schreiben?",
     "answer_again": "Ja, neu schreiben",
-    "show_sent": "Gesendete Antwort ansehen"
+    "show_sent": "Gesendete Antwort ansehen",
+    "all": "Alle",
+    "back": "Zurück"
   },
   "setup": {
     "mail_title": "Mailkonto",

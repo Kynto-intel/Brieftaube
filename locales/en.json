@@ -24,14 +24,11 @@
     "all": "All mail"
   },
   "mailbox": {
-    "summary": "{total} mails in {folder}",
     "unread": "{count} unread",
     "refresh": "Refresh",
     "compose": "Write",
     "resume": "Continue draft",
-    "folders": "Folders",
     "loading_folders": "Loading folders…",
-    "mails": "Mails",
     "unread_only": "Unread",
     "loading_mails": "Loading mails…",
     "empty_unread": "No unread mails.",
@@ -39,7 +36,6 @@
     "newer": "Newer",
     "older": "Older",
     "range": "{from}–{to} of {total}",
-    "no_mails": "0 mails",
     "new_count": "{count} new",
     "select_mail": "Select a mail to read it.",
     "loading_mail": "Loading mail…",
@@ -58,7 +54,6 @@
     "send_failed": "Sending failed.",
     "moved_to_trash": "Mail was moved to the trash.",
     "move_failed": "Moving failed.",
-    "trash_title": "Move to trash",
     "trash_label": "Move the mail from {sender} to the trash",
     "original": "Original message",
     "draft_kept": "Draft kept.",
@@ -69,7 +64,9 @@
     "suggest_exists": "There already is a draft for this mail. You find it in the Drafts tab.",
     "answered": "You already answered this mail. Write another reply?",
     "answer_again": "Yes, write again",
-    "show_sent": "Show the sent reply"
+    "show_sent": "Show the sent reply",
+    "all": "All",
+    "back": "Back"
   },
   "setup": {
     "mail_title": "Mail account",

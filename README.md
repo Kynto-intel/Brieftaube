@@ -248,7 +248,7 @@ You keep personal data with this, so check that your privacy policy covers it.
   go to the provider chosen in the setup (by default the one Hermes uses), see [AI model](#ai-model). "Test the model"
   sends an invented mail with your shop facts and rules there.
 - If you use the customer files, up to 3 earlier mails of the same case go to that provider as well, shortened.
-- **See it for each mail:** "Privacy" above the subject unfolds how the mail was sorted, what was loaded from where, the
+- **See it for each mail:** "Privacy" below the mail unfolds how the mail was sorted, what was loaded from where, the
   exact data the model gets and what it does not get. It is built by the same code as a real request and calls no model,
   but looks up the order in Shopify. It also lists the times the mail already went to a model.
 - In the chat the model of the chat gets more: also the sender's address, and with lists the sender and subject of

@@ -218,27 +218,26 @@ const LOCALES = /* LOCALES:BEGIN */{
       "write_anyway": "Trotzdem Entwurf schreiben"
     },
     "mailbox": {
+      "all": "Alle",
       "answer_again": "Ja, neu schreiben",
       "answered": "Diese Mail hast du schon beantwortet. Noch eine Antwort schreiben?",
       "attachments": "Anhänge: {list}",
+      "back": "Zurück",
       "back_to_message": "Zur Nachricht",
       "compose": "Schreiben",
       "discard": "Entwurf verwerfen",
       "draft_kept": "Entwurf gespeichert.",
       "empty_folder": "In diesem Ordner sind keine Mails.",
       "empty_unread": "Keine ungelesenen Mails.",
-      "folders": "Ordner",
       "loading_folders": "Ordner werden geladen…",
       "loading_mail": "Mail wird geladen…",
       "loading_mails": "Mails werden geladen…",
-      "mails": "Mails",
       "message": "Nachricht",
       "move_failed": "Verschieben fehlgeschlagen.",
       "moved_to_trash": "Mail wurde in den Papierkorb verschoben.",
       "new_count": "{count} neu",
       "new_message": "Neue Nachricht",
       "newer": "Neuere",
-      "no_mails": "0 Mails",
       "no_subject": "(kein Betreff)",
       "not_set_up": "Das Postfach ist noch nicht eingerichtet. Öffne den Reiter Einrichtung.",
       "older": "Ältere",
@@ -257,10 +256,8 @@ const LOCALES = /* LOCALES:BEGIN */{
       "subject": "Betreff",
       "suggest": "Antwort vorschlagen",
       "suggest_exists": "Für diese Mail gibt es schon einen Entwurf. Du findest ihn im Reiter Entwürfe.",
-      "summary": "{total} Mails in {folder}",
       "to": "Empfänger",
       "trash_label": "Mail von {sender} in den Papierkorb verschieben",
-      "trash_title": "In den Papierkorb verschieben",
       "unknown": "Unbekannt",
       "unread": "{count} ungelesen",
       "unread_only": "Ungelesen"
@@ -778,27 +775,26 @@ const LOCALES = /* LOCALES:BEGIN */{
       "write_anyway": "Write a draft anyway"
     },
     "mailbox": {
+      "all": "All",
       "answer_again": "Yes, write again",
       "answered": "You already answered this mail. Write another reply?",
       "attachments": "Attachments: {list}",
+      "back": "Back",
       "back_to_message": "Back to message",
       "compose": "Write",
       "discard": "Discard draft",
       "draft_kept": "Draft kept.",
       "empty_folder": "This folder is empty.",
       "empty_unread": "No unread mails.",
-      "folders": "Folders",
       "loading_folders": "Loading folders…",
       "loading_mail": "Loading mail…",
       "loading_mails": "Loading mails…",
-      "mails": "Mails",
       "message": "Message",
       "move_failed": "Moving failed.",
       "moved_to_trash": "Mail was moved to the trash.",
       "new_count": "{count} new",
       "new_message": "New message",
       "newer": "Newer",
-      "no_mails": "0 mails",
       "no_subject": "(no subject)",
       "not_set_up": "The mailbox is not set up yet. Open the Setup tab.",
       "older": "Older",
@@ -817,10 +813,8 @@ const LOCALES = /* LOCALES:BEGIN */{
       "subject": "Subject",
       "suggest": "Suggest a reply",
       "suggest_exists": "There already is a draft for this mail. You find it in the Drafts tab.",
-      "summary": "{total} mails in {folder}",
       "to": "Recipient",
       "trash_label": "Move the mail from {sender} to the trash",
-      "trash_title": "Move to trash",
       "unknown": "Unknown",
       "unread": "{count} unread",
       "unread_only": "Unread"
@@ -1153,37 +1147,47 @@ function useT() {
 }
 
 const CARD_CSS = `
-.bt-card{max-width:680px;border:1px solid var(--ui-stroke-secondary);border-left:3px solid var(--ui-accent-secondary);border-radius:8px;background:var(--ui-bg-card);padding:14px;color:var(--ui-text-primary)}
-.bt-card-title{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;color:var(--ui-accent-secondary);font-weight:650}
-.bt-card-facts{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0 0 10px;padding:8px 10px;border-radius:6px;background:var(--ui-bg-elevated);font-size:12px}
+.bt-page,.bt-card{--bt-accent:var(--ui-accent-secondary);--bt-on-accent:oklch(from var(--ui-accent-secondary) clamp(0.16,(0.66 - l)*1000,1) 0 0);--bt-line:color-mix(in srgb,var(--ui-text-primary) 9%,transparent);--bt-soft:color-mix(in srgb,var(--ui-text-primary) 5%,transparent);--bt-softer:color-mix(in srgb,var(--ui-text-primary) 3%,transparent);--bt-hover:color-mix(in srgb,var(--ui-text-primary) 8%,transparent);--bt-tint:color-mix(in srgb,var(--ui-accent-secondary) 13%,transparent);--bt-warn:var(--ui-status-warning,var(--ui-accent-secondary));--bt-good:var(--ui-green,#55a583);--bt-info:color-mix(in srgb,#5b8def 75%,var(--ui-text-primary));font-size:13px;line-height:1.5}
+.bt-page *,.bt-card *{box-sizing:border-box}
+.bt-card{max-width:720px;border:1px solid var(--bt-line);border-radius:14px;background:var(--bt-softer);padding:18px;color:var(--ui-text-primary)}
+.bt-card-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;font-size:15px;font-weight:650}
+.bt-card-title>span:last-child:not(:first-child){border-radius:999px;background:var(--bt-tint);padding:3px 10px;color:var(--bt-accent);font-size:11.5px;font-weight:600;white-space:nowrap}
+.bt-card-facts{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0 0 14px;padding:12px 14px;border-radius:10px;background:var(--bt-soft);font-size:12.5px}
 .bt-card-facts dt{color:var(--ui-text-tertiary)}
 .bt-card-facts dd{margin:0;color:var(--ui-text-primary)}
-.bt-card-warning{margin:0 0 10px;padding:8px 10px;border:1px solid var(--ui-accent-secondary);border-radius:6px;font-size:12px;font-weight:600}
-.bt-card-meta{margin:5px 0;color:var(--ui-text-secondary);font-size:12px}
-.bt-card-body{max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;line-height:1.5}
-.bt-editable{cursor:text;border-radius:6px}
-.bt-editable:hover{background:var(--ui-control-hover-background)}
-.bt-test{margin-left:8px;border:1px solid currentColor;border-radius:999px;padding:1px 7px;font-size:11px}
-.bt-card-fields{display:grid;gap:8px}
-.bt-card-fields label{display:grid;gap:4px;color:var(--ui-text-secondary);font-size:12px}
-.bt-input{box-sizing:border-box;width:100%;border:1px solid var(--ui-stroke-secondary);border-radius:6px;background:var(--ui-bg-elevated);color:var(--ui-text-primary);padding:8px;font:inherit}
-.bt-input:focus{border-color:var(--ui-accent-secondary);outline:2px solid color-mix(in srgb,var(--ui-accent-secondary) 22%,transparent)}
-textarea.bt-input{min-height:160px;resize:vertical}
-textarea.bt-edit{min-height:300px;line-height:1.5}
-.bt-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.bt-button{border:1px solid var(--ui-stroke-secondary);border-radius:6px;background:var(--ui-bg-secondary);color:var(--ui-text-primary);padding:7px 11px;cursor:pointer;font:inherit}
-.bt-button:hover{background:var(--ui-control-hover-background)}
-.bt-button:focus-visible{outline:2px solid var(--ui-accent-secondary);outline-offset:2px}
-.bt-button:disabled{opacity:.45;cursor:not-allowed}
-.bt-primary{border-color:var(--ui-accent-secondary);background:color-mix(in srgb,var(--ui-accent-secondary) 14%,var(--ui-bg-elevated));color:var(--ui-accent-secondary);font-weight:600}
-.bt-notice{margin-top:10px;color:var(--ui-text-secondary);font-size:12px}
-.bt-notice[data-error=true]{color:var(--ui-text-primary);font-weight:600}
-.bt-signature{margin-top:8px;padding:10px 12px;border:1px solid var(--ui-stroke-secondary);border-radius:6px;background:#fff;color:#222;overflow:auto}
+.bt-card-warning{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--bt-warn) 13%,transparent);font-size:12.5px;font-weight:550}
+.bt-card-meta{margin:5px 0;color:var(--ui-text-secondary);font-size:12.5px}
+.bt-card-body{max-height:340px;overflow:auto;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;line-height:1.6}
+.bt-editable{margin:8px -10px;cursor:text;border-radius:10px;padding:10px;transition:background .15s}
+.bt-editable:hover{background:var(--bt-soft)}
+.bt-test{margin-left:8px;border-radius:999px;background:var(--bt-hover);padding:2px 9px;font-size:11px;font-weight:600}
+.bt-card-fields{display:grid;gap:12px}
+.bt-card-fields label{display:grid;gap:6px;color:var(--ui-text-secondary);font-size:12px;font-weight:550}
+.bt-input{width:100%;min-height:36px;border:1px solid var(--bt-line);border-radius:9px;background:var(--bt-soft);color:var(--ui-text-primary);padding:8px 11px;font:inherit;font-size:13px;font-weight:400;transition:border-color .15s,box-shadow .15s}
+.bt-input::placeholder{color:var(--ui-text-tertiary)}
+.bt-input:hover:not(:disabled){border-color:color-mix(in srgb,var(--ui-text-primary) 18%,transparent)}
+.bt-input:focus{border-color:var(--bt-accent);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--bt-accent) 20%,transparent)}
+.bt-input option{background:var(--ui-bg-elevated);color:var(--ui-text-primary)}
+textarea.bt-input{min-height:160px;resize:vertical;line-height:1.55}
+textarea.bt-edit{min-height:300px}
+.bt-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.bt-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;border:1px solid transparent;border-radius:9px;background:var(--bt-hover);color:var(--ui-text-primary);padding:6px 13px;cursor:pointer;font:inherit;font-size:13px;font-weight:550;line-height:1.3;transition:background .15s,filter .15s,opacity .15s}
+.bt-button:hover:not(:disabled){background:color-mix(in srgb,var(--ui-text-primary) 13%,transparent)}
+.bt-button:disabled{opacity:.42;cursor:not-allowed}
+.bt-button.bt-primary{background:var(--bt-accent);color:var(--bt-on-accent);font-weight:620}
+.bt-button.bt-primary:hover:not(:disabled){background:var(--bt-accent);filter:brightness(1.09)}
+.bt-button.bt-quiet{background:transparent;color:var(--ui-text-tertiary);font-size:12px}
+.bt-button.bt-quiet:hover:not(:disabled){background:var(--bt-hover);color:var(--ui-text-primary)}
+.bt-page button:focus-visible,.bt-card button:focus-visible,.bt-page summary:focus-visible{outline:2px solid color-mix(in srgb,var(--bt-accent) 75%,transparent);outline-offset:1px}
+.bt-notice{margin-top:12px;color:var(--ui-text-secondary);font-size:12.5px}
+.bt-notice[data-error=true]{border-radius:10px;background:color-mix(in srgb,var(--bt-warn) 13%,transparent);padding:10px 14px;color:var(--ui-text-primary);font-weight:550}
+.bt-signature{margin-top:8px;padding:14px 16px;border-radius:10px;background:#fff;color:#222;overflow:auto}
 .bt-signature pre{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#222}
 .bt-signature img{display:block}
 .bt-signature-note{color:#666;font-size:12px}
-.bt-checks{margin-top:10px;padding:10px 12px;border:1px solid var(--ui-accent-secondary);border-radius:6px;font-size:13px}
-.bt-check-row{margin-top:10px;overflow-wrap:anywhere}
+.bt-checks{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--bt-tint);font-size:13px}
+.bt-check-row{margin-top:12px;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.bt-page *,.bt-card *{animation:none!important;transition:none!important}}
 `
 
 const DRAFT_ID_RE = /^[0-9a-f]{32}$/
@@ -1461,116 +1465,200 @@ function DraftDirective({ attrs, rest }) {
 // ------------------------------------------------------------------------------- page
 
 const PAGE_CSS = `
-.bt-page{display:flex;flex-direction:column;height:100%;min-height:0;color:var(--ui-text-primary);background:var(--ui-bg-editor)}
-.bt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--ui-stroke-secondary);background:var(--ui-bg-chrome)}
-.bt-title-block{border-left:3px solid var(--ui-accent-secondary);padding-left:10px}
-.bt-head h1{margin:0;font-size:16px;font-weight:650}
+.bt-page{--bt-panel:color-mix(in srgb,var(--ui-bg-editor) 72%,var(--ui-bg-chrome));--bt-pad:24px;container:bt/inline-size;display:flex;flex-direction:column;height:100%;min-height:0;color:var(--ui-text-primary);background:var(--ui-bg-chrome)}
+.bt-page [hidden]{display:none!important}
+.bt-page ::-webkit-scrollbar{width:10px;height:10px}
+.bt-page ::-webkit-scrollbar-track{background:transparent}
+.bt-page ::-webkit-scrollbar-thumb{border:3px solid transparent;border-radius:999px;background:var(--bt-hover);background-clip:padding-box}
+.bt-page ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--ui-text-primary) 22%,transparent);background-clip:padding-box}
+.bt-head{display:flex;align-items:center;gap:14px;flex:none;padding:12px 14px}
+.bt-brand{display:flex;align-items:center;gap:10px;flex:none}
+.bt-brand h1{margin:0;font-size:15px;font-weight:680;letter-spacing:-.01em}
+.bt-logo{display:grid;width:30px;height:30px;flex:none;place-items:center;border-radius:9px;background:var(--bt-accent);color:var(--bt-on-accent)}
 .bt-muted{color:var(--ui-text-tertiary);font-size:12px}
-.bt-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
-.bt-switch{display:inline-flex;align-items:center;gap:7px;flex:none;border:1px solid var(--ui-stroke-secondary);border-radius:999px;background:var(--ui-bg-quaternary);padding:4px 11px 4px 6px;color:var(--ui-text-primary);cursor:pointer;font:inherit;font-size:12px}
-.bt-switch:hover:not(:disabled){border-color:var(--ui-accent-secondary)}
+.bt-tabs{display:flex;flex:1;min-width:0;gap:2px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.bt-tabs::-webkit-scrollbar{display:none}
+.bt-tab{display:inline-flex;align-items:center;gap:7px;flex:none;border:0;border-radius:9px;background:transparent;color:var(--ui-text-secondary);padding:7px 11px;cursor:pointer;font:inherit;font-size:13px;font-weight:530;white-space:nowrap;transition:background .15s,color .15s}
+.bt-tab:hover{background:var(--bt-soft);color:var(--ui-text-primary)}
+.bt-tab[data-active=true]{background:var(--bt-hover);color:var(--ui-text-primary);font-weight:620}
+.bt-tab[data-active=true] .codicon{color:var(--bt-accent)}
+.bt-tabs .codicon{display:none;font-size:15px}
+.bt-switch{display:inline-flex;align-items:center;gap:8px;flex:none;border:0;border-radius:999px;background:var(--bt-soft);padding:6px 13px 6px 7px;color:var(--ui-text-primary);cursor:pointer;font:inherit;font-size:12.5px;font-weight:550;transition:background .15s}
+.bt-switch:hover:not(:disabled){background:var(--bt-hover)}
 .bt-switch:disabled{opacity:.6;cursor:default}
-.bt-switch-track{position:relative;width:28px;height:16px;border-radius:999px;background:var(--ui-text-tertiary);transition:background .15s}
-.bt-switch-track::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--ui-bg-editor);transition:left .15s}
-.bt-switch[aria-checked=true] .bt-switch-track{background:var(--ui-accent-secondary)}
-.bt-switch[aria-checked=true] .bt-switch-track::after{left:14px}
+.bt-switch-track{position:relative;width:32px;height:19px;border-radius:999px;background:color-mix(in srgb,var(--ui-text-primary) 24%,transparent);transition:background .2s}
+.bt-switch-track::after{content:"";position:absolute;top:2.5px;left:2.5px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0005;transition:transform .2s}
+.bt-switch[aria-checked=true] .bt-switch-track{background:var(--bt-accent)}
+.bt-switch[aria-checked=true] .bt-switch-track::after{transform:translateX(13px)}
 .bt-editor{flex:1;min-height:0;overflow:auto}
-.bt-editor[hidden]{display:none}
-.bt-tab{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--ui-text-secondary);padding:6px 10px;cursor:pointer;font:inherit}
-.bt-tab[data-active=true]{border-bottom-color:var(--ui-accent-secondary);color:var(--ui-accent-secondary);font-weight:600}
-.bt-layout{display:grid;grid-template-columns:190px minmax(240px,320px) minmax(0,1fr);flex:1;min-height:0}
-.bt-folders,.bt-list{min-height:0;overflow:auto;border-right:1px solid var(--ui-stroke-secondary)}
-.bt-folders{padding:10px}
-.bt-section-title{padding:7px 9px;color:var(--ui-accent-secondary);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em}
-.bt-folder{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;border:0;border-radius:5px;background:transparent;color:var(--ui-text-primary);padding:8px;text-align:left;cursor:pointer;font:inherit}
-.bt-folder:hover,.bt-mail:hover{background:var(--ui-control-hover-background)}
-.bt-folder[data-active=true]{border-left:2px solid var(--ui-accent-secondary);background:var(--ui-row-active-background);color:var(--ui-accent-secondary);font-weight:600}
-.bt-count{border-radius:999px;background:var(--ui-bg-quaternary);padding:2px 6px;color:var(--ui-text-secondary);font-size:10px;white-space:nowrap}
-.bt-list{display:flex;flex-direction:column}
-.bt-list-title{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-bottom:1px solid var(--ui-stroke-secondary);background:var(--ui-bg-chrome);font-size:13px;font-weight:650}
-.bt-scroll{min-height:0;flex:1;overflow:auto}
-.bt-mail{display:flex;align-items:flex-start;gap:6px;border-bottom:1px solid var(--ui-stroke-quaternary);padding:9px 8px}
-.bt-mail[data-active=true]{border-left:2px solid var(--ui-accent-secondary);background:var(--ui-row-active-background)}
-.bt-mail-main{display:block;flex:1;min-width:0;border:0;background:transparent;color:inherit;padding:2px 4px;text-align:left;cursor:pointer;font:inherit}
-.bt-mail-delete{display:grid;flex:none;width:30px;height:30px;place-items:center;border:0;border-radius:5px;background:transparent;color:var(--ui-text-tertiary);cursor:pointer}
-.bt-mail-delete:hover{background:var(--ui-control-hover-background);color:var(--ui-accent-secondary)}
-.bt-mail-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
-.bt-subject{overflow:hidden;margin-top:4px;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
-.bt-date{margin-top:4px;color:var(--ui-text-tertiary);font-size:10px}
-.bt-unread{font-weight:600}
-.bt-dot{width:7px;height:7px;flex:none;border-radius:50%;background:var(--ui-accent-secondary)}
-.bt-pagination{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:8px;border-top:1px solid var(--ui-stroke-secondary);background:var(--ui-bg-chrome)}
-.bt-detail{min-width:0;min-height:0;overflow:auto;padding:20px}
-.bt-message h2{margin:0 0 8px;border-bottom:1px solid var(--ui-stroke-secondary);padding-bottom:10px;color:var(--ui-accent-secondary);font-size:18px}
-.bt-message pre,.bt-reply-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;line-height:1.55}
-.bt-privacy{margin-bottom:14px;border:1px solid var(--ui-stroke-secondary);border-radius:6px;background:var(--ui-bg-card);font-size:12px;line-height:1.5}
-.bt-privacy summary{padding:8px 10px;color:var(--ui-text-secondary);cursor:pointer}
-.bt-privacy>div{padding:0 12px 12px}
-.bt-privacy h3{margin:14px 0 6px;color:var(--ui-accent-secondary);font-size:12px;font-weight:650}
+.bt-editor>.bt-detail{margin:0 12px 12px}
+.bt-drafts{display:flex;flex-direction:column;flex:1;min-height:0}
+.bt-panes{height:100%}
+.bt-layout{display:grid;grid-template-columns:minmax(270px,340px) minmax(0,1fr);gap:10px;flex:1;min-height:0;padding:0 12px 12px}
+.bt-layout.bt-three{grid-template-columns:172px minmax(250px,320px) minmax(0,1fr)}
+.bt-list,.bt-detail{min-width:0;min-height:0;border:1px solid var(--bt-line);border-radius:14px;background:var(--bt-panel)}
+.bt-list{display:flex;flex-direction:column;overflow:hidden}
+.bt-detail{overflow:auto;padding:var(--bt-pad)}
+.bt-folders{display:flex;flex-direction:column;gap:2px;min-height:0;overflow:auto}
+.bt-folders>.bt-button{flex:none;margin-bottom:10px;min-height:38px}
+.bt-section-title{padding:12px 12px 5px;color:var(--ui-text-tertiary);font-size:11.5px;font-weight:600}
+.bt-folder{display:flex;width:100%;align-items:center;gap:9px;flex:none;border:0;border-radius:9px;background:transparent;color:var(--ui-text-secondary);padding:8px 10px;text-align:left;cursor:pointer;font:inherit;font-weight:530;transition:background .15s,color .15s}
+.bt-folder .codicon{flex:none;font-size:15px;opacity:.8}
+.bt-folder[data-nested=true]{padding-left:34px}
+.bt-folder:hover{background:var(--bt-soft);color:var(--ui-text-primary)}
+.bt-folder[data-active=true]{background:var(--bt-hover);color:var(--ui-text-primary);font-weight:620}
+.bt-folder[data-active=true] .codicon{color:var(--bt-accent);opacity:1}
+.bt-folder-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-number{color:var(--ui-text-tertiary);font-size:11.5px;font-weight:500;font-variant-numeric:tabular-nums}
+.bt-number[data-new=true]{border-radius:999px;background:var(--bt-accent);padding:1px 7px;color:var(--bt-on-accent);font-weight:650}
+.bt-count{display:inline-flex;align-items:center;gap:5px;border-radius:999px;background:var(--bt-hover);padding:2px 9px;color:var(--ui-text-secondary);font-size:11px;font-weight:550;white-space:nowrap}
+.bt-count[data-tone]::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.bt-count[data-tone=open]{background:var(--bt-tint);color:var(--bt-accent)}
+.bt-count[data-tone=waiting]{background:color-mix(in srgb,var(--bt-info) 14%,transparent);color:var(--bt-info)}
+.bt-count[data-tone=done]{background:color-mix(in srgb,var(--bt-good) 15%,transparent);color:var(--bt-good)}
+.bt-list-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:14px 10px 8px 16px}
+.bt-list-title h2{overflow:hidden;margin:0;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:680;letter-spacing:-.01em}
+.bt-list-title>div{min-width:0}
+.bt-icon-button{display:grid;flex:none;width:32px;height:32px;place-items:center;border:0;border-radius:9px;background:transparent;color:var(--ui-text-tertiary);cursor:pointer;transition:background .15s,color .15s,opacity .15s}
+.bt-icon-button:hover:not(:disabled){background:var(--bt-hover);color:var(--ui-text-primary)}
+.bt-icon-button:disabled{opacity:.35;cursor:default}
+.bt-icon-button[data-spin=true] .codicon{animation:bt-spin 1.1s linear infinite}
+.bt-filters{display:flex;flex-wrap:wrap;gap:4px;flex:none;padding:4px 12px 10px}
+.bt-filters .bt-tab{padding:4px 10px;background:var(--bt-soft);font-size:12px}
+.bt-filters .bt-tab:hover{background:var(--bt-hover)}
+.bt-filters .bt-tab[data-active=true]{background:var(--bt-tint);color:var(--bt-accent)}
+.bt-filters .bt-number{color:inherit;opacity:.7}
+.bt-search{position:relative;flex:none;padding:2px 12px 8px}
+.bt-search .codicon{position:absolute;top:12px;left:23px;color:var(--ui-text-tertiary);pointer-events:none}
+.bt-search .bt-input{padding-left:33px}
+.bt-scroll{flex:1;min-height:0;overflow:auto;padding:0 8px 8px}
+.bt-mail{position:relative;margin-bottom:2px;border-radius:11px;transition:background .15s}
+.bt-mail:hover{background:var(--bt-soft)}
+.bt-mail[data-active=true]{background:var(--bt-tint)}
+.bt-mail-main{display:flex;gap:11px;width:100%;min-width:0;border:0;border-radius:11px;background:transparent;color:inherit;padding:10px;text-align:left;cursor:pointer;font:inherit}
+.bt-mail-text{flex:1;min-width:0}
+.bt-avatar{display:grid;flex:none;width:34px;height:34px;place-items:center;border-radius:50%;background:hsl(var(--bt-hue) 45% 50%/.2);color:color-mix(in srgb,hsl(var(--bt-hue) 60% 55%) 65%,var(--ui-text-primary));font-size:12px;font-weight:680;letter-spacing:.02em}
+.bt-avatar[data-large=true]{width:46px;height:46px;font-size:16px}
+.bt-mail-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0;font-size:13px}
+.bt-mail-top>span:first-child{overflow:hidden;min-width:0;text-overflow:ellipsis;white-space:nowrap;font-weight:560}
+.bt-subject{overflow:hidden;margin-top:1px;color:var(--ui-text-secondary);text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.bt-date{flex:none;color:var(--ui-text-tertiary);font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bt-date.bt-subject{color:var(--ui-text-tertiary)}
+.bt-unread .bt-mail-top>span:first-child{font-weight:720}
+.bt-unread .bt-subject{color:var(--ui-text-primary);font-weight:600}
+.bt-dot{display:inline-block;width:8px;height:8px;flex:none;align-self:center;border-radius:50%;background:var(--bt-accent)}
+.bt-mail>.bt-icon-button{position:absolute;right:7px;bottom:7px;width:28px;height:28px;opacity:0}
+.bt-mail:hover>.bt-icon-button,.bt-mail:focus-within>.bt-icon-button{opacity:1}
+.bt-mail:has(>.bt-icon-button):hover .bt-subject{padding-right:26px}
+.bt-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.bt-pagination{display:flex;align-items:center;justify-content:space-between;gap:5px;flex:none;padding:8px 10px;border-top:1px solid var(--bt-line)}
+.bt-message{max-width:760px;margin:0 auto}
+.bt-message h2{margin:0 0 18px;font-size:21px;font-weight:680;line-height:1.3;letter-spacing:-.015em;overflow-wrap:anywhere}
+.bt-message pre,.bt-reply-preview pre{margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;line-height:1.65}
+.bt-message>pre{margin:20px 0 24px}
+.bt-from{display:flex;align-items:center;gap:12px;min-width:0;padding-bottom:18px;border-bottom:1px solid var(--bt-line)}
+.bt-from>div:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.bt-from strong{display:block;font-size:14px;font-weight:620}
+.bt-dock{position:sticky;bottom:calc(var(--bt-pad)*-1);z-index:1;margin:0 calc(var(--bt-pad)*-1) 16px;padding:12px var(--bt-pad);background:var(--bt-panel)}
+.bt-dock .bt-actions{margin-top:0}
+.bt-files{display:flex;align-items:center;gap:7px;margin:14px 0 0;color:var(--ui-text-secondary);font-size:12.5px;overflow-wrap:anywhere}
+.bt-privacy{margin:8px 0 0;border-radius:12px;background:var(--bt-soft);font-size:12.5px;line-height:1.55}
+.bt-privacy summary{border-radius:12px;padding:10px 14px;color:var(--ui-text-secondary);cursor:pointer;font-weight:550}
+.bt-privacy summary:hover{color:var(--ui-text-primary)}
+.bt-privacy>div{padding:0 14px 14px}
+.bt-privacy h3{margin:16px 0 6px;font-size:12.5px;font-weight:650}
 .bt-privacy p{margin:4px 0}
 .bt-privacy ul{margin:4px 0;padding-left:18px}
 .bt-privacy dd{min-width:0;overflow-wrap:anywhere}
-.bt-privacy details{margin-top:8px;border:1px solid var(--ui-stroke-secondary);border-radius:6px}
-.bt-privacy details pre{max-height:320px;overflow:auto;margin:0;padding:8px 10px;border-top:1px solid var(--ui-stroke-secondary);font-family:monospace;font-size:11px}
-.bt-compose-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;min-height:0}
-.bt-compose{display:flex;flex-direction:column;gap:10px;min-width:0}
+.bt-privacy details{margin-top:8px;border-radius:10px;background:var(--bt-soft)}
+.bt-privacy details pre{max-height:320px;overflow:auto;margin:0;padding:10px 14px;border-top:1px solid var(--bt-line);font-family:var(--font-mono,monospace);font-size:11.5px}
+.bt-compose-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;max-width:760px;margin:0 auto}
+.bt-compose-layout:has(.bt-reply-preview){max-width:none}
+.bt-compose{display:flex;flex-direction:column;gap:12px;min-width:0}
+.bt-compose textarea.bt-input{min-height:240px}
 .bt-compose-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.bt-compose-heading h2{margin:0;border-left:3px solid var(--ui-accent-secondary);padding-left:9px;color:var(--ui-accent-secondary);font-size:16px}
-.bt-reply-preview{min-width:0;overflow:auto;border:1px solid var(--ui-stroke-secondary);border-left:3px solid var(--ui-accent-secondary);border-radius:8px;background:var(--ui-bg-card);padding:14px 16px}
-.bt-banner{padding:10px 16px;border-bottom:1px solid var(--ui-stroke-secondary);font-size:12px}
-.bt-empty{padding:18px;color:var(--ui-text-tertiary);font-size:12px}
-.bt-setup{display:grid;gap:14px;max-width:900px;grid-template-columns:minmax(0,1fr)}
-.bt-setup section{border:1px solid var(--ui-stroke-secondary);border-radius:8px;background:var(--ui-bg-card);padding:16px}
-.bt-setup h2{margin:0 0 6px;color:var(--ui-accent-secondary);font-size:15px}
-.bt-setup p,.bt-setup li{color:var(--ui-text-secondary);font-size:12px;line-height:1.5}
-.bt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
-.bt-grid label{display:grid;gap:4px;color:var(--ui-text-secondary);font-size:12px}
-.bt-grid .bt-wide{grid-column:1/-1}
+.bt-compose-heading h2{margin:0;font-size:18px;font-weight:680;letter-spacing:-.01em}
+.bt-reply-preview{min-width:0;overflow:auto;border-radius:14px;background:var(--bt-soft);padding:16px 18px}
+.bt-reply-preview>.bt-section-title{padding:0 0 10px}
+.bt-reply-preview p{margin:10px 0 0;font-weight:600}
+.bt-banner{flex:none;margin:0 12px 10px;border-radius:12px;background:var(--bt-soft);padding:11px 16px;font-size:12.5px}
+.bt-banner[role=alert]{background:color-mix(in srgb,var(--bt-warn) 13%,transparent)}
 .bt-status{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
-.bt-drafts{display:flex;flex-direction:column;flex:1;min-height:0}
-.bt-drafts[hidden]{display:none}
-.bt-drafts .bt-layout{grid-template-columns:minmax(260px,360px) minmax(0,1fr)}
-.bt-panes{height:100%}
-.bt-panes textarea.bt-input{min-height:78px}
-.bt-save{position:sticky;bottom:-20px;border-top:1px solid var(--ui-stroke-secondary);background:var(--ui-bg-editor);padding:12px 0}
+.bt-empty{padding:18px 12px;color:var(--ui-text-tertiary);font-size:12.5px}
+.bt-blank{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:100%;padding:32px 20px;color:var(--ui-text-tertiary);text-align:center}
+.bt-blank>.codicon{display:grid;width:60px;height:60px;place-items:center;border-radius:20px;background:var(--bt-tint);color:var(--bt-accent);font-size:26px}
+.bt-list .bt-blank{min-height:0;padding-top:56px}
+.bt-list .bt-blank>.codicon{width:46px;height:46px;border-radius:15px;background:var(--bt-soft);color:var(--ui-text-tertiary);font-size:20px}
+.bt-skeleton{display:flex;gap:11px;padding:10px;animation:bt-pulse 1.4s ease-in-out infinite}
+.bt-skeleton i{border-radius:6px;background:var(--bt-hover)}
+.bt-skeleton i:first-child{flex:none;width:34px;height:34px;border-radius:50%}
+.bt-skeleton div{display:grid;flex:1;gap:8px;align-content:center}
+.bt-skeleton div i{width:80%;height:9px;border-radius:6px}
+.bt-skeleton div i:first-child{width:45%;height:9px;border-radius:6px}
+@keyframes bt-pulse{50%{opacity:.45}}
+@keyframes bt-spin{to{transform:rotate(1turn)}}
+.bt-setup{display:grid;gap:14px;max-width:820px;margin:0 auto;grid-template-columns:minmax(0,1fr)}
+.bt-setup section{border-radius:14px;background:var(--bt-soft);padding:20px}
+.bt-setup h2{margin:0 0 6px;font-size:15.5px;font-weight:660;letter-spacing:-.01em}
+.bt-setup p,.bt-setup li{color:var(--ui-text-secondary);font-size:13px;line-height:1.6}
+.bt-setup p.bt-muted{color:var(--ui-text-tertiary);font-size:12px}
+.bt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.bt-grid label{display:grid;align-content:start;gap:6px;color:var(--ui-text-secondary);font-size:12px;font-weight:550}
+.bt-grid label .bt-muted{font-weight:400}
+.bt-grid .bt-wide{grid-column:1/-1}
+.bt-panes textarea.bt-input{min-height:84px}
+.bt-save{position:sticky;bottom:calc(var(--bt-pad)*-1);z-index:1;margin-bottom:calc(var(--bt-pad)*-1);background:var(--bt-panel);padding:14px 0}
 .bt-save .bt-actions{align-items:center;margin-top:0}
-.bt-words{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.bt-word{border:1px solid var(--ui-stroke-secondary);border-radius:999px;background:var(--ui-bg-quaternary);padding:3px 9px;color:var(--ui-text-primary);cursor:pointer;font:inherit;font-size:12px}
-.bt-word:hover{border-color:var(--ui-accent-secondary)}
+.bt-words{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.bt-word{border:0;border-radius:999px;background:var(--bt-hover);padding:4px 11px;color:var(--ui-text-primary);cursor:pointer;font:inherit;font-size:12px;transition:background .15s}
+.bt-word:hover{background:var(--bt-tint)}
 .bt-word[aria-pressed=false]{background:transparent;color:var(--ui-text-tertiary);text-decoration:line-through}
-.bt-prompt{max-height:320px;overflow:auto;margin:4px 0;border:1px solid var(--ui-stroke-secondary);border-radius:6px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:monospace;font-size:11px}
-.bt-filters{display:flex;flex-wrap:wrap;gap:4px;padding:8px;border-bottom:1px solid var(--ui-stroke-secondary);background:var(--ui-bg-chrome)}
-.bt-delete{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--ui-stroke-secondary);font-size:12px}
-.bt-delete span{flex:1 1 100%}
-.bt-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
-.bt-log{border-bottom:1px solid var(--ui-stroke-quaternary);padding:10px 12px;font-size:12px}
-.bt-log .bt-actions{margin-top:6px}
-.bt-review{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);gap:18px;align-items:start}
-.bt-size{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--ui-text-secondary);font-size:12px}
-.bt-size input[type=range]{flex:1;min-width:80px;accent-color:var(--ui-accent-secondary)}
-.bt-size .bt-input{width:64px}
-.bt-check{display:block;margin-top:10px;font-size:13px}
-.bt-result{margin-top:8px;font-size:12px}
-.bt-photos{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;font-size:12px}
-.bt-photo{border:1px solid var(--ui-stroke-secondary);border-radius:6px;background:transparent;padding:0;cursor:zoom-in;overflow:hidden}
-.bt-photo img{display:block;width:120px;height:120px;object-fit:cover}
-.bt-photo[aria-pressed=true]{flex:1 1 100%;cursor:zoom-out}
-.bt-photo[aria-pressed=true] img{width:100%;height:auto;object-fit:contain}
-.bt-search{padding:8px;border-bottom:1px solid var(--ui-stroke-secondary)}
-.bt-person{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px}
-.bt-person h2{margin:0;font-size:18px;overflow-wrap:anywhere}
-.bt-person .bt-actions{margin-top:0}
-.bt-case+.bt-case{margin-top:16px;border-top:1px solid var(--ui-stroke-secondary);padding-top:14px}
-.bt-order{padding:8px 0;font-size:13px;line-height:1.5}
-.bt-order+.bt-order{border-top:1px solid var(--ui-stroke-quaternary)}
-.bt-talk{margin-top:10px;border:1px solid var(--ui-stroke-secondary);border-radius:8px;padding:10px 12px}
-.bt-talk[data-from=out]{margin-left:32px;border-left:3px solid var(--ui-accent-secondary)}
-.bt-talk[data-from=in]{margin-right:32px}
-.bt-talk pre{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;line-height:1.5}
-.bt-strong{color:var(--ui-accent-secondary);font-weight:600}
+.bt-prompt{max-height:320px;overflow:auto;margin:6px 0;border-radius:10px;background:var(--bt-soft);padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--font-mono,monospace);font-size:11.5px}
+.bt-delete{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:none;padding:6px 10px;font-size:12.5px}
+.bt-delete span[role=alert]{flex:1 1 100%;padding:4px 6px}
+.bt-foot{border-top:1px solid var(--bt-line)}
+.bt-log{margin-bottom:2px;border-radius:11px;padding:10px 12px}
+.bt-log:hover{background:var(--bt-soft)}
+.bt-log .bt-actions{margin-top:8px}
+.bt-review{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.bt-review>.bt-card{max-width:none}
+.bt-size{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--ui-text-secondary);font-size:12.5px}
+.bt-size input[type=range]{flex:1;min-width:80px;accent-color:var(--bt-accent)}
+.bt-size .bt-input{width:72px}
+.bt-check{display:block;margin-top:12px;font-size:13px}
+.bt-page input[type=checkbox]{accent-color:var(--bt-accent)}
+.bt-result{margin-top:10px;font-size:12.5px}
+.bt-result[data-ok=true]{color:var(--bt-good)}
 .bt-result[data-ok=false]{font-weight:600}
-@media(max-width:850px){.bt-layout{grid-template-columns:140px minmax(0,1fr)}.bt-detail{grid-column:1/-1}.bt-compose-layout,.bt-grid{grid-template-columns:1fr}.bt-drafts .bt-layout{grid-template-columns:minmax(0,1fr);overflow:auto}}
-@media(max-width:1300px){.bt-review{grid-template-columns:minmax(0,1fr)}}
+.bt-photos{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;font-size:12.5px}
+.bt-photo{border:0;border-radius:12px;background:var(--bt-soft);padding:0;cursor:zoom-in;overflow:hidden}
+.bt-photo img{display:block;width:128px;height:128px;object-fit:cover;transition:transform .2s}
+.bt-photo:hover img{transform:scale(1.04)}
+.bt-photo[aria-pressed=true]{flex:1 1 100%;cursor:zoom-out}
+.bt-photo[aria-pressed=true] img{width:100%;height:auto;transform:none;object-fit:contain}
+.bt-person{display:flex;align-items:center;gap:14px}
+.bt-person>div{flex:1;min-width:0}
+.bt-person h2{margin:0;font-size:20px;font-weight:680;overflow-wrap:anywhere}
+.bt-case+.bt-case{margin-top:20px;border-top:1px solid var(--bt-line);padding-top:20px}
+.bt-case-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.bt-order{padding:12px 0;font-size:13px;line-height:1.6}
+.bt-order+.bt-order{border-top:1px solid var(--bt-line)}
+.bt-talk{width:fit-content;min-width:min(260px,100%);max-width:86%;margin-top:12px;border-radius:16px 16px 16px 5px;background:var(--bt-hover);padding:12px 16px}
+.bt-talk[data-from=out]{margin-left:auto;border-radius:16px 16px 5px 16px;background:var(--bt-tint)}
+.bt-talk pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13.5px;line-height:1.6}
+.bt-strong{color:var(--bt-accent);font-weight:620}
+.bt-button.bt-back{display:none}
+@container bt (min-width:1180px){.bt-tabs .codicon{display:inline-block}.bt-layout.bt-three{grid-template-columns:200px minmax(300px,360px) minmax(0,1fr)}.bt-compose-layout:has(.bt-reply-preview){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@container bt (min-width:1400px){.bt-review:has(.bt-reply-preview){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+@container bt (max-width:940px){.bt-brand h1{display:none}.bt-tab{padding:7px 9px}.bt-detail{--bt-pad:18px}.bt-save,.bt-dock{--bt-pad:18px}}
+@container bt (max-width:740px){.bt-grid{grid-template-columns:minmax(0,1fr)}.bt-switch>span:nth-child(2){display:none}
+.bt-layout,.bt-layout.bt-three{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.bt-layout.bt-three{grid-template-rows:auto minmax(0,1fr)}
+.bt-folders{flex-direction:row;overflow:auto hidden}.bt-folders>.bt-section-title{display:none}.bt-folders>.bt-button{margin:0 6px 0 0;min-height:34px}.bt-folder,.bt-folder[data-nested=true]{width:auto;padding:7px 10px}
+.bt-layout[data-open=false]>.bt-detail,.bt-layout[data-open=true]>.bt-list,.bt-layout[data-open=true]>.bt-folders{display:none}
+.bt-layout.bt-three[data-open=true]{grid-template-rows:minmax(0,1fr)}
+.bt-layout[data-open=true] .bt-button.bt-back{display:inline-flex;justify-self:start;margin-bottom:14px}
+.bt-panes>.bt-layout{grid-template-rows:minmax(120px,34%) minmax(0,1fr)}}
 `
 
 function useResource(rest, path, refresh) {
@@ -1595,8 +1683,55 @@ function useResource(rest, path, refresh) {
 function dateLabel(value) {
   if (!value) return ''
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString()
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 }
+
+// For lists: the time for today, then "yesterday", then the day. The full date is in the tooltip.
+function shortDate(value) {
+  const date = new Date(value || NaN)
+  if (Number.isNaN(date.getTime())) return value || ''
+  const now = new Date()
+  const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  const days = Math.round((midnight(now) - midnight(date)) / 86400000)
+  if (days === 0) return date.toLocaleTimeString(undefined, { timeStyle: 'short' })
+  if (days === 1) return new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(-1, 'day')
+  return date.toLocaleDateString(undefined, date.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'short' } : { dateStyle: 'medium' })
+}
+
+const Icon = ({ name }) => h('span', { className: `codicon codicon-${name}`, 'aria-hidden': true })
+
+function Avatar({ name, large }) {
+  const words = String(name || '').replace(/@.*/, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+  const initials = (words.length > 1 ? words[0][0] + words[words.length - 1][0] : (words[0] || '?').slice(0, 1)).toUpperCase()
+  const hue = [...String(name || '')].reduce((sum, c) => (sum * 31 + c.codePointAt(0)) % 360, 7)
+  return h('span', { className: 'bt-avatar', 'data-large': !!large, style: { '--bt-hue': hue }, 'aria-hidden': true }, initials)
+}
+
+// One entry of a list. `button` holds what the click does, `action` is a second button on the row.
+function MailRow({ name, at, unread, subject, tags, active, button, action }) {
+  return h('div', { className: `bt-mail${unread ? ' bt-unread' : ''}`, 'data-active': !!active },
+    h('button', { type: 'button', className: 'bt-mail-main', ...button },
+      h(Avatar, { name }),
+      h('div', { className: 'bt-mail-text' },
+        h('div', { className: 'bt-mail-top' }, h('span', null, name), h('time', { className: 'bt-date', title: dateLabel(at) }, shortDate(at)), unread && h('span', { className: 'bt-dot' })),
+        h('div', { className: 'bt-subject' }, subject),
+        tags && h('div', { className: 'bt-tags' }, tags))),
+    action)
+}
+
+const IconButton = ({ icon, label, ...rest }) => h('button', { type: 'button', className: 'bt-icon-button', title: label, 'aria-label': label, ...rest }, h(Icon, { name: icon }))
+const Blank = ({ icon, children, ...rest }) => h('div', { className: 'bt-blank', ...rest }, h(Icon, { name: icon }), ...[].concat(children))
+const Back = ({ onClick, t }) => h('button', { type: 'button', className: 'bt-button bt-back', onClick }, h(Icon, { name: 'arrow-left' }), t('mailbox.back'))
+const Sender = ({ mail }) => h('div', { className: 'bt-from' }, h(Avatar, { name: mail.from_name || mail.from_addr }),
+  h('div', null, h('strong', null, mail.from_name || mail.from_addr), mail.from_name && h('span', { className: 'bt-muted' }, mail.from_addr)),
+  h('time', { className: 'bt-date' }, dateLabel(mail.date)))
+
+function ListLoading({ label }) {
+  return h('div', { role: 'status', 'aria-label': label, className: 'bt-scroll' },
+    [0, 1, 2, 3, 4].map(i => h('div', { key: i, className: 'bt-skeleton' }, h('i'), h('div', null, h('i'), h('i')))))
+}
+
+const FOLDER_ICONS = { inbox: 'inbox', archive: 'archive', drafts: 'edit', sent: 'send', trash: 'trash', junk: 'warning' }
 
 function folderLabel(folder, t) {
   return folder.role ? t(`roles.${folder.role}`) : folder.display
@@ -1826,103 +1961,104 @@ function MailboxView({ rest, t, onSetup }) {
   const inboxRole = (folders.data?.folders || []).find(f => f.name === folder)
   const folderName = inboxRole ? folderLabel(inboxRole, t) : folder
 
-  return h('div', { style: { display: 'contents' } },
-    h('div', { className: 'bt-banner', style: { display: 'flex', justifyContent: 'space-between', gap: 8 } },
-      h('span', { className: 'bt-muted' },
-        mails.data ? `${t('mailbox.summary', { total: mails.data.total, folder: folderName })} · ${t('mailbox.unread', { count: mails.data.unread })}` : ''),
-      h('span', { style: { display: 'flex', gap: 8 } },
-        h('button', { className: 'bt-button', onClick: () => setRefresh(v => v + 1) }, t('mailbox.refresh')),
-        h('button', {
-          className: 'bt-button bt-primary',
-          onClick: () => {
-            if (!compose) {
-              setReplyContext(null)
-              setCompose({ to: '', subject: '', body: '', in_reply_to: null, references: null })
-            }
-            setShowCompose(true)
-          }
-        }, compose ? t('mailbox.resume') : t('mailbox.compose')))),
+  const startCompose = () => {
+    if (!compose) {
+      setReplyContext(null)
+      setCompose({ to: '', subject: '', body: '', in_reply_to: null, references: null })
+    }
+    setShowCompose(true)
+  }
+  const all = folders.data?.folders || []
+  const customerMail = !['sent', 'drafts', 'trash'].includes(inboxRole?.role)
+  const total = mails.data?.total || 0
+  const folderRow = item => {
+    const parent = item.role ? '' : (item.display || '').split('/').slice(0, -1).join('/')
+    const nested = !!parent && all.some(f => f.display === parent)
+    const fresh = item.unread > 0 && !['trash', 'junk'].includes(item.role)
+    return h('button', { key: item.name, type: 'button', className: 'bt-folder', 'data-active': folder === item.name, 'data-nested': nested, title: folderLabel(item, t),
+      onClick: () => { setFolder(item.name); setShowCompose(false) } },
+    !nested && h(Icon, { name: FOLDER_ICONS[item.role] || 'folder' }),
+    h('span', { className: 'bt-folder-name' }, nested ? item.display.split('/').pop() : folderLabel(item, t)),
+    (fresh || item.total > 0) && h('span', { className: 'bt-number', 'data-new': fresh, 'aria-label': fresh ? t('mailbox.new_count', { count: item.unread }) : undefined }, fresh ? item.unread : item.total))
+  }
+
+  return h('div', { className: 'bt-drafts' },
     failure && h('div', { className: 'bt-banner', role: 'alert' },
       notSetUp ? h('button', { className: 'bt-button', onClick: onSetup }, t('mailbox.not_set_up')) : failure),
     notice && h('div', { className: 'bt-banner', role: 'status' }, notice),
-    h('div', { className: 'bt-layout' },
+    h('div', { className: 'bt-layout bt-three', 'data-open': !!(selected || (showCompose && compose)) },
       h('aside', { className: 'bt-folders' },
-        h('div', { className: 'bt-section-title' }, t('mailbox.folders')),
-        folders.loading && h('div', { className: 'bt-empty' }, t('mailbox.loading_folders')),
-        (folders.data?.folders || []).map(item =>
-          h('button', { key: item.name, className: 'bt-folder', 'data-active': folder === item.name, onClick: () => setFolder(item.name) },
-            h('span', null, folderLabel(item, t)),
-            h('span', { className: 'bt-count' }, `${item.total ?? 0}${item.unread > 0 ? ` · ${t('mailbox.new_count', { count: item.unread })}` : ''}`)))),
+        h('button', { type: 'button', className: 'bt-button bt-primary', onClick: startCompose }, h(Icon, { name: 'edit' }), compose ? t('mailbox.resume') : t('mailbox.compose')),
+        folders.loading && h('div', { className: 'bt-empty', role: 'status' }, t('mailbox.loading_folders')),
+        all.map(folderRow)),
       h('section', { className: 'bt-list' },
         h('div', { className: 'bt-list-title' },
-          h('span', null, t('mailbox.mails')),
-          h('label', { className: 'bt-muted' },
-            h('input', { type: 'checkbox', checked: unread, onChange: e => setUnread(e.target.checked) }), ' ', t('mailbox.unread_only'))),
-        mails.loading && h('div', { className: 'bt-empty' }, t('mailbox.loading_mails')),
-        !mails.loading && !mails.error && mails.data?.mails?.length === 0 && h('div', { className: 'bt-empty' }, unread ? t('mailbox.empty_unread') : t('mailbox.empty_folder')),
-        h('div', { className: 'bt-scroll' },
-          (mails.data?.mails || []).map(item => {
-            const sender = item.from_name || item.from_addr || t('mailbox.unknown')
-            return h('div', { key: item.uid, className: `bt-mail${item.seen ? '' : ' bt-unread'}`, 'data-active': selected === item.uid },
-              h('button', { className: 'bt-mail-main', onClick: () => setSelected(item.uid) },
-                h('div', { className: 'bt-mail-top' }, h('span', null, sender), !item.seen && h('span', { className: 'bt-dot' })),
-                h('div', { className: 'bt-subject' }, item.subject || t('mailbox.no_subject')),
-                h('div', { className: 'bt-date' }, dateLabel(item.date))),
-              inboxRole?.role === 'inbox' && h('button', {
-                className: 'bt-mail-delete', type: 'button', title: t('mailbox.trash_title'),
-                'aria-label': t('mailbox.trash_label', { sender }), disabled: busy, onClick: () => moveToTrash(item)
-              }, h('span', { className: 'codicon codicon-trash', 'aria-hidden': true })))
-          })),
-        h('div', { className: 'bt-pagination' },
-          h('button', { className: 'bt-button', disabled: offset === 0 || mails.loading, onClick: () => setOffset(Math.max(0, offset - 30)) }, t('mailbox.newer')),
-          h('span', { className: 'bt-muted' }, mails.data?.total ? t('mailbox.range', { from: offset + 1, to: Math.min(offset + 30, mails.data.total), total: mails.data.total }) : t('mailbox.no_mails')),
-          h('button', { className: 'bt-button', disabled: mails.loading || !mails.data || offset + 30 >= mails.data.total, onClick: () => setOffset(offset + 30) }, t('mailbox.older')))),
+          h('div', null, h('h2', null, folderName),
+            h('div', { className: 'bt-muted' }, mails.data ? `${mailCount(total, t)} · ${t('mailbox.unread', { count: mails.data.unread })}` : '\u00a0')),
+          h(IconButton, { icon: 'refresh', label: t('mailbox.refresh'), 'data-spin': mails.loading, onClick: () => setRefresh(v => v + 1) })),
+        h('div', { className: 'bt-filters' }, [false, true].map(value =>
+          h('button', { key: String(value), type: 'button', className: 'bt-tab', 'data-active': unread === value, 'aria-pressed': unread === value, onClick: () => setUnread(value) }, t(value ? 'mailbox.unread_only' : 'mailbox.all')))),
+        mails.loading
+          ? h(ListLoading, { label: t('mailbox.loading_mails') })
+          : h('div', { className: 'bt-scroll' },
+            !mails.error && mails.data?.mails?.length === 0 && h(Blank, { icon: unread ? 'check' : 'inbox' }, unread ? t('mailbox.empty_unread') : t('mailbox.empty_folder')),
+            (mails.data?.mails || []).map(item => {
+              const sender = item.from_name || item.from_addr || t('mailbox.unknown')
+              return h(MailRow, {
+                key: item.uid, name: sender, at: item.date, unread: !item.seen, subject: item.subject || t('mailbox.no_subject'), active: selected === item.uid,
+                button: { onClick: () => { setSelected(item.uid); setShowCompose(false) } },
+                action: inboxRole?.role === 'inbox' && h(IconButton, { icon: 'trash', label: t('mailbox.trash_label', { sender }), disabled: busy, onClick: () => moveToTrash(item) })
+              })
+            })),
+        total > 30 && h('div', { className: 'bt-pagination' },
+          h(IconButton, { icon: 'chevron-left', label: t('mailbox.newer'), disabled: offset === 0 || mails.loading, onClick: () => setOffset(Math.max(0, offset - 30)) }),
+          h('span', { className: 'bt-muted' }, t('mailbox.range', { from: offset + 1, to: Math.min(offset + 30, total), total })),
+          h(IconButton, { icon: 'chevron-right', label: t('mailbox.older'), disabled: mails.loading || offset + 30 >= total, onClick: () => setOffset(offset + 30) }))),
       h('main', { className: 'bt-detail' },
         showCompose && compose
           ? h('div', { className: 'bt-compose-layout' },
             h('form', { className: 'bt-compose', onSubmit: send },
               h('div', { className: 'bt-compose-heading' },
                 h('h2', null, compose.in_reply_to ? t('mailbox.reply_title') : t('mailbox.new_message')),
-                h('button', { className: 'bt-button', type: 'button', onClick: () => setShowCompose(false) }, t('mailbox.back_to_message'))),
-              h('input', { className: 'bt-input', required: true, type: 'email', placeholder: t('mailbox.to'), value: compose.to, onChange: e => setCompose({ ...compose, to: e.target.value }) }),
-              h('input', { className: 'bt-input', required: true, placeholder: t('mailbox.subject'), value: compose.subject, onChange: e => setCompose({ ...compose, subject: e.target.value }) }),
-              h('textarea', { className: 'bt-input', placeholder: t('mailbox.message'), value: compose.body, onChange: e => setCompose({ ...compose, body: e.target.value }) }),
+                h('button', { className: 'bt-button', type: 'button', onClick: () => setShowCompose(false) }, h(Icon, { name: 'arrow-left' }), t(selected ? 'mailbox.back_to_message' : 'mailbox.back'))),
+              h('input', { className: 'bt-input', required: true, type: 'email', placeholder: t('mailbox.to'), 'aria-label': t('mailbox.to'), value: compose.to, onChange: e => setCompose({ ...compose, to: e.target.value }) }),
+              h('input', { className: 'bt-input', required: true, placeholder: t('mailbox.subject'), 'aria-label': t('mailbox.subject'), value: compose.subject, onChange: e => setCompose({ ...compose, subject: e.target.value }) }),
+              h('textarea', { className: 'bt-input', placeholder: t('mailbox.message'), 'aria-label': t('mailbox.message'), value: compose.body, onChange: e => setCompose({ ...compose, body: e.target.value }) }),
               signature?.enabled && h('div', { className: 'bt-muted' }, t('card.signature')),
               signature?.enabled && h(SignatureBlock, { signature, t }),
               h('div', { className: 'bt-actions' },
-                h('button', { className: 'bt-button', type: 'button', onClick: () => { setCompose(null); setReplyContext(null); setShowCompose(false) } }, t('mailbox.discard')),
-                h('button', { className: 'bt-button bt-primary', type: 'submit', disabled: busy }, t('mailbox.send')))),
+                h('button', { className: 'bt-button bt-primary', type: 'submit', disabled: busy }, h(Icon, { name: 'send' }), t('mailbox.send')),
+                h('button', { className: 'bt-button bt-quiet', type: 'button', onClick: () => { setCompose(null); setReplyContext(null); setShowCompose(false) } }, t('mailbox.discard')))),
             replyContext && h('section', { className: 'bt-reply-preview' },
               h('div', { className: 'bt-section-title' }, t('mailbox.original')),
-              h('div', { className: 'bt-muted' }, `${replyContext.from_name || ''} <${replyContext.from_addr || ''}>`),
-              h('div', { className: 'bt-date' }, dateLabel(replyContext.date)),
+              h(Sender, { mail: replyContext }),
               h('p', null, replyContext.subject),
               h('pre', null, replyContext.text)))
           : compose && !selected
-            ? h('div', { className: 'bt-empty' }, `${t('mailbox.draft_kept')} `, h('button', { className: 'bt-button', onClick: () => setShowCompose(true) }, t('mailbox.resume')))
+            ? h(Blank, { icon: 'edit' }, h('span', { key: 'text' }, t('mailbox.draft_kept')), h('button', { key: 'go', className: 'bt-button', onClick: () => setShowCompose(true) }, t('mailbox.resume')))
             : selected && message.loading
-              ? h('div', { className: 'bt-empty' }, t('mailbox.loading_mail'))
+              ? h('div', { className: 'bt-empty', role: 'status' }, t('mailbox.loading_mail'))
               : selected && message.data && !message.error
                 ? h('article', { className: 'bt-message' },
-                  !['sent', 'drafts', 'trash'].includes(inboxRole?.role) && h(MailPrivacy, { key: `${folder}/${message.data.uid}`, mail: message.data, folder, rest, t }),
+                  h(Back, { t, onClick: () => setSelected('') }),
                   h('h2', null, message.data.subject || t('mailbox.no_subject')),
-                  h('div', { className: 'bt-muted' }, `${message.data.from_name || ''} <${message.data.from_addr || ''}>`),
-                  h('div', { className: 'bt-date' }, dateLabel(message.data.date)),
-                  fileNames(message.data) && h('p', { className: 'bt-muted' }, t('mailbox.attachments', { list: fileNames(message.data) })),
+                  h(Sender, { mail: message.data }),
+                  fileNames(message.data) && h('p', { className: 'bt-files' }, h(Icon, { name: 'attach' }), fileNames(message.data)),
                   h(Photos, { key: `photos/${folder}/${message.data.uid}`, mail: message.data, path: n => `/mail/${encodeURIComponent(message.data.uid)}/image/${n}?folder=${encodeURIComponent(folder)}`, rest, t }),
-                  h('hr', { style: { border: 0, borderTop: '1px solid var(--ui-stroke-secondary)', margin: '16px 0' } }),
                   h('pre', null, message.data.text),
-                  h('div', { className: 'bt-actions' },
-                    h('button', { className: 'bt-button bt-primary', onClick: () => reply(message.data) }, t('mailbox.reply')),
-                    !['sent', 'drafts', 'trash'].includes(inboxRole?.role) && h('button', { className: 'bt-button', disabled: busy, onClick: () => suggest(message.data) }, t('mailbox.suggest')),
-                    compose?.in_reply_to && compose.in_reply_to === message.data.message_id && h('button', { className: 'bt-button', onClick: () => setShowCompose(true) }, t('mailbox.resume_reply'))),
-                  // Right below the button, so it is seen.
-                  suggested?.uid === message.data.uid && suggested.error && h('div', { className: 'bt-notice', 'data-error': true, role: 'alert' }, suggested.error),
-                  suggested?.uid === message.data.uid && suggested.answered && h('div', { className: 'bt-notice', 'data-error': true, role: 'alert' }, t('mailbox.answered'),
+                  h('div', { className: 'bt-dock' },
                     h('div', { className: 'bt-actions' },
-                      h('button', { className: 'bt-button', disabled: busy, onClick: () => suggest(message.data, true) }, t('mailbox.answer_again')),
-                      suggested.sentId && h('button', { className: 'bt-button', onClick: () => openDraft(suggested.sentId, 'sent') }, t('mailbox.show_sent')))))
-                : h('div', { className: 'bt-empty' }, t('mailbox.select_mail'))))
+                      customerMail && h('button', { className: 'bt-button bt-primary', disabled: busy, onClick: () => suggest(message.data) }, h(Icon, { name: 'sparkle' }), t('mailbox.suggest')),
+                      h('button', { className: `bt-button${customerMail ? '' : ' bt-primary'}`, onClick: () => reply(message.data) }, h(Icon, { name: 'reply' }), t('mailbox.reply')),
+                      compose?.in_reply_to && compose.in_reply_to === message.data.message_id && h('button', { className: 'bt-button', onClick: () => setShowCompose(true) }, t('mailbox.resume_reply'))),
+                    // Right below the button, so it is seen.
+                    suggested?.uid === message.data.uid && suggested.error && h('div', { className: 'bt-notice', 'data-error': true, role: 'alert' }, suggested.error),
+                    suggested?.uid === message.data.uid && suggested.answered && h('div', { className: 'bt-notice', 'data-error': true, role: 'alert' }, t('mailbox.answered'),
+                      h('div', { className: 'bt-actions' },
+                        h('button', { className: 'bt-button', disabled: busy, onClick: () => suggest(message.data, true) }, t('mailbox.answer_again')),
+                        suggested.sentId && h('button', { className: 'bt-button', onClick: () => openDraft(suggested.sentId, 'sent') }, t('mailbox.show_sent'))))),
+                  customerMail && h(MailPrivacy, { key: `${folder}/${message.data.uid}`, mail: message.data, folder, rest, t }))
+                : h(Blank, { icon: 'mail' }, t('mailbox.select_mail'))))
   )
 }
 
@@ -1940,9 +2076,10 @@ function Result({ result }) {
 function Panes({ groups, selected, onPick, footer, t, children }) {
   const row = ({ id, name, note, dirty }) => h('div', { key: id, className: 'bt-mail', 'data-active': selected === id },
     h('button', { className: 'bt-mail-main', 'data-entry': id, onClick: () => onPick(id) },
-      h('div', { className: 'bt-mail-top' }, h('span', null, name),
-        dirty && h('span', { className: 'bt-dot', role: 'img', title: t('replies.custom_unsaved'), 'aria-label': t('replies.custom_unsaved') })),
-      h('div', { className: 'bt-date bt-subject' }, note)))
+      h('div', { className: 'bt-mail-text' },
+        h('div', { className: 'bt-mail-top' }, h('span', null, name),
+          dirty && h('span', { className: 'bt-dot', role: 'img', title: t('replies.custom_unsaved'), 'aria-label': t('replies.custom_unsaved') })),
+        h('div', { className: 'bt-date bt-subject' }, note))))
   return h('div', { className: 'bt-drafts bt-panes' },
     h('div', { className: 'bt-layout' },
       h('section', { className: 'bt-list' },
@@ -2724,12 +2861,11 @@ function OriginalMail({ id, source, rest, t }) {
   const mail = useResource(rest, path, 0)
   if (!path) return null
   return h('section', { className: 'bt-reply-preview' },
-    h('div', { className: 'bt-section-title', style: { paddingLeft: 0 } }, t('drafts.original')),
+    h('div', { className: 'bt-section-title' }, t('drafts.original')),
     mail.loading && h('div', { className: 'bt-muted' }, t('mailbox.loading_mail')),
     mail.error && h('div', { className: 'bt-muted', role: 'alert' }, t('drafts.original_missing', { error: mail.error })),
     mail.data && !mail.error && h('div', null,
-      h('div', { className: 'bt-muted' }, `${mail.data.from_name || ''} <${mail.data.from_addr || ''}>`),
-      h('div', { className: 'bt-date' }, dateLabel(mail.data.date)),
+      h(Sender, { mail: mail.data }),
       h('p', null, mail.data.subject || t('mailbox.no_subject')),
       h('pre', null, mail.data.text),
       h(Photos, { mail: mail.data, path: n => `${path}/image/${n}`, rest, t })))
@@ -2834,11 +2970,12 @@ function DraftsView({ rest, t, active, onSetup, target, automation }) {
     h(AutomationStatus, { auto, t, busy, onRun: run, onSetup }),
     error && h('div', { className: 'bt-banner', role: 'alert' }, error),
     notice && h('div', { className: 'bt-banner', role: 'status' }, notice),
-    h('div', { className: 'bt-layout' },
+    h('div', { className: 'bt-layout', 'data-open': !!selected },
       h('section', { className: 'bt-list' },
+        h('div', { className: 'bt-list-title' }, h('h2', null, t('tabs.drafts'))),
         h('div', { className: 'bt-filters' },
-          ['open', 'sent', 'discarded', 'log'].map(key => h('button', { key, className: 'bt-tab', 'data-active': filter === key, onClick: () => { setFilter(key); setAsking(null) } },
-            key === 'open' && rows ? `${t('drafts.open')} (${count('open')})` : t(`drafts.${key}`)))),
+          ['open', 'sent', 'discarded', 'log'].map(key => h('button', { key, type: 'button', className: 'bt-tab', 'data-active': filter === key, onClick: () => { setFilter(key); setAsking(null) } },
+            t(`drafts.${key}`), key === 'open' && rows && h('span', { className: 'bt-number' }, count('open'))))),
         filter !== 'log' && list.length > 0 && h('div', { className: 'bt-delete' },
           asking
             ? [
@@ -2846,26 +2983,22 @@ function DraftsView({ rest, t, active, onSetup, target, automation }) {
               h('button', { key: 'no', className: 'bt-button', disabled: busy, onClick: () => setAsking(null) }, t('card.cancel')),
               h('button', { key: 'yes', className: 'bt-button bt-primary', disabled: busy, onClick: () => remove(asking) }, t('drafts.delete'))
             ]
-            : h('button', { className: 'bt-button', disabled: busy, onClick: () => setAsking(list.map(d => d.id)) }, t('drafts.delete_all', { count: list.length }))),
+            : h('button', { className: 'bt-button bt-quiet', disabled: busy, onClick: () => setAsking(list.map(d => d.id)) }, h(Icon, { name: 'trash' }), t('drafts.delete_all', { count: list.length }))),
         h('div', { className: 'bt-scroll' },
           !rows && !error && h('div', { className: 'bt-empty' }, t('setup.loading')),
-          filter !== 'log' && rows && list.length === 0 && h('div', { className: 'bt-empty' }, t(`drafts.empty_${filter}`)),
-          filter !== 'log' && list.map(d => h('div', { key: d.id, className: 'bt-mail', 'data-active': selected === d.id },
-            h('button', { className: 'bt-mail-main', 'data-draft': d.id, onClick: () => { if (d.id !== selected) { setSelected(d.id); setSource(null) } } },
-              h('div', { className: 'bt-mail-top' }, h('span', null, d.to)),
-              h('div', { className: 'bt-subject' }, d.subject || t('mailbox.no_subject')),
-              h('div', { className: 'bt-date' }, dateLabel(d.sent_at || d.created_at)),
-              h('div', { className: 'bt-tags' },
-                d.category && h('span', { className: 'bt-count' }, topicName(names, d.category, t)),
-                d.test && h('span', { className: 'bt-count', style: { color: 'var(--ui-accent-secondary)' } }, t('card.test')),
-                d.rewriting && h('span', { className: 'bt-count' }, t('card.rewriting_short')),
-                d.auto && h('span', { className: 'bt-count' }, t('drafts.auto')),
-                d.status === 'draft' && d.needs_check && h('span', { className: 'bt-count', style: { color: 'var(--ui-accent-secondary)' } }, t('drafts.check')))),
-            h('button', {
-              className: 'bt-mail-delete', type: 'button', title: t('drafts.delete'), 'aria-label': t('drafts.delete_label', { to: d.to }),
-              disabled: busy || (d.status === 'sending'), onClick: () => setAsking([d.id])
-            }, h('span', { className: 'codicon codicon-trash', 'aria-hidden': true })))),
-          filter === 'log' && log.length === 0 && h('div', { className: 'bt-empty' }, t('drafts.empty_log')),
+          filter !== 'log' && rows && list.length === 0 && h(Blank, { icon: 'edit' }, t(`drafts.empty_${filter}`)),
+          filter !== 'log' && list.map(d => h(MailRow, {
+            key: d.id, name: d.to, at: d.sent_at || d.created_at, subject: d.subject || t('mailbox.no_subject'), active: selected === d.id,
+            button: { 'data-draft': d.id, onClick: () => { if (d.id !== selected) { setSelected(d.id); setSource(null) } } },
+            tags: h(Fragment, null,
+              d.status === 'draft' && d.needs_check && h('span', { className: 'bt-count', 'data-tone': 'open' }, t('drafts.check')),
+              d.category && h('span', { className: 'bt-count' }, topicName(names, d.category, t)),
+              d.test && h('span', { className: 'bt-count' }, t('card.test')),
+              d.rewriting && h('span', { className: 'bt-count' }, t('card.rewriting_short')),
+              d.auto && h('span', { className: 'bt-count' }, t('drafts.auto'))),
+            action: h(IconButton, { icon: 'trash', label: t('drafts.delete_label', { to: d.to }), disabled: busy || d.status === 'sending', onClick: () => setAsking([d.id]) })
+          })),
+          filter === 'log' && log.length === 0 && h(Blank, { icon: 'checklist' }, t('drafts.empty_log')),
           filter === 'log' && log.map(entry => h('div', { key: `${entry.folder}/${entry.uid}`, className: 'bt-log' },
             h('div', { className: 'bt-mail-top' }, h('span', null, entry.from), h('span', { className: 'bt-count' }, t(LOG_OUTCOMES[entry.outcome] || 'drafts.outcome_failed'))),
             h('div', { className: 'bt-subject' }, entry.subject),
@@ -2878,9 +3011,10 @@ function DraftsView({ rest, t, active, onSetup, target, automation }) {
       h('main', { className: 'bt-detail' },
         selected
           ? h('div', { className: 'bt-review' },
+            h(Back, { t, onClick: () => { setSelected(''); setSource(null) } }),
             h(DraftCard, { key: selected, id: selected, rest, onDraft }),
             source && h(OriginalMail, { key: `original/${selected}`, id: selected, source, rest, t }))
-          : h('div', { className: 'bt-empty' }, t('drafts.select')))))
+          : h(Blank, { icon: 'edit' }, t('drafts.select')))))
 }
 
 // ---------------------------------------------------------------------------- customers
@@ -2911,7 +3045,7 @@ function CustomerCase({ value, names, onSave, t }) {
     setBusy(false)
   }
   return h('div', { className: 'bt-case', 'data-case': value.id },
-    h('div', { className: 'bt-muted' }, [mailCount(value.mails, t), t('customers.case_dates', { first: dayLabel(value.first_at), last: dayLabel(value.last_at) }), value.orders.join(', ')].filter(Boolean).join(' · ')),
+    h('div', { className: 'bt-muted bt-case-top' }, h('span', { className: 'bt-count', 'data-tone': value.status }, t(`customers.status_${value.status}`)), [mailCount(value.mails, t), t('customers.case_dates', { first: dayLabel(value.first_at), last: dayLabel(value.last_at) }), value.orders.join(', ')].filter(Boolean).join(' · ')),
     h('div', { className: 'bt-grid' },
       h(Field, { label: t('customers.topic') }, h('select', { className: 'bt-input', 'data-field': 'topic', value: form.topic, onChange: e => set('topic', e.target.value) },
         CASE_TOPICS.map(key => h('option', { key, value: key }, topicName(names, key, t))))),
@@ -3000,8 +3134,9 @@ function CustomerFile({ id, version, rest, t, onChanged, onDeleted }) {
   const refresh = `${contact.last_at}/${contact.received}`
   return h('div', { className: 'bt-setup' },
     h('section', null,
-      h('div', { className: 'bt-person' },
-        h('div', null, h('h2', null, contact.name || contact.address), h('div', { className: 'bt-muted' }, [contact.name && contact.address, mailCount(contact.received, t)].filter(Boolean).join(' · ')))),
+      h('div', { className: 'bt-person' }, h(Avatar, { name: contact.name || contact.address, large: true }),
+        h('div', null, h('h2', null, contact.name || contact.address), h('div', { className: 'bt-muted' }, [contact.name && contact.address, mailCount(contact.received, t)].filter(Boolean).join(' · '))),
+        h('span', { className: 'bt-count', 'data-tone': contact.status }, t(`customers.status_${contact.status}`))),
       (notice || error) && h('div', { className: 'bt-result', 'data-ok': false, role: 'alert' }, notice || error)),
     h('section', { 'data-section': 'cases' }, h('h2', null, t('customers.cases')),
       contact.case_list.map(c => h(CustomerCase, { key: c.id, value: c, names, onSave: save, t }))),
@@ -3011,7 +3146,7 @@ function CustomerFile({ id, version, rest, t, onChanged, onDeleted }) {
       ? h(Fragment, null, h('span', { role: 'alert' }, t('customers.delete_ask')),
         h('button', { type: 'button', className: 'bt-button', disabled: busy, onClick: () => setAsking(false) }, t('card.cancel')),
         h('button', { type: 'button', className: 'bt-button bt-primary', disabled: busy, onClick: remove }, t('drafts.delete')))
-      : h('button', { type: 'button', className: 'bt-button', onClick: () => setAsking(true) }, t('customers.delete'))))
+      : h('button', { type: 'button', className: 'bt-button bt-quiet', onClick: () => setAsking(true) }, h(Icon, { name: 'trash' }), t('customers.delete'))))
 }
 
 function CustomersView({ rest, t, active }) {
@@ -3065,37 +3200,40 @@ function CustomersView({ rest, t, active }) {
   // A search looks everywhere, whatever filter is chosen.
   const list = people.filter(c => (wanted ? `${c.name}\n${c.address}`.toLowerCase().includes(wanted) : CUSTOMER_FILTERS[filter](c)))
   return h('div', { className: 'bt-drafts', hidden: !active },
-    h('div', { className: 'bt-banner bt-status' },
-      h('div', { className: 'bt-muted', role: 'status' }, data.running ? t('customers.running') : data.last ? t('customers.last', { time: dateLabel(data.last.at) }) : ''),
-      h('button', { type: 'button', className: 'bt-button', disabled: data.running, onClick: () => sync(false) }, t('customers.refresh'))),
     (error || data.last?.error) && h('div', { className: 'bt-banner', role: 'alert' }, error || t('customers.last_error', { error: data.last.error })),
     notice && h('div', { className: 'bt-banner', role: 'status' }, notice),
-    h('div', { className: 'bt-layout' },
+    h('div', { className: 'bt-layout', 'data-open': !!selected },
       h('section', { className: 'bt-list' },
-        h('div', { className: 'bt-search' }, h('input', { className: 'bt-input', type: 'search', placeholder: t('customers.search'), 'aria-label': t('customers.search'), value: search, onChange: e => setSearch(e.target.value) })),
+        h('div', { className: 'bt-list-title' },
+          h('div', null, h('h2', null, t('tabs.customers')),
+            h('div', { className: 'bt-muted', role: 'status' }, data.running ? t('customers.running') : data.last ? t('customers.last', { time: dateLabel(data.last.at) }) : '\u00a0')),
+          h(IconButton, { icon: 'refresh', label: t('customers.refresh'), 'data-spin': data.running, disabled: data.running, onClick: () => sync(false) })),
+        h('div', { className: 'bt-search' }, h(Icon, { name: 'search' }), h('input', { className: 'bt-input', type: 'search', placeholder: t('customers.search'), 'aria-label': t('customers.search'), value: search, onChange: e => setSearch(e.target.value) })),
         h('div', { className: 'bt-filters' }, Object.keys(CUSTOMER_FILTERS).map(key =>
-          h('button', { key, type: 'button', className: 'bt-tab', 'data-filter': key, 'data-active': !wanted && filter === key, onClick: () => { setFilter(key); setSearch('') } }, `${t(`customers.filter_${key}`)} (${count(key)})`))),
+          h('button', { key, type: 'button', className: 'bt-tab', 'data-filter': key, 'data-active': !wanted && filter === key, onClick: () => { setFilter(key); setSearch('') } }, t(`customers.filter_${key}`), h('span', { className: 'bt-number' }, count(key))))),
         h('div', { className: 'bt-scroll' },
-          list.length === 0 && h('div', { className: 'bt-empty' }, t(data.running ? 'customers.running' : 'customers.empty')),
-          list.map(c => h('div', { key: c.id, className: 'bt-mail', 'data-active': selected === c.id },
-            h('button', { type: 'button', className: 'bt-mail-main', 'data-contact': c.id, onClick: () => { setSelected(c.id); setNotice('') } },
-              h('div', { className: 'bt-mail-top' }, h('span', null, c.name || c.address), h('span', { className: 'bt-count' }, mailCount(c.received, t))),
-              h('div', { className: 'bt-subject' }, topicName(data.topic_names, c.topic, t)),
-              h('div', { className: 'bt-date' }, dateLabel(c.last_at)),
-              h('div', { className: 'bt-tags' }, h('span', { className: `bt-count${c.status === 'open' ? ' bt-strong' : ''}` }, t(`customers.status_${c.status}`)),
-                c.test && h('span', { className: 'bt-count' }, t('card.test')),
-                c.cases > 1 && h('span', { className: 'bt-count' }, t('customers.cases_many', { count: c.cases }))))))),
-        h('div', { className: 'bt-delete', style: { borderTop: '1px solid var(--ui-stroke-secondary)', borderBottom: 0 } }, asking
+          list.length === 0 && h(Blank, { icon: 'account' }, t(data.running ? 'customers.running' : 'customers.empty')),
+          list.map(c => h(MailRow, {
+            key: c.id, name: c.name || c.address, at: c.last_at, active: selected === c.id,
+            subject: `${topicName(data.topic_names, c.topic, t)} · ${mailCount(c.received, t)}`,
+            button: { 'data-contact': c.id, onClick: () => { setSelected(c.id); setNotice('') } },
+            tags: h(Fragment, null, h('span', { className: 'bt-count', 'data-tone': c.status }, t(`customers.status_${c.status}`)),
+              c.test && h('span', { className: 'bt-count' }, t('card.test')),
+              c.cases > 1 && h('span', { className: 'bt-count' }, t('customers.cases_many', { count: c.cases })))
+          }))),
+        h('div', { className: 'bt-delete bt-foot' }, asking
           ? h(Fragment, null, h('span', { role: 'alert' }, t('customers.delete_all_ask')),
             h('button', { type: 'button', className: 'bt-button', onClick: () => setAsking(false) }, t('card.cancel')),
             h('button', { type: 'button', className: 'bt-button bt-primary', onClick: removeAll }, t('drafts.delete')))
-          : h('button', { type: 'button', className: 'bt-button', disabled: data.running, onClick: () => setAsking(true) }, t('customers.delete_all')))),
-      h('main', { className: 'bt-detail' }, selected
+          : h('button', { type: 'button', className: 'bt-button bt-quiet', disabled: data.running, onClick: () => setAsking(true) }, h(Icon, { name: 'trash' }), t('customers.delete_all')))),
+      h('main', { className: 'bt-detail' }, selected && h(Back, { t, onClick: () => setSelected('') }), selected
         ? h(CustomerFile, { key: selected, id: selected, version, rest, t, onChanged: () => ask('/contacts'), onDeleted: () => { setSelected(''); setNotice(t('customers.deleted')); ask('/contacts') } })
-        : h('div', { className: 'bt-empty' }, t('customers.select')))))
+        : h(Blank, { icon: 'account' }, t('customers.select')))))
 }
 
 const EDITORS = { writing: WritingView, topics: TopicsView, signature: SignatureView, setup: SetupView }
+
+const TAB_ICONS = { mailbox: 'inbox', drafts: 'note', customers: 'account', writing: 'book', topics: 'tag', signature: 'pencil', setup: 'settings-gear' }
 
 function BrieftaubePage({ rest, os }) {
   const t = useT()
@@ -3119,9 +3257,9 @@ function BrieftaubePage({ rest, os }) {
   return h('div', { className: 'bt-page' },
     h('style', null, PAGE_CSS + CARD_CSS),
     h('header', { className: 'bt-head' },
-      h('div', { className: 'bt-title-block' }, h('h1', null, t('page.title'))),
+      h('div', { className: 'bt-brand' }, h('span', { className: 'bt-logo' }, h(Icon, { name: 'mail' })), h('h1', null, t('page.title'))),
       h('nav', { className: 'bt-tabs' },
-        ['mailbox', 'drafts', 'customers', 'writing', 'topics', 'signature', 'setup'].map(key => h('button', { key, className: 'bt-tab', 'data-active': tab === key, onClick: () => open(key) }, t(`tabs.${key}`)))),
+        Object.keys(TAB_ICONS).map(key => h('button', { key, type: 'button', className: 'bt-tab', 'data-active': tab === key, 'aria-current': tab === key ? 'page' : undefined, onClick: () => open(key) }, h(Icon, { name: TAB_ICONS[key] }), t(`tabs.${key}`)))),
       h(AutomationSwitch, { automation, t })),
     automation.result && h('div', { className: 'bt-banner', role: automation.result.ok ? 'status' : 'alert' }, automation.result.text),
     tab === 'mailbox' && h(MailboxView, { rest, t, onSetup: () => open('setup') }),
